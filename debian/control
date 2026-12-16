@@ -1,0 +1,35 @@
+Source: photeko
+Section: video
+Priority: optional
+Maintainer: Marcelo Pires <marcelopires31@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13),
+               libgtk-4-dev (>= 4.12),
+               libsox-dev,
+               libcairo2-dev,
+               libglib2.0-dev,
+               intltool,
+               gettext,
+               pkgconf,
+               xsltproc
+Standards-Version: 4.6.2
+Homepage: https://github.com/marcelopires31/Photeko
+Vcs-Browser: https://github.com/marcelopires31/Photeko
+Vcs-Git: https://github.com/marcelopires31/Photeko.git
+Rules-Requires-Root: no
+
+Package: photeko
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ffmpeg, python3
+Recommends: libsox-fmt-all, adwaita-icon-theme
+Suggests: gcc, libcairo2-dev, pkgconf, python3-venv
+Description: lightweight video editor and slideshow maker (GTK 4)
+ Photeko mixes photos, video clips, music, titles and logos on a
+ Kdenlive-style timeline and exports videos ready for YouTube, Instagram,
+ TikTok, WhatsApp, classes or the family.
+ .
+ Features include trimming and splitting clips, title layers with many
+ templates, several draggable logos, modern and cinematic transitions,
+ installable effect packs, export presets for social networks, loudness
+ normalisation and saving slides as images.
+ .
+ Photeko is based on Imagination 3.6.

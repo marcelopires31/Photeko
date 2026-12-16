@@ -1,0 +1,2 @@
+# Transition plugins only use cairo/glib and are loaded with dlopen by photeko
+photeko: library-not-linked-against-libc [usr/lib/*/photeko/*.so]

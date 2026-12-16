@@ -1,0 +1,20 @@
+#!/usr/bin/make -f
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+# The source already ships a tested ./configure
+override_dh_autoreconf:
+
+override_dh_auto_install:
+	dh_auto_install
+	# make install runs update-mime-database: keep only the source XML
+	find debian/photeko -name '*.la' -delete
+	find debian/photeko/usr/share/mime -mindepth 1 -maxdepth 1 ! -name packages -exec rm -rf {} +
+
+override_dh_installchangelogs:
+	dh_installchangelogs ChangeLog
+
+# The only "check" is intltool's po check, which fails without Makevars
+override_dh_auto_test:

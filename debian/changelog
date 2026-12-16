@@ -1,0 +1,8 @@
+photeko (1.15.1~noble1) noble; urgency=medium
+
+  * First package for the Launchpad PPA.
+  * Video editor and slideshow maker in GTK 4, based on Imagination 3.6:
+    timeline editing, title layers, draggable logos, cinematic
+    transitions, effect packs and export presets.
+
+ -- Marcelo Pires <marcelopires31@users.noreply.github.com>  Wed, 16 Dec 2026 10:10:00 -0300
