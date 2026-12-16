@@ -189,7 +189,7 @@ am__define_uniq_tagged_files = \
 DIST_SUBDIRS = $(SUBDIRS)
 am__DIST_COMMON = $(srcdir)/Makefile.in AUTHORS COPYING ChangeLog \
 	INSTALL NEWS README TODO compile config.guess config.sub \
-	install-sh ltmain.sh missing
+	depcomp install-sh ltmain.sh missing
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
 distdir = $(PACKAGE)-$(VERSION)
 top_distdir = $(distdir)
@@ -398,13 +398,15 @@ SUBDIRS = icons src transitions po doc
 EXTRA_DIST = \
 	README.md \
 	MANUAL.pt_BR.md \
+	MANUAL.en.md \
+	tools/make-help.py \
 	autogen.sh \
 	photeko.desktop.in \
 	intltool-extract.in \
 	intltool-merge.in \
 	intltool-update.in
 
-dist_doc_DATA = README.md MANUAL.pt_BR.md
+dist_doc_DATA = README.md MANUAL.pt_BR.md MANUAL.en.md
 ACLOCAL_AMFLAGS = -I m4
 desktopdir = $(datadir)/applications
 desktop_in_files = photeko.desktop.in

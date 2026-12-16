@@ -5,6 +5,19 @@ trabalhos escolares e lembranças pessoais. Este manual usa os nomes que aparece
 Se o seu sistema estiver em outro idioma, o Photeko abre nele; para forçar o português, execute
 `LANGUAGE=pt_BR photeko`, e para o inglês, `LANGUAGE=en photeko`.
 
+## Como o Photeko funciona
+
+Um vídeo no Photeko é uma sequência de **slides** (fotos ou clipes de vídeo) com **transições** entre eles, **títulos** e
+**logos** por cima e **música** por baixo. O caminho de sempre é este:
+
+1. **Traga a mídia:** fotos, clipes e músicas entram pela aba *Mídia* ou pelos botões *Fotos*, *Vídeo* e *Música*.
+2. **Organize:** cada foto ou clipe vira um slide. Mude a ordem e a duração nas *Miniaturas* ou na *Linha do tempo*.
+3. **Dê vida:** escolha transições (aba *Transição*) e movimentos de câmera (aba *Movimento*).
+4. **Escreva:** títulos prontos (aba *Texto*) viram camadas nas trilhas T1 e T2; arraste-os e redimensione-os na prévia.
+5. **Marque:** coloque logos (aba *Efeitos*) e efeitos festivos.
+6. **Ponha som:** músicas nas trilhas A2–A4, com fades e efeitos; clipes podem manter o som deles.
+7. **Confira e exporte:** veja na prévia (Espaço) e clique em *Exportar*. O vídeo sai igual ao que você viu.
+
 ## 1. Primeiros passos
 
 1. Abra o Photeko. Sem um projeto, aparece a **tela inicial**: *Que tipo de vídeo você quer criar?*
@@ -71,7 +84,7 @@ templates. Na seção *Clipe de vídeo* (aba Texto):
 - **Nome, Subtítulo e Marca do canto:** terço inferior animado e marca no canto superior direito (use `;` para mudar de linha). Ao escrever o primeiro texto, essa legenda vira uma camada azul na trilha **T1** (cerca de 6 s a partir do início do clipe): dá para arrastá-la, mudar a duração, levá-la para T2 ou apagá-la. Ao dividir um clipe, a legenda fica só na primeira parte.
 - **Início / Fim:** cortam o clipe. **Dividir em (s)** + **Dividir** parte o clipe em dois slides, e você pode colocar fotos no meio.
 - **Usar o som do próprio clipe**, com **Volume do clipe** e **Música (%)**, que é o volume da música de fundo enquanto o clipe toca
-  (0 = música muda, 100 = sem abaixar). O som dos clipes só se ouve no vídeo exportado, não na prévia.
+  (0 = música muda, 100 = sem abaixar). O som dos clipes toca na prévia e no vídeo exportado.
 
 ## 4. Aba Transição
 
@@ -272,7 +285,7 @@ Alguns atalhos acima vêm do Imagination e ainda não foram todos testados no Ph
 - **Não aparecem transições:** abra a aba *Mensagens*. Quase sempre falta executar `sudo make install`.
 - **O vídeo exportado não tem som dos clipes:** o clipe precisa ter áudio e *Usar o som do próprio clipe* deve estar marcado.
 - **Desfoque automático não funciona:** execute `photeko-setup-blur` (precisa de internet).
-- **Prévia sem som:** a prévia usa o programa `play` (SoX). Instale o pacote `sox` se quiser ouvir a música ao pré-visualizar.
+- **Prévia sem som:** a prévia toca o som com o `ffplay`, que vem com o `ffmpeg` (ou, na falta dele, com o `play` do SoX). Confira se o `ffmpeg` está instalado.
 - **Fontes:** *Anton* e *Archivo Black* (Google Fonts) combinam bem com os templates. Sem elas, usa-se uma fonte parecida do sistema.
 
 ## 15. Créditos

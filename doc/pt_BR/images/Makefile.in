@@ -14,8 +14,6 @@
 
 @SET_MAKE@
 
-# $Id$
-
 VPATH = @srcdir@
 am__is_gnu_make = { \
   if test -z '$(MAKELEVEL)'; then \
@@ -315,16 +313,17 @@ top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
 imagesdir = $(datadir)/doc/photeko/html/pt_BR/images
 images_DATA = \
-				photeko_window.png \
-				side_panel_video.png   \
-				side_panel_audio.png   \
-				new_dialog.png			\
-				empty_slide_dialog.png	\
-				slide_report_dialog.png
+	window.jpg \
+	welcome.jpg \
+	media.png \
+	transitions.png \
+	text.jpg \
+	drag.jpg \
+	effects.jpg \
+	timeline.jpg \
+	export.png
 
-EXTRA_DIST = \
-	$(images_DATA)
-
+EXTRA_DIST = $(images_DATA)
 all: all-am
 
 .SUFFIXES:

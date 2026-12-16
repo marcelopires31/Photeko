@@ -5,13 +5,15 @@ SUBDIRS = icons src transitions po doc
 EXTRA_DIST = \
 	README.md \
 	MANUAL.pt_BR.md \
+	MANUAL.en.md \
+	tools/make-help.py \
 	autogen.sh \
 	photeko.desktop.in \
 	intltool-extract.in \
 	intltool-merge.in \
 	intltool-update.in
 
-dist_doc_DATA = README.md MANUAL.pt_BR.md
+dist_doc_DATA = README.md MANUAL.pt_BR.md MANUAL.en.md
 
 ACLOCAL_AMFLAGS = -I m4
 

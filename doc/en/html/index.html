@@ -1,228 +1,536 @@
-<html><head><meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1"><title>Imagination Slide Show Creator</title><link rel="stylesheet" type="text/css" href="../imagination.css"><meta name="generator" content="DocBook XSL Stylesheets V1.79.1"><link rel="home" href="#index" title="Imagination Slide Show Creator"><link rel="next" href="#intro" title="Introduction to Imagination"></head><body bgcolor="white" text="black" link="#0000FF" vlink="#840084" alink="#0000FF"><div lang="en" class="article"><div class="titlepage"><div><div><h2 class="title"><a name="index"></a>Imagination Slide Show Creator</h2></div><div><div class="authorgroup"><div class="author"><h3 class="author"><span class="firstname">Giuseppe</span> <span class="surname">Torelli</span></h3></div><div class="author"><h3 class="author"><span class="firstname">Tadej</span> <span class="surname">Borov&#353;ak</span></h3></div></div></div><div><p class="releaseinfo">
-			This manual describes version 3.4 of Imagination.
-		</p></div><div><p class="copyright">Copyright � 2009-2018 Giuseppe Torelli</p></div><div><div class="legalnotice"><a name="legalnotice"></a><p>
-				Permission is granted to copy, distribute and/or modify this document
-				under the terms of the GNU Free Documentation License, Version 1.1 or
-				any later version published by the Free Software Foundation; with no
-				Invariant Sections, with no Front-Cover Texts, and with no Back-Cover
-				Texts. The complete license text is available from the
-				<a class="ulink" href="http://www.gnu.org/" target="_top">Free Software Foundation</a>.
-			</p></div></div><div><p class="pubdate">December 2018</p></div></div><hr></div><div class="toc"><p><b>Table of Contents</b></p><dl class="toc"><dt><span class="sect1"><a href="#intro">Introduction to Imagination</a></span></dt><dt><span class="sect1"><a href="#window">Imagination's window</a></span></dt><dd><dl><dt><span class="sect2"><a href="#toolbar">Toolbar</a></span></dt><dt><span class="sect2"><a href="#idm71">Working Area</a></span></dt><dt><span class="sect2"><a href="#image_area">Image Area</a></span></dt><dt><span class="sect2"><a href="#thumbnails_area">Thumbnails Area</a></span></dt><dt><span class="sect2"><a href="#status_bar">Status Bar</a></span></dt></dl></dd><dt><span class="sect1"><a href="#menu">Imagination's Menus</a></span></dt><dd><dl><dt><span class="sect2"><a href="#slideshow">Slideshow Menu</a></span></dt><dt><span class="sect2"><a href="#slide">Slide Menu</a></span></dt><dt><span class="sect2"><a href="#view">View Menu</a></span></dt><dt><span class="sect2"><a href="#help">Help Menu</a></span></dt></dl></dd><dt><span class="sect1"><a href="#license">License</a></span></dt></dl></div><div class="sect1"><div class="titlepage"><div><div><h2 class="title" style="clear: both"><a name="intro"></a>Introduction to Imagination</h2></div></div></div><p>
-				Imagination is a lightweight slide show creator developed in C with the GTK+2 toolkit and Cairo. Imagination is designed to be
-				be fast and easy-to-use. Its user interface is clean and intuitive, and does not include any confusing or useless options by default.
-				It requires the ffmpeg encoder to produce the movie file and libsox to import the audio files. Yes you don't need any other third-party software!
-			</p></div><div class="sect1"><div class="titlepage"><div><div><h2 class="title" style="clear: both"><a name="window"></a>Imagination's window</h2></div></div></div><p>
-			This section describes the area of Imagination's window: the toolbar, the image area, the working area, the thumbnail area and the status bar.
-		</p><p>
-			</p><div class="figure"><a name="imagination_window"></a><p class="title"><b>Figure�1.�Imagination Window</b></p><div class="figure-contents"><div><img src="images/imagination_window.png" alt="Imagination Window"></div></div></div><p><br class="figure-break">
-		</p><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="toolbar"></a>Toolbar</h3></div></div></div><div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; "><li class="listitem"><p>New</p></li><li class="listitem"><p>Open</p></li><li class="listitem"><p>Save</p></li><li class="listitem"><p>Import Pictures As</p></li><li class="listitem"><p>Import Music</p></li><li class="listitem"><p>Delete</p></li><li class="listitem"><p>Rotate Clockwise</p></li><li class="listitem"><p>Rotate Counter-Clockwise</p></li><li class="listitem"><p>Zoom In</p></li><li class="listitem"><p>Zoom Out</p></li><li class="listitem"><p>Zoom Normal Size</p></li><li class="listitem"><p>Preview</p></li><li class="listitem"><p>Goto First Slide</p></li><li class="listitem"><p>Goto Previously Selected Slide</p></li><li class="listitem"><p>Slide Entry</p></li><li class="listitem"><p>Goto Next Selected Slide</p></li><li class="listitem"><p>Goto Last Slide</p></li><li class="listitem"><p>Quit</p></li></ul></div><p>For a detailed explanation please look at <a class="xref" href="#slideshow" title="Slideshow Menu">the section called &#8220;Slideshow Menu&#8221;</a> and <a class="xref" href="#slide" title="Slide Menu">the section called &#8220;Slide Menu&#8221;</a> since these options are the same.</p></div><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="idm71"></a>Working Area</h3></div></div></div><div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; "><li class="listitem"><p>Slide Settings</p></li><li class="listitem"><p>Slide Motion</p></li><li class="listitem"><p>Slide Text</p></li><li class="listitem"><p>Slide Text Position</p></li></ul></div><div class="figure"><a name="video_tab"></a><p class="title"><b>Figure�2.�Video Tab</b></p><div class="figure-contents"><div><img src="images/side_panel_video.png" alt="Video Tab"></div></div></div><br class="figure-break"><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="slide_settings"></a>Slide Settings</h4></div></div></div><p>
-					This section allows you to choose a random transition or to
-					pick one from the drop-down menu. You can set the transition
-					speed choosing among Fast, Normal and Slow and the time in
-					seconds that the slide must remain still. Finally you can
-					see the total time length of the slideshow. Note: at least
-					one slide must be selected for this section to work.
-				</p><p>
-					NOTE: When slide has motion applied to it, slide duration
-					field is disabled and cannot be modified, since duration of
-					still part is now calculated as a sum of all stop points'
-					durations and will be automatically updated.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="slide_motion"></a>Slide Motion</h4></div></div></div><p>
-					This section allows you to apply the famous Ken Burns
-					effects on a slide. Just begin by zooming in/out and
-					dragging image around with left mouse button to center a
-					detail on the picture. Now click Add button and Imagination
-					will add a new stop point with currently selected zoom level
-					and image position. You can add as many points as you want.
-				</p><p>
-					You can see how each stop point looks like by selecting it
-					using left and right arrows or by directly entering point
-					number in proper field. Imagination will update it's preview
-					area to show you your selected stop point.
-				</p><p>
-					If you commit a mistake or want to change some point, simply
-					select problematic point and re-adjust your slide.
-					Imagination will automatically update the values for you.
-				</p><p>
-					The Remove button deletes a stop point. Simply select
-					point that should be removed and click Remove button.
-				</p><p>
-					Click the Preview button on the toolbar or choose
-					<span class="guimenu">Slideshow</span> &#8594; <span class="guimenuitem">Preview</span>
-					to have a preview of the effect.
-				</p><p>
-					NOTE: This section is available only when exactly one slide
-					is selected.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="slide_text"></a>Slide Text</h4></div></div></div><p>
-					Imagination can add some text to your slides. Just start
-					typing in proper field and text will show up in image
-					area.
-				</p><p>
-					You can modify text's font size, variant and family using
-					font button below the text field. Color is controlled by two
-					color selector buttons (font color and text outline color)
-                    right of the font button (font color can be partially transparent too).
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="slide_text_position"></a>Slide Text Position</h4></div></div></div><p>
-					Starting from 3.4 version text can be positioned
-					anywhere on the slide. The position dropdown menu
-					was removed. The slide subtitle can be rotated too.
-				</p><p>
-					Text entrance can also be animated. Simply select animation
-					from combo box, set the duration of the effect and enjoy.
-				</p><p>
-					NOTE: If duration of the text animation function exceedes
-					duration of the slide, slide duration is synchronized with
-					it. This is done on two ways: if slide has no motion
-					applied, still part of the slide is simply expanded; if
-					slide has motion applied, last stop point is expanded to
-					fit.
-				</p><p>
-					How to have text stand still for a period of time? Just make
-					sure that slide duration is longer than text animation
-					duration. For example, if you want to have 6 seconds of text
-					movement and 4 seconds of still text, you should set text
-					animation duration to 6 seconds and slide duration to 10
-					seconds (6 seconds of text animation + 4 seconds of still
-					time).
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="audio_tab"></a>Audio Tab</h4></div></div></div><p>
-					By clicking on the "Audio" tab the background music list is
-					displayed. Here you can see the length of each of the
-					imported audio files along with the total time length of all
-					the compatible audio files (see below for more information
-					about audio file compatibility). Play button allows you to
-					preview selected audio file. The arrow buttons allow you to
-					reorder the audio files and the last one deletes the selected audio files.
-				</p><p>
-					Not all files can be concatenated. Imagination will inform
-					you about any incompatibilities when you import your audio
-					files. More detailed information can be obtained from audio
-					files list. Red colored files have incompatible sample
-					rate, while blue colored ones have incompatible number of channels and
-					those orange colored have incompatible sample rate and number of
-					channels. If you hover the mouse over an audio file entry, you'll also
-					get some information about it. At export time, Imagination
-					will again inform you about any incompatible files in music
-					list and ask you if's OK to remove them from the slideshow.
-				</p><p>
-					Current state of audio support in Imagination is quite
-					limited. All compatible audio files listed are concatenated
-					together (no cross fading) and truncated to fit slideshow
-					total length (truncation is gradual with 5 second fade-out).
-					If you wish to have nicer audio in slideshows, you should
-					probably create your slideshow in three steps: 1. Create
-					slideshow without audio (this will give you the total
-					duration); 2. Prepare audio file that exactly fits the
-					duration; 3. Add prepared audio to slideshow and export.
-					Please note that Imagination WILL NOT use incompatible audio
-					files to calculate the total Music Duration length.
-				</p><div class="figure"><a name="audio_tab_pic"></a><p class="title"><b>Figure�3.�Audio Tab</b></p><div class="figure-contents"><div><img src="images/side_panel_audio.png" alt="Audio Tab"></div></div></div><br class="figure-break"></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="message_tab"></a>Message Tab</h4></div></div></div><p>
-                    In this tab, imagination will write messages that might be of interest for the user. When a message is important (for example: missing image file), the title of the tab will switch to bold.
-                </p></div></div><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="image_area"></a>Image Area</h3></div></div></div><p>This part of Imagination's window previews the slideshow along with stop points and text. Use zoom controls to enlarge or shrink the area.</p></div><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="thumbnails_area"></a>Thumbnails Area</h3></div></div></div><p>Located in the bottom part of Imagination's window the thumbnail area displays the imported slides. Left clicking on one of it displays the slide in the image area along with the slide settings in the working area. Drag and drop is supported so you can import your favorite pictures by dragging them here. Rubber banding is supported too so you can select a group of slides by left clicking on some white space and then by moving the mouse. You can also reorder the slides by holding down left mouse button and by moving them around.</p></div><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="status_bar"></a>Status Bar</h3></div></div></div><p>As the name suggests this area, located under the thumbnails one, displays info about the number of transitions loaded at startup, the number of imported slides, and some info on the slide itself when only one slide is selected (otherwise the total number of selected slides is displayed).</p></div></div><div class="sect1"><div class="titlepage"><div><div><h2 class="title" style="clear: both"><a name="menu"></a>Imagination's Menus</h2></div></div></div><p>
-			This section describes in detail Imagination's menus.
-		</p><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="slideshow"></a>Slideshow Menu</h3></div></div></div><div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; "><li class="listitem"><p>New</p></li><li class="listitem"><p>Open</p></li><li class="listitem"><p>Import slideshow</p></li><li class="listitem"><p>Save</p></li><li class="listitem"><p>Save As</p></li><li class="listitem"><p>Close</p></li><li class="listitem"><p>Import pictures</p></li><li class="listitem"><p>Import music</p></li><li class="listitem"><p>Properties</p></li><li class="listitem"><p>Preview</p></li><li class="listitem"><p>Export</p></li><li class="listitem"><p>Quit</p></li></ul></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="new"></a>New</h4></div></div></div><div class="figure"><a name="new_dialog"></a><p class="title"><b>Figure�4.�New Dialog</b></p><div class="figure-contents"><div><img src="images/new_dialog.png" alt="New Dialog"></div></div></div><br class="figure-break"><p>
-					This menu allows you to create a new slideshow. The slideshow dialog is displayed. You can choose the video format and size, if to scale the picture so that it covers the whole screen avoiding the black stripes and the background color to be displayed when the picture is too small and the rescaling doesn't succed to cover the whole screen. You can choose if ending the slideshow with a blank slide with the same transition effect applied to the first one. You can also change these options later.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="open"></a>Open</h4></div></div></div><p>
-					This menu allows you to open a previously saved slideshow.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="import_slideshow"></a>Import slideshow</h4></div></div></div><p>
-                    This menu allows you to insert a previously saved slideshow at the end of your slideshow.
-                </p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="save"></a>Save</h4></div></div></div><p>
-					This menu allows you to save a previously saved slideshow.
-					The filename won't be asked unless you haven't saved your
-					project yet.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="saveas"></a>Save as</h4></div></div></div><p>
-					This menu allows you save a slideshow with a different filename. Starting from 3.4 you can now choose in the "Save As" dialog
-					if to save the project with filenames without their folder name. This will make the project portable to other media. Please
-					be sure to put all the files (music tracks, pictures and pattern images for the subtitle) in the same folder othwerwise when
-					you attempt to load the slideshow Imagination couldn't load the project files.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="close"></a>Close</h4></div></div></div><p>
-					This menu closes the slideshow. If the slideshow is not saved yet or you changed something Imagination will ask you to save it first.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="import_pictures"></a>Import pictures</h4></div></div></div><p>
-					This menu opens up a file dialog allowing you to choose the
-					pictures to import into Imagination. To select more than one
-					picture, press and hold SHIFT key while clicking on the
-					files. A progress bar is displayed in the status bar
-					notifying you the percentage progress of the pictures'
-					import. Thumbnails won't be shown util the loading
-					completes.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="import_music"></a>Import music</h4></div></div></div><p>
-					This is the same as the previous only but works for audio
-					files. Please make sure your libsox is able to handle your
-					selected audio formats (on Debian derived distros, you'll
-					most probably want to install
-					<em class="citetitle">libsox-fmt-all</em> package).
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="properties"></a>Properties</h4></div></div></div><p>
-					This menu displays a dialog with the slideshow properties. Please see the <a class="xref" href="#new" title="New">the section called &#8220;New&#8221;</a> for an explanation of the available settings.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="preview_slideshow"></a>Preview</h4></div></div></div><p>
-					This sub menu allows you to start the preview of the slideshow in the image area in 3 different ways. Starting from 3.4 Imagination
-					will play also the music even though it's not faded at the end when exporting the video.
-					If you want to start the preview by a specific slide just select it by left clicking on it. If you added an audio
-					track the music will start at the minute specified by the sum of the total duration of all slides before the one you selected. The other two preview ways are self-explanatory.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="export"></a>Export</h4></div></div></div><p>
-					This submenu allows you to export the slideshow in the format defined in the New / Properties dialog: VOB (DVD Video) OGV (Ogg Theora/Vorbis)
-					FLV (Flash Video), 3GP (Mobile Phones) and H264. Each format has its own set of
-					preferences that you'll be asked about when you select any
-					of them. Please be sure to have all the necessary libraries
-					installed first, otherwise you'll get errors from ffmpeg, the
-					command-line encoder Imagination uses to produce the video.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="quit"></a>Quit</h4></div></div></div><p>
-					This menu quits Imagination. If the slideshow wasn't saved yet Imagination will prompt you to save it first.
-				</p></div></div><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="slide"></a>Slide Menu</h3></div></div></div><div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; "><li class="listitem"><p>Cut</p></li><li class="listitem"><p>Copy</p></li><li class="listitem"><p>Paste</p></li><li class="listitem"><p>Zoom</p></li><li class="listitem"><p>Add empty slide</p></li><li class="listitem"><p>Edit empty slide</p></li><li class="listitem"><p>Delete</p></li><li class="listitem"><p>Report</p></li><li class="listitem"><p>Rotate clockwise</p></li><li class="listitem"><p>Rotate counter-clockwise</p></li><li class="listitem"><p>Select all</p></li><li class="listitem"><p>Unselect all</p></li></ul></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="cut"></a>Cut</h4></div></div></div><p>
-					This menu entry allows you to cut a number of selected slides. 
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="copy"></a>Copy</h4></div></div></div><p>
-					This menu entry allows you to copy a number of selected slides. 
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="paste"></a>Paste</h4></div></div></div><p>
-					Before choosing Paste you have to left click on a slide after which you want the previously selected slides to be moved (if you chose Cut) or copied if you chose Copy).
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="zoom"></a>Zoom</h4></div></div></div><p>
-					This submenu allows you to zoom in or out the image area. It was added so that Imagination can be used on notebooks that have limited screen resolution. It does affect also the size of thumbnails when Imagination is in Overview mode (please see the View menu for an explanation of the Overview area).
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="Add_empty_slide"></a>Add empty slide</h4></div></div></div><div class="figure"><a name="empty_slide"></a><p class="title"><b>Figure�5.�Create new slide dialog</b></p><div class="figure-contents"><div><img src="images/empty_slide_dialog.png" alt="Create new slide dialog"></div></div></div><br class="figure-break"><p>
-					This menu entry displays the above dialog where you can
-					choose the background color of the empty slide in a four
-					different ways: 1) with a solid color, 2) with a linear
-					gradient, 3) with a radial gradient, 4) with a fading
-					gradient. This functionality is most useful when you want
-					to separate your images in distinct groups by adding simple
-					text slide in between them. If a slide is selected the empty
-					slide will be added next to the selected slide otherwise it
-					will be added after the last slide.
-				</p><p>
-					Slides created this way are in no way different from any
-					other slide. You can still add text to them and enhance them
-					by applying slide motion.
-				</p><p>
-					Gradients can be controlled on two levels. One level is
-					selection of start and end color. Second level is position
-					of the endpoints, which are represented by two white
-					squares that can be dragged around the preview area.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="Edit_empty_slide"></a>Edit empty slide</h4></div></div></div><div class="figure"><a name="emptyy_slide"></a><p class="title"><b>Figure�6.�Edit a new slide dialog</b></p><div class="figure-contents"><div><img src="images/empty_slide_dialog2.png" alt="Edit a new slide dialog"></div></div></div><br class="figure-break"><p>
-					This menu entry displays the above dialog where you can
-					edit the background color or the gradient you previously
-					chose when you added a new slide.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="delete"></a>Delete</h4></div></div></div><p>
-					This menu entry deletes the selected slides. Hold down the SHIFT key to select more than one slide at once or CTRL to select selectively. Please be aware this action cannot be undone!
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="report"></a>Report</h4></div></div></div><div class="figure"><a name="slide_report"></a><p class="title"><b>Figure�7.�Slide Transitions Report dialog</b></p><div class="figure-contents"><div><img src="images/slide_report_dialog.png" alt="Slide Transitions Report dialog"></div></div></div><br class="figure-break"><p>
-					This menu entry shows the Slide Transitions Report dialog where you can see the number of the slides which have the same transition.
-					Click on the slide to have Imagination automatically select it. Slides whose transition is applied only once are not shown
-					here. Please give your feedback on this since we are not sure whether it's an useful feature. Thank you.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="rotate_clockwise"></a>Rotate Clockwise</h4></div></div></div><p>
-					This entry allows you to rotate the selected slide in the clockwise sense. The picture on the disk is NOT affected by the rotation so if you save the slideshow and you load it back the slide is displayed to its original state before the rotation.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="rotate_counterclockwise"></a>Rotate Counter-Clockwise</h4></div></div></div><p>
-					This entry allows you to rotate the selected slide in the counter-clockwise sense. The picture on the disk is NOT affected by the rotation so if you save the slideshow and you load it back the slide is displayed to its original state before the rotation.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="select"></a>Select All</h4></div></div></div><p>
-					Should this entry be explained?
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="unselect"></a>Unselect All</h4></div></div></div><p>
-					And this?
-				</p></div></div><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="view"></a>View Menu</h3></div></div></div><div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; "><li class="listitem"><p>Preview Mode</p></li><li class="listitem"><p>Overview Mode</p></li><li class="listitem"><p>Preview Frame Rate</p></li><li class="listitem"><p>Fullscreen</p></li></ul></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="preview_mode"></a>Preview mode</h4></div></div></div><p>
-					This entry allows you to switch to Preview mode; the image area along with the thumbnails area are displayed. The size of the image area can be enlarged or shrinked with the Zoom controls so to allow Imagination to be used on notebooks.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="overview_mode"></a>Overview mode</h4></div></div></div><p>
-					This entry allows you to switch to Overview mode; the image area along with the thumbnails area are hidden. This mode allows you to organize the slides in a matrix. The size of the thumbnails can be increased or decreased with the Zoom controls. Cut/Copy/Paste menu entries are supported. The slides can also be arranged by holding left mouse button and by moving them around.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="preview_frame_rate"></a>Preview frame rate</h4></div></div></div><p>
-					This entry allows you to choose the desidered frame rate when previewing the slideshow. I'm not sure if in 2018 with fast computer available this entry is still useful...
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="fullscreen"></a>Fullscreen</h4></div></div></div><p>
-					Starting from version 3.4, Imagination allows preview to be rendered in fullscreen. Press F11 or ESC to exit fullscreen.
-				</p></div></div><div class="sect2"><div class="titlepage"><div><div><h3 class="title"><a name="help"></a>Help Menu</h3></div></div></div><div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: disc; "><li class="listitem"><p>Contents</p></li><li class="listitem"><p>About</p></li></ul></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="content"></a>Content</h4></div></div></div><p>
-					This entry allows you to display this HTML documentation in the system installed browser.
-				</p></div><div class="sect3"><div class="titlepage"><div><div><h4 class="title"><a name="about"></a>About</h4></div></div></div><p>
-					This entry displays the About dialog with the credits.
-				</p></div></div></div><div class="sect1"><div class="titlepage"><div><div><h2 class="title" style="clear: both"><a name="license"></a>License</h2></div></div></div><p>
-			Imagination is licensed under the GPL2 license.
-		</p></div></div></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photeko help</title>
+<style>
+:root{--accent:#d62882;--ink:#1d1f26;--soft:#5b6070;--line:#e3e5ec;--bg:#f7f7fa;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Inter","Cantarell","Noto Sans","DejaVu Sans",sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#2b1640,#6a1f6e 60%,#d62882);color:#fff;padding:28px 32px}
+header h1{margin:0;font-size:30px;letter-spacing:.2px}
+header p{margin:6px 0 0;opacity:.85}
+header a{color:#fff}
+.wrap{display:flex;max-width:1280px;margin:0 auto}
+nav{position:sticky;top:0;align-self:flex-start;width:270px;flex:none;max-height:100vh;overflow:auto;padding:24px 18px;font-size:14.5px}
+nav h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--soft);margin:0 0 10px}
+nav ul{list-style:none;margin:0;padding:0}
+nav li{margin:2px 0}
+nav li li{margin-left:12px;font-size:13.5px}
+nav a{display:block;padding:4px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav a:hover{background:#ece6f2}
+main{flex:1;min-width:0;padding:24px 36px 60px;background:var(--card);border-left:1px solid var(--line)}
+main h1{display:none}
+h2{font-size:24px;margin:40px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18.5px;margin:28px 0 8px}
+a{color:#a3186a}
+code{background:#f1eef5;border-radius:4px;padding:1px 5px;font-size:.92em}
+table{border-collapse:collapse;margin:14px 0;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:#f3f0f7}
+figure{margin:18px 0 24px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:6px;box-shadow:0 4px 18px rgba(30,20,50,.18)}
+figcaption{margin-top:10px;color:var(--soft);font-size:14.5px;text-align:center}
+ol.legend{margin:12px 6px 0;padding:0;list-style:none;counter-reset:n;font-size:15px}
+ol.legend li{counter-increment:n;position:relative;padding:4px 0 4px 38px}
+ol.legend li::before{content:counter(n);position:absolute;left:0;top:3px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+footer{color:var(--soft);font-size:13.5px;text-align:center;padding:24px}
+@media (max-width:900px){.wrap{display:block}nav{position:static;width:auto;max-height:none}main{padding:18px}}
+</style>
+</head>
+<body>
+<header><h1>Photeko manual</h1>
+<p>Photeko help · <a href="../pt_BR/index.html">Português (Brasil)</a></p></header>
+<div class="wrap">
+<nav><h2>Contents</h2><div class="toc">
+<ul>
+<li><a href="#how-photeko-works">How Photeko works</a></li>
+<li><a href="#1-getting-started">1. Getting started</a></li>
+<li><a href="#2-the-window">2. The window</a></li>
+<li><a href="#3-slides-photos-and-clips">3. Slides, photos and clips</a><ul>
+<li><a href="#project-media">Project media</a></li>
+<li><a href="#video-clips">Video clips</a></li>
+</ul>
+</li>
+<li><a href="#4-transition-tab">4. Transition tab</a><ul>
+<li><a href="#effect-packs">Effect packs</a></li>
+</ul>
+</li>
+<li><a href="#5-motion-tab">5. Motion tab</a></li>
+<li><a href="#6-text-tab">6. Text tab</a><ul>
+<li><a href="#move-and-resize-in-the-preview">Move and resize in the preview</a></li>
+</ul>
+</li>
+<li><a href="#7-effects-tab">7. Effects tab</a><ul>
+<li><a href="#festive-effect-and-special-dates">Festive effect and special dates</a></li>
+<li><a href="#clip-sound-and-language">Clip sound and language</a></li>
+<li><a href="#undo-tracks-and-selection">Undo, tracks and selection</a></li>
+</ul>
+</li>
+<li><a href="#8-brand-kit">8. Brand kit</a></li>
+<li><a href="#9-music">9. Music</a></li>
+<li><a href="#10-timeline">10. Timeline</a><ul>
+<li><a href="#kdenlive-editing-tools">Kdenlive editing tools</a></li>
+</ul>
+</li>
+<li><a href="#11-video-properties-video-format">11. Video properties (video format)</a></li>
+<li><a href="#12-export">12. Export</a></li>
+<li><a href="#13-useful-shortcuts">13. Useful shortcuts</a></li>
+<li><a href="#14-common-problems">14. Common problems</a></li>
+<li><a href="#15-credits">15. Credits</a></li>
+</ul>
+</div>
+</nav>
+<main>
+<h1 id="photeko-manual">Photeko manual</h1>
+<p>Photeko turns photos and video clips into videos with music, motion and titles, for social networks, school work
+and personal memories. This manual uses the names shown in the English interface. Photeko opens in your system's
+language; to force English run <code>LANGUAGE=en photeko</code>, and for Brazilian Portuguese <code>LANGUAGE=pt_BR photeko</code>.</p>
+<h2 id="how-photeko-works">How Photeko works</h2>
+<p>A Photeko video is a sequence of <strong>slides</strong> (photos or video clips) with <strong>transitions</strong> between them, <strong>titles</strong> and
+<strong>logos</strong> on top and <strong>music</strong> underneath. The usual path is:</p>
+<ol>
+<li><strong>Bring in media:</strong> photos, clips and music come in through the <em>Media</em> tab or the <em>Add pictures</em>, <em>Add video</em> and <em>Add music</em> buttons.</li>
+<li><strong>Arrange:</strong> each photo or clip becomes a slide. Change the order and length in <em>Thumbnails</em> or on the <em>Timeline</em>.</li>
+<li><strong>Bring it to life:</strong> choose transitions (<em>Transition</em> tab) and camera moves (<em>Motion</em> tab).</li>
+<li><strong>Write:</strong> ready-made titles (<em>Text</em> tab) become layers on tracks T1 and T2; drag and resize them in the preview.</li>
+<li><strong>Brand it:</strong> add logos (<em>Effects</em> tab) and festive effects.</li>
+<li><strong>Add sound:</strong> music on tracks A2–A4, with fades and effects; clips can keep their own sound.</li>
+<li><strong>Check and export:</strong> watch the preview (Space) and click <em>Export</em>. The video comes out just as you saw it.</li>
+</ol>
+<h2 id="1-getting-started">1. Getting started</h2>
+<figure>
+<img src="images/welcome.jpg" alt="The welcome screen: pick the kind of video and the format." loading="lazy">
+<figcaption>The welcome screen: pick the kind of video and the format.</figcaption>
+</figure>
+
+<ol>
+<li>Open Photeko. Without a project, the <strong>welcome screen</strong> asks <em>What kind of video do you want to create?</em><ul>
+<li><strong>Social networks and news:</strong> vertical and square formats, news and quote templates, dynamic transitions.</li>
+<li><strong>School and academic work:</strong> class and report formats, title and reference templates, calm transitions.</li>
+<li><strong>Personal, family and trips:</strong> date and place templates, every kind of transition.</li>
+<li><em>More formats</em> shows the extra formats (4K, Web, e-mail, DVD...).</li>
+<li><em>Show every option</em> starts in Full HD with no filter on formats, templates or transitions.</li>
+<li>To stop seeing this screen, untick <em>Show this screen when Photeko starts</em>.</li>
+</ul>
+</li>
+<li>Pick a format. The editor opens already set up; you can change everything later in <strong>Video properties</strong>.</li>
+<li>Click <strong>Add pictures</strong> and choose the images (Ctrl or Shift select several).</li>
+<li>Click <strong>Add music</strong> to add one or more songs.</li>
+<li>Click <strong>Export</strong>, choose the file name and wait for the bar to reach 100%.</li>
+</ol>
+<p>Save the project (Ctrl+S) to continue later. New projects use the <code>.photeko</code> extension. Older <code>.img</code> projects
+(including Imagination's) still open.</p>
+<h2 id="2-the-window">2. The window</h2>
+<figure>
+<img src="images/window.jpg" alt="The Photeko window." loading="lazy">
+<figcaption>The Photeko window.</figcaption>
+<ol class="legend"><li>Top bar: new, open, save, <b>Add pictures</b>, <b>Add video</b>, <b>Add music</b>, <b>Video properties</b> and the slide tools.</li><li>Preview (play), <b>Save image</b>, <b>Export</b> and the ☰ menu with every command.</li><li>Video preview. Click a title or a logo to move it or change its size.</li><li>Player: start, back 5 s, play/pause (Space), forward 5 s and the clock.</li><li>Side panel: <b>Media</b>, <b>Video</b> (Transition, Motion, Text, Effects), <b>Audio</b> and <b>Messages</b>.</li><li>Slide <b>Thumbnails</b> or the <b>Timeline</b>.</li></ol>
+</figure>
+
+<ul>
+<li><strong>Top bar:</strong> on the left new, open, save, <strong>Add pictures</strong>, <strong>Add video</strong>, <strong>Add music</strong> and <strong>Video properties</strong>; on the
+  right the <strong>preview</strong> button (play), <strong>Save image</strong>, <strong>Export</strong> and the ☰ menu (every other command and the keyboard shortcuts).</li>
+<li><strong>Preview</strong> in the centre. Under it is the <strong>player</strong>: back to the start, back 5 s, play/pause, forward 5 s and the
+  clock (<em>current time / length</em>). <strong>Pause</strong> keeps your place: playing again continues from there, even in the middle of a
+  transition. At the end, the next play starts from the beginning. Keys: <strong>Space</strong> (play/pause), <strong>K</strong> (pause),
+  <strong>L</strong> (play) and <strong>J</strong> (back 5 s), as in Kdenlive. Space works anywhere in the window, even with a button focused;
+  it only types a space while you are writing in a text field.</li>
+<li><strong>Right panel</strong> with the <em>Media</em>, <em>Video</em>, <em>Audio</em> and <em>Messages</em> tabs. <em>Video</em> has four tabs: Transition,
+  Motion, Text and Effects.</li>
+<li><strong>Bottom:</strong> <em>Thumbnails</em> (the list of slides) or <em>Timeline</em>. Switch with the two buttons.</li>
+<li>The <em>Messages</em> tab shows warnings and errors (for example, transitions that did not load).</li>
+</ul>
+<h2 id="3-slides-photos-and-clips">3. Slides, photos and clips</h2>
+<h3 id="project-media">Project media</h3>
+<figure>
+<img src="images/media.png" alt="The Media tab: drag photos, videos and music onto the timeline." loading="lazy">
+<figcaption>The Media tab: drag photos, videos and music onto the timeline.</figcaption>
+</figure>
+
+<p>The <strong>Media</strong> tab keeps every photo, video and song of the project, outside the timeline (like Kdenlive's project bin).
+Each item has a thumbnail (or an icon, for videos and music) and, for music, its length.</p>
+<ul>
+<li><strong>Import…</strong> only adds the files to the list, without touching the timeline. You can also drag files from the file
+  manager onto the list.</li>
+<li>The <em>Add pictures</em>, <em>Add video</em> and <em>Add music</em> buttons at the top still put things straight on the timeline, and the
+  file also shows up in the list.</li>
+<li><strong>Drag from the list to the timeline:</strong> photos and videos on track <strong>V1</strong> go between the slides, where you drop them
+  (a blue line shows where). Music on <strong>A2, A3 or A4</strong> starts at the time where you drop it, on that track.
+  You can select several items (Ctrl or Shift) and drag them together.</li>
+<li><strong>Double-click</strong> or <strong>Put on the timeline</strong> adds the selected items at the end.</li>
+<li><strong>Remove from the list</strong> only takes them off the list: what is already on the timeline stays there.</li>
+<li>The filter on the right shows only pictures, only videos or only music.</li>
+<li>The list is saved in the project.</li>
+</ul>
+<p>Each photo or clip is a <strong>slide</strong>. In the thumbnail list, drag to change the order; use the ☰ menu to copy, paste,
+rotate, flip and delete. There is also the <strong>empty slide</strong> (solid colour or gradient), useful for backgrounds.</p>
+<ul>
+<li><strong>Phone photos</strong> come in the right way up: Photeko reads the orientation saved by the camera and rotates (or flips)
+  the photo when importing.</li>
+<li>☰ → <em>Slide</em> → <strong>Sort by date taken</strong> puts the slides in the order the photos were taken (date saved by the camera;
+  when it is missing, the file date). Empty and text slides stay right after the slide that was before them.
+  Ctrl+Z undoes it.</li>
+<li>Photos that do not fill the frame (for example a portrait photo in a landscape video) can get a <strong>blurred background</strong>
+  made from the photo itself instead of black bars: <em>Video properties</em> → <em>Blurred background for photos that do not fill the frame</em>.</li>
+</ul>
+<h3 id="video-clips">Video clips</h3>
+<p><strong>Add video</strong> (or ☰ → <em>Import video clips</em>) puts a clip in as a slide, mixed with the photos, with transitions and
+templates. In the <em>Video clip</em> section (Text tab):
+- <strong>Model:</strong> full frame, interview (card on a dark stage), cinema or social (blurred background).
+- <strong>Name, Subtitle and Corner mark:</strong> animated lower third and a mark in the top-right corner (use <code>;</code> for a new line).
+  When you type the first text, this caption becomes a blue layer on track <strong>T1</strong> (about 6 s from the start of the clip):
+  you can drag it, change its length, move it to T2 or delete it. When you split a clip, the caption stays on the first part.
+- <strong>Start / End:</strong> trim the clip. <strong>Split at (s)</strong> + <strong>Split</strong> cuts the clip into two slides, and you can put photos in between.
+- <strong>Use the clip's own sound</strong>, with <strong>Clip volume</strong> and <strong>Music (%)</strong>, the volume of the background music while the clip
+  plays (0 = music muted, 100 = not lowered). The clip's sound plays in the preview and in the exported video.</p>
+<h2 id="4-transition-tab">4. Transition tab</h2>
+<figure>
+<img src="images/transitions.png" alt="The transition picker, with the Modern and Cinematic families at the top." loading="lazy">
+<figcaption>The transition picker, with the Modern and Cinematic families at the top.</figcaption>
+</figure>
+
+<ul>
+<li>Choose the transition in the grid (thumbnails by family; <strong>Random</strong> picks one). The <em>Modern</em> and <em>Cinematic</em> families
+  are the most recommended.</li>
+<li><strong>Cinematic:</strong> <em>Blur Dissolve</em> (blurs and dissolves), <em>Light Leak</em> (warm film flare), <em>Zoom Through</em> (zoom dive with a trail),
+  <em>Glitch</em> (digital glitch with split colours), <em>Parallax Slide</em> (the new photo slides in with a shadow over the old one),
+  <em>Page Curl</em> (page turn), <em>Slice Reveal</em> (strips rising in a cascade), <em>Golden Flare</em> (a golden flare crossing the screen),
+  <em>Film Burn</em> (film burn with warm edges), <em>Camera Flash</em> (white camera flash), <em>Bokeh Lights</em> (blurred lights that grow
+  and fade), <em>Light Sweep</em> (a band of light sweeping the photo), <em>Prism Split</em> (zoom with red and blue ghosts) and
+  <em>Dip to Black</em> (fades to black and back).</li>
+<li>The classic transitions (bars, clock, diamond, etc.) now start and end smoothly instead of moving at a constant speed.</li>
+<li><strong>Transition speed:</strong> Fast, Normal or Slow (1, 4 or 8 seconds), or <strong>any length</strong> from 0.5 to 10 s in the field next to
+  them (0.1 s steps). With a custom value, none of the three buttons is selected.</li>
+<li><strong>Slide duration in sec:</strong> how long the picture stays on screen.</li>
+<li><strong>Apply transition and speed to all slides</strong> copies the current slide's choices to every slide.</li>
+</ul>
+<h3 id="effect-packs">Effect packs</h3>
+<p>Effect packs add transition families without rebuilding Photeko.</p>
+<ul>
+<li><strong>Install:</strong> ☰ menu → <em>Slideshow</em> → <strong>Effect packs…</strong> → <strong>Install pack…</strong> and choose the <code>.zip</code> (or <code>.tar.gz</code>) file.
+  From a terminal: <code>photeko --install-pack file.zip</code>.</li>
+<li><strong>With source code:</strong> Photeko compiles the pack on this computer. It needs <code>gcc</code>, <code>pkg-config</code> and the cairo and GLib
+  development files. If anything is missing it says exactly what, and the command to install it
+  (on Debian/Ubuntu: <code>sudo apt install build-essential pkg-config libcairo2-dev libglib2.0-dev</code>).</li>
+<li><strong>Already compiled:</strong> Photeko checks that the plugin fits this computer (32/64 bits and processor) and warns that a
+  compiled pack is a program: only install packs from people you trust.</li>
+<li>The new transitions show up <strong>right away</strong>, in their own family after <em>Cinematic</em>. If the pack has no thumbnails,
+  Photeko draws the picture and the animation of each transition.</li>
+<li>Each pack uses its own range of transition numbers (1000 and up). Photeko refuses to install two packs that share
+  numbers, because projects store each slide's transition by number.</li>
+<li><strong>Remove:</strong> select the pack and click <strong>Remove</strong>. Slides that use its transitions keep working until Photeko closes;
+  when the project is opened again without the pack, they have no transition and the Messages tab says which pack is missing.</li>
+<li>Packs live in <code>~/.photeko</code> (plugins, thumbnails and a copy of the source code).</li>
+<li><strong>Make your own pack:</strong> the <code>effect-packs</code> folder in Photeko's source has a commented template, the <code>make-pack.sh</code>
+  script and the <em>Cinematic Extras</em> demo pack (Whip Pan, Spin Zoom, Luma Fade and Shake Impact). See
+  <code>effect-packs/README.md</code>.</li>
+</ul>
+<h2 id="5-motion-tab">5. Motion tab</h2>
+<p>One click applies a motion to the selected slides: <strong>Zoom in</strong>, <strong>Zoom out</strong>, <strong>Pan</strong> (left, right, up, down),
+<strong>Fill</strong> (zoom until the frame is covered, with no bars; then drag the picture in the preview to choose the visible part)
+and <strong>No motion</strong>. <strong>Strength (%)</strong> sets how far it moves. <strong>Apply to all slides...</strong> repeats the effect on every slide.
+<em>Advanced: stop points</em> holds the manual motion controls (Ken Burns).</p>
+<h2 id="6-text-tab">6. Text tab</h2>
+<figure>
+<img src="images/text.jpg" alt="A selected title: the Text panel edits the template, the texts, the colours and the font." loading="lazy">
+<figcaption>A selected title: the Text panel edits the template, the texts, the colours and the font.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Template:</strong> titles are <strong>layers</strong> on the <strong>T1</strong> and <strong>T2</strong> tracks of the timeline, each with its own start and length
+  (see section 10). With a slide selected and no title over it, choosing a template here creates a title over that slide
+  (from the marked time, if it is inside the slide). With a title selected (click it on the timeline), this panel edits that
+  title; choosing <em>None</em> removes it. Fill in <em>Headline</em>, <em>Caption</em>, <em>Brand</em> and <em>Credit</em>. There are 16 templates (news,
+  big statement, quote, lower third, title card, date and place, references, rolling credits, elegant title, colour block,
+  minimal, cinema, chapter number, sticker, Polaroid and call to action). Templates are filtered by the kind of video you chose.</li>
+<li><strong>Accent colour, Text colour, Font, Size (%), Effect</strong> (shadow, outline, glow). Position and size are set right in the
+  preview (see <em>Move and resize in the preview</em>, below); <strong>Reset text position</strong> puts the title back in its original place.</li>
+<li><strong>Animation:</strong> <em>Smooth</em> (default: fades in rising slightly, fades out), <em>Fade</em>, <em>Slide up</em>, <em>Zoom</em> or <em>None</em>.</li>
+<li><strong>Starts at (s)</strong> and <strong>Stays for (s):</strong> when the title comes in and how long it stays. A title can span transitions and several slides.</li>
+<li>Further down is the slide's free text (caption with bold, italic, colour, alignment, borders and position).</li>
+</ul>
+<h3 id="move-and-resize-in-the-preview">Move and resize in the preview</h3>
+<figure>
+<img src="images/drag.jpg" alt="Dragging a title in the preview: the blue outline and the corners show the selection." loading="lazy">
+<figcaption>Dragging a title in the preview: the blue outline and the corners show the selection.</figcaption>
+</figure>
+
+<p>Text and logos are adjusted right in the preview, with no option to switch on:</p>
+<ul>
+<li><strong>Click</strong> a title, the slide text, a clip caption or a logo to select it: a blue outline appears.</li>
+<li><strong>Drag</strong> to move it. Near the margins, the edges or the centre of the frame it <strong>snaps</strong>, and a pink line shows where.
+  Hold <strong>Shift</strong> to move freely, without snapping.</li>
+<li><strong>Pull a corner</strong> (the small white squares) to change the size; the opposite corner stays put. This works for titles and
+  logos; the size of the slide text is still its font size.</li>
+<li><strong>Arrow keys</strong> move it 1 pixel; with <strong>Shift</strong>, 10 pixels. <strong>Esc</strong> clears the selection.</li>
+<li>In a clip caption, the <strong>name</strong> (lower third) and the <strong>corner mark</strong> move independently.</li>
+<li>Clicking outside any text or logo still pans the photo (when it is zoomed in), as before.</li>
+<li>Everything can be undone with <strong>Ctrl+Z</strong>, is saved in the project and appears in the exported video exactly where it was in the preview.</li>
+</ul>
+<h2 id="7-effects-tab">7. Effects tab</h2>
+<figure>
+<img src="images/effects.jpg" alt="The Effects tab, with background blur and the project&#x27;s logos." loading="lazy">
+<figcaption>The Effects tab, with background blur and the project&#x27;s logos.</figcaption>
+</figure>
+
+<ul>
+<li><strong>Background blur:</strong> keeps people sharp and blurs the rest (portrait mode). Set the <em>Strength</em>. The first time, an AI model
+  (about 200 MB) has to be downloaded: the installer does it, or run <code>photeko-setup-blur</code> in a terminal.</li>
+<li><strong>Logos:</strong> turns the brand kit logo on or off for this video and lets you <strong>add more logos</strong> (sponsors, partners, a seal).
+  In <strong>Add logo...</strong> choose one or more images (a PNG with a transparent background works best). Each logo has an <strong>opacity</strong>
+  and, if you want, a time window (<strong>From</strong> ... <strong>to</strong> ... seconds; <em>to 0</em> = until the end of the video). Place and resize it by
+  dragging in the preview; <strong>Delete</strong> (with the logo selected in the preview) or the <strong>×</strong> button removes it.</li>
+</ul>
+<h3 id="festive-effect-and-special-dates">Festive effect and special dates</h3>
+<p>In the <strong>Effects</strong> tab, the <strong>Festive effect</strong> section draws animations over the picture (under the text), fading in and out:
+falling snow, Christmas lights, confetti, fireworks, golden sparkles and rising balloons. <strong>Amount</strong> sets the intensity. The
+effect is saved per slide and shows in the preview and the exported video.
+In the <strong>Text</strong> tab, the <strong>Christmas message</strong>, <strong>New Year message</strong> and <strong>Birthday</strong> templates come with a frame, ornaments and
+sample text, and switch on a matching effect (snow, fireworks or confetti). You can change or remove the effect later.</p>
+<h3 id="clip-sound-and-language">Clip sound and language</h3>
+<p>The sound of video clips plays in the preview together with the music. On the <strong>timeline</strong>, right-click a clip's <strong>Clip sound</strong>
+bar to set fade in/out, volume, normalising and effects (bass, treble, clean voice, compressor, echo, mute), just like music.
+To change the program's language, open the menu (☰) → <strong>Language</strong> → <em>System default</em>, <em>English</em> or <em>Português (Brasil)</em>.
+The change takes effect the next time Photeko opens.</p>
+<h3 id="undo-tracks-and-selection">Undo, tracks and selection</h3>
+<p><strong>Ctrl+Z</strong> undoes and <strong>Ctrl+Y</strong> (or Ctrl+Shift+Z) redoes; there is also the <strong>Edit</strong> menu. The history keeps up to 60 steps
+and is cleared when a project is opened or created.
+The timeline has <strong>three music tracks</strong>: songs that overlap in time move to the track below by themselves, so you only need
+to drag one song over another to hear both together. After the first edit on the timeline, each song <strong>stays on its track</strong>
+(A2, A3 or A4), as in Kdenlive; to change track, drag the song up or down. With the <strong>Range</strong> tool (timeline tool menu),
+drag over any track to mark a stretch; then use <strong>Split</strong> or <strong>Delete</strong>. Click a music track first to act on it only.
+Each sound (music or clip sound) comes onto the timeline at its original volume; the music does <strong>not</strong> lower itself when a
+clip starts. If the clip and the music play together and you want to silence a part, split the clip and use <strong>Mute</strong> in the
+right-click menu of the <em>Clip sound</em> bar, or lower the volume.
+Sound is played with ffplay (it comes with ffmpeg).</p>
+<h2 id="8-brand-kit">8. Brand kit</h2>
+<p>☰ → <em>Brand kit (logo, colour, font)...</em>: choose the logo (a PNG with a transparent background works best), the corner, the size,
+the opacity, the accent colour and the font. The logo shows on every frame and in <em>Save image</em> when <em>Show the logo in this video</em>
+is ticked (per project). The colour and font apply to new templates. The kit is stored in <code>~/.config/photeko/brand.ini</code>.
+The logo can also be <strong>dragged and resized in the preview</strong>; that position is kept per project. Changing the corner or the size
+in the brand kit puts the logo back in the chosen corner.</p>
+<h2 id="9-music">9. Music</h2>
+<ul>
+<li>The panel's <em>Audio</em> tab lists the songs in playing order (add, remove, move up and down), with the total time and the length of the <em>final fade</em>.</li>
+<li>Songs with different sample rates are flagged; Photeko offers to convert them when exporting.</li>
+<li><strong>Timeline:</strong> drag a song to choose where it starts (a white outline marks a manual start; gaps are silent), drag the small
+  white dots at the corners to fade each song <em>in</em> and <em>out</em>, and double-click to go back to automatic.
+  The waveform is the real one. All of this applies to the preview and the export, and is saved in the project.</li>
+<li>Music that runs past the end of the video is cut (the darkened part on the timeline).</li>
+<li>Songs can also be dragged from the <strong>Media</strong> tab straight onto the track and time you want.</li>
+</ul>
+<h2 id="10-timeline">10. Timeline</h2>
+<figure>
+<img src="images/timeline.jpg" alt="The timeline: slides (V1), titles (T1 and T2), clip sound (A1) and music (A2–A4)." loading="lazy">
+<figcaption>The timeline: slides (V1), titles (T1 and T2), clip sound (A1) and music (A2–A4).</figcaption>
+</figure>
+
+<p>Click <strong>Timeline</strong> (at the bottom). The <strong>divider</strong> between the preview and the timeline can be dragged up or down; if the
+timeline is smaller than the tracks, scroll the mouse wheel over the track names (or use the bar on the right) to see the
+lower ones. The rows, from top to bottom:
+1. Time <strong>ruler</strong>. During the preview, a yellow marker follows playback.
+2. <strong>Slides:</strong> width = length. The hatched part before each slide is the transition. Labels show Motion, Clip and Blur.
+3. <strong>T1 and T2 – Titles:</strong> each title (orange) or clip caption (blue) is a layer with its own start and length. T2 is on top of T1.
+4. <strong>Clip sound</strong> (teal) and <strong>music</strong> (pink).</p>
+<p>What you can do with the mouse:
+- Drag the <strong>right edge of a slide</strong> to change its length (0.1 s steps; clips cannot run longer than the video).
+- Drag the <strong>edge of the transition</strong> to change its length, from 0.5 to 10 s, in 0.1 s steps.
+- Drag the <strong>body of the slide</strong> to change the order (a turquoise line shows where it lands).
+- <strong>Titles:</strong> click a title to edit it in the side panel (Text tab). Drag it to change when it comes in (with snapping, it sticks
+  to the edges of slides, songs and markers), drag its <strong>edges</strong> to change the start and end, and up/down to switch between T1
+  and T2. <strong>Right-click</strong> an empty place on T1/T2 → <em>New title here</em> (choose the template); on a title → <em>Duplicate</em> or
+  <em>Delete title</em>. <strong>Double-click</strong> an empty place to create a lower third there. <strong>Delete</strong> removes the selected title; the
+  <strong>Razor</strong> cuts a title in two. Ripple, Spacer and Extract zone carry along the titles that come after.
+- Drag <strong>songs</strong> and <strong>fade dots</strong> (section 9).
+- <strong>Timeline player:</strong> the ⏮ (start), ▶ / ⏸ (play/pause) buttons and the clock are on the timeline bar. Playback (with music)
+  starts at the marked time.
+- <strong>Click the ruler</strong> to mark a time: a turquoise line appears and playback starts from there (slide, motion and music follow).
+- <strong>Select a stretch:</strong> drag on the ruler. The turquoise band shows the length; <strong>Split</strong> cuts at both ends and <strong>Delete</strong>
+  removes the stretch from the selected song (or, with nothing selected, from the clip that contains it or the only song at that
+  point). <strong>Esc</strong> clears the selection.
+- <strong>Cut (Split):</strong> with a time marked, the <strong>Split</strong> button (key <strong>S</strong>) cuts the video clip into two slides, or the song (if a
+  track is selected, that one is cut). Each part can be dragged, trimmed by its edges or deleted.
+- <strong>Delete:</strong> select a piece of music (click it: turquoise outline) or slides and use <strong>Delete</strong> (key <strong>Delete</strong>). The other
+  pieces of music stay where they were; drag them if you want to close the gap.
+- <strong>Audio effects (right-click):</strong> right-click a music track. The menu has <em>fade in</em> and <em>fade out</em> (in seconds), <strong>volume</strong>
+  (−30 to +12 dB), <strong>Normalize loudness</strong> (brings the track to −16 LUFS) and the effects boost bass, boost treble, clean voice
+  (removes hum and hiss), balance loud and quiet parts, echo and mute. The changes apply at once, in the preview and the export,
+  and are saved in the project. The track gets an [FX] mark. When you split a track, both parts keep the effects.
+- <strong>Trim music:</strong> drag the left or right edge of a track to cut its beginning or end.
+- <strong>Ctrl + mouse wheel</strong> zooms; the wheel scrolls; <strong>Fit</strong> fits everything on screen. Clicking a slide selects it.</p>
+<h3 id="kdenlive-editing-tools">Kdenlive editing tools</h3>
+<p>The timeline bar has a <strong>tool menu</strong> (it starts on <em>Selection</em>), the <strong>Snap</strong> button and the <strong>Marker</strong> button. Left of each
+track is a <strong>header</strong> with its name (V1 Slides, T1/T2 Titles, A1 Clip sound, A2–A4 Music), the <strong>speaker</strong> (mutes the track in
+the preview and the export) and the <strong>padlock</strong> (locks the track: nothing can be moved, trimmed or cut on it). All of this is
+saved in the project.</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Selection</strong></td>
+<td>Esc</td>
+<td>The normal behaviour: move, trim, drag titles and music (also between tracks A2–A4).</td>
+</tr>
+<tr>
+<td><strong>Range</strong></td>
+<td>–</td>
+<td>Dragging over any track selects a stretch (the old <em>Select</em> button).</td>
+</tr>
+<tr>
+<td><strong>Razor</strong></td>
+<td>X</td>
+<td>A red line shows where it will cut; a click cuts the video clip or the song at that point. <strong>Shift+click</strong> cuts every track at the same time. Photos are not cut.</td>
+</tr>
+<tr>
+<td><strong>Spacer</strong></td>
+<td>M</td>
+<td>Drag to push <strong>all the music after the pointer</strong> (and the markers) forward or back. With <strong>Ctrl</strong>, only the music track under the pointer. It does not let a song run over the previous one.</td>
+</tr>
+<tr>
+<td><strong>Ripple</strong></td>
+<td>–</td>
+<td>Dragging the edge of a slide (or a transition) changes its length and <strong>the music and markers after it follow</strong>. On the edge of a song, the following pieces on the same track follow.</td>
+</tr>
+<tr>
+<td><strong>Roll</strong></td>
+<td>–</td>
+<td>Drag the cut between two neighbouring slides (or two touching pieces of music): one gets longer and the other shorter, and the <strong>total length does not change</strong>. On clips, the second one's in-point follows.</td>
+</tr>
+<tr>
+<td><strong>Slip</strong></td>
+<td>–</td>
+<td>Drag a video clip (or a piece of music) to choose <strong>which part of the file plays</strong>, without changing its place or length. The thumbnail is redrawn when you let go.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Snap:</strong> when it is on (the default), dragged edges stick to the start, to the edges of slides, titles and songs, to the
+  marked time and to the markers; a white line shows where it stuck.</li>
+<li><strong>Markers:</strong> <strong>G</strong> (or the <em>Marker</em> button) adds or removes a marker at the marked time. Right-click the marker on the ruler
+  to name it, go to it or delete it; right-clicking an empty place on the ruler shows <em>Add marker here</em>.
+  <strong>Ctrl+Left/Right</strong> jumps from marker to marker.</li>
+<li><strong>Zone (I / O):</strong> <strong>I</strong> marks the start and <strong>O</strong> the end of a zone at the marked time (it stays until you press <strong>Esc</strong>).
+  <strong>Z</strong> <em>lifts</em> the zone (deletes and leaves the gap, like <em>Delete</em>). <strong>Shift+X</strong> <em>extracts</em> the zone: it removes the stretch
+  from <strong>every</strong> unlocked track and pulls what comes after to the left — songs are cut, clips lose that stretch, photos get
+  shorter (0.5 s minimum) and slides that were entirely inside the zone are deleted.</li>
+<li><strong>Shift+Delete</strong> on a selected song deletes the piece and closes the gap on its track.</li>
+<li><strong>Smooth preview:</strong> the preview sound is prepared in the background (the status bar shows <em>Preparing the sound of the
+  preview...</em>) and the clock only starts when it is ready; if nothing changed, the same sound is reused and the preview starts
+  at once. Preview frames are drawn at the size of the preview area (transitions like the <em>Cinematic</em> ones are much lighter).
+  The next photo is loaded while the current slide plays and the video clip starts being read during the transition, so
+  changing slides no longer stops playback.</li>
+<li><strong>Navigation:</strong> Home/End (start/end), Left/Right (one frame), Shift+Left/Right (one second), Alt+Left/Right or Up/Down
+  (previous/next edit point), + and − (zoom). <strong>Shift+R</strong> also splits at the marked time (Kdenlive shortcut); <strong>S</strong> still splits as before.</li>
+</ul>
+<h2 id="11-video-properties-video-format">11. Video properties (video format)</h2>
+<p>Choose <strong>where you will publish</strong> and Photeko sets the format, size, frames per second and quality:
+YouTube Full HD and 4K, Reels/TikTok/Shorts (9:16), WhatsApp status and Stories, Instagram feed (4:5), square post (1:1),
+class or presentation (HD 720p), Web/Moodle/Wikipedia (WebM), e-mail or chat (480p), DVD (VOB, PAL 4:3) or custom.
+Options:
+- <strong>Blurred background for photos that do not fill the frame</strong> (instead of black bars).
+- <strong>Normalise audio loudness</strong> (about −16 LUFS, as the platforms do).
+- <strong>End slideshow with blank slide.</strong>
+- <strong>Advanced:</strong> format (MP4 H.264, WebM VP9, MP4 H.265 and the older ones), size, frames per second and quality.</p>
+<h2 id="12-export">12. Export</h2>
+<figure>
+<img src="images/export.png" alt="The export window, with the video summary." loading="lazy">
+<figcaption>The export window, with the video summary.</figcaption>
+</figure>
+
+<p><strong>Export</strong> opens a window with the file name (and folder), a summary of the video and the progress bar. You can pause or cancel.
+When it finishes, <strong>Show in folder</strong> opens the file's location. 4K videos and slow transitions take longer.</p>
+<ul>
+<li><strong>Export subtitles (.srt)</strong> (☰ menu): the text of each slide becomes a subtitle with the right timing, for YouTube, Moodle and accessibility.</li>
+<li><strong>Save image:</strong> saves the selected slides (or all of them) as PNG or JPEG, at the project size or double (2×), with the template,
+  text and logo. Great for posts, covers and thumbnails.</li>
+</ul>
+<h2 id="13-useful-shortcuts">13. Useful shortcuts</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+N / Ctrl+O / Ctrl+S</td>
+<td>New / Open / Save</td>
+</tr>
+<tr>
+<td>Ctrl+W</td>
+<td>Close the slideshow</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Play / pause the preview with music (continues where it stopped)</td>
+</tr>
+<tr>
+<td>J / K / L</td>
+<td>Back 5 s / pause / play</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Delete the selected slides</td>
+</tr>
+<tr>
+<td>Ctrl+A / Ctrl+Shift+A</td>
+<td>Select all / select none</td>
+</tr>
+<tr>
+<td>Ctrl+X, Ctrl+C, Ctrl+V</td>
+<td>Cut, copy and paste slides</td>
+</tr>
+<tr>
+<td>Ctrl+F, Ctrl+U, Ctrl+R</td>
+<td>Flip, rotate left, rotate right</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Full screen</td>
+</tr>
+<tr>
+<td>Ctrl + mouse wheel (timeline)</td>
+<td>Zoom</td>
+</tr>
+<tr>
+<td>Ctrl+Z / Ctrl+Y</td>
+<td>Undo / redo</td>
+</tr>
+</tbody>
+</table>
+<p>On the timeline (after clicking it): <strong>X</strong> Razor, <strong>M</strong> Spacer, <strong>Esc</strong> Selection, <strong>S</strong> or <strong>Shift+R</strong> Split, <strong>Delete</strong> Delete,
+<strong>Shift+Delete</strong> delete and close the gap, <strong>G</strong> marker, <strong>I/O</strong> zone, <strong>Z</strong> lift zone, <strong>Shift+X</strong> extract zone,
+<strong>Ctrl+←/→</strong> markers, <strong>Alt+←/→</strong> edit points, <strong>Home/End</strong>, <strong>←/→</strong> one frame, <strong>+/−</strong> zoom (see section 10).</p>
+<p>Some of the shortcuts above come from Imagination and have not all been tested in Photeko with GTK 4 yet.</p>
+<h2 id="14-common-problems">14. Common problems</h2>
+<ul>
+<li><strong>Photeko closed by itself or the power went out:</strong> while there are unsaved changes, a copy is written every minute to
+  <code>~/.local/share/photeko/recovery</code>. The next time you open Photeko it asks whether you want to recover your work
+  (with the time of the copy). After recovering, the project is marked as unsaved: save it. The copy is deleted when the
+  project is saved or closed, or when Photeko is closed normally.</li>
+<li><strong>No transitions show up:</strong> open the <em>Messages</em> tab. Almost always <code>sudo make install</code> was not run.</li>
+<li><strong>The exported video has no clip sound:</strong> the clip must have audio and <em>Use the clip's own sound</em> must be ticked.</li>
+<li><strong>Automatic blur does not work:</strong> run <code>photeko-setup-blur</code> (it needs the internet).</li>
+<li><strong>Preview without sound:</strong> the preview plays sound with <code>ffplay</code>, which comes with <code>ffmpeg</code> (or, without it, with SoX's <code>play</code>).
+  Check that <code>ffmpeg</code> is installed.</li>
+<li><strong>Fonts:</strong> <em>Anton</em> and <em>Archivo Black</em> (Google Fonts) go well with the templates. Without them, a similar system font is used.</li>
+</ul>
+<h2 id="15-credits">15. Credits</h2>
+<p>Photeko is developed by <strong>Marcelo Pires</strong> (https://github.com/marcelopires31): the GTK 4 version and the new features
+(timeline, clips, title layers, logos, cinematic transitions, effect packs and export) are his work. Photeko is based on
+<strong>Imagination 3.6</strong>, by Giuseppe Torelli and contributors, under the GNU GPL (file <code>COPYING</code>).</p>
+</main>
+</div>
+<footer>Photeko — developed by Marcelo Pires · based on Imagination · GNU GPL</footer>
+</body>
+</html>

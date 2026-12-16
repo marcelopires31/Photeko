@@ -3018,26 +3018,46 @@ img_scroll_thumb( GtkEventControllerScroll *controller,
 
 static void img_show_uri(GtkMenuItem * UNUSED(menuitem), img_window_struct *img)
 {
+	/* The help is in html/<language>/index.html. Try the languages the
+	 * program runs in (LANGUAGE, then LANG...: "pt_BR.UTF-8", "pt_BR", "pt"),
+	 * and English when none of them has a help page. */
+	const gchar * const *names = g_get_language_names();
 	gchar *path = NULL;
-	gchar *lang = NULL;
 	gchar *uri;
+	gint   i;
 
-	lang = g_strndup(g_getenv("LANG") ? g_getenv("LANG") : "en", 2);
-	path = g_strconcat(DATADIR,"/doc/",PACKAGE,"/html/",lang,"/index.html",NULL);
-	g_free(lang);
-	img_message (img, FALSE, "%s\n", path);
-
-	/* If help is not localized yet, show default language (english) */
-	if ( !g_file_test(path, G_FILE_TEST_EXISTS))
+	for( i = 0; names[i] && ! path; i++ )
 	{
-		g_free( path );
-		path = g_strconcat(DATADIR,"/doc/",PACKAGE,"/html/en/index.html",NULL);
+		gchar *p;
+
+		if( strchr( names[i], '.' ) || strchr( names[i], '@' ) || ! strcmp( names[i], "C" ) )
+			continue;
+		p = g_strconcat( DATADIR, "/doc/", PACKAGE, "/html/", names[i], "/index.html", NULL );
+		if( g_file_test( p, G_FILE_TEST_EXISTS ) )
+			path = p;
+		else if( strlen( names[i] ) == 2 )
+		{
+			/* "pt" alone: use a regional help such as pt_BR */
+			gchar *q = g_strconcat( DATADIR, "/doc/", PACKAGE, "/html/", names[i], "_BR/index.html", NULL );
+
+			g_free( p );
+			if( g_file_test( q, G_FILE_TEST_EXISTS ) )
+				path = q;
+			else
+				g_free( q );
+		}
+		else
+			g_free( p );
 	}
-	uri = g_filename_to_uri(path, NULL, NULL);
-	if (uri)
-		gtk_show_uri(GTK_WINDOW(img->photeko_window), uri, GDK_CURRENT_TIME);
-	g_free(uri);
-	g_free(path);
+	if( ! path )
+		path = g_strconcat( DATADIR, "/doc/", PACKAGE, "/html/en/index.html", NULL );
+	img_message( img, FALSE, "%s\n", path );
+
+	uri = g_filename_to_uri( path, NULL, NULL );
+	if( uri )
+		gtk_show_uri( GTK_WINDOW( img->photeko_window ), uri, GDK_CURRENT_TIME );
+	g_free( uri );
+	g_free( path );
 }
 
 void
