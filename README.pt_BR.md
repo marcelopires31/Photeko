@@ -5,7 +5,7 @@
 **Manual do usuário (português):** [`MANUAL.pt_BR.md`](MANUAL.pt_BR.md). A interface está traduzida para o português do Brasil e segue o idioma do sistema
 (`LANGUAGE=pt_BR photeko` ou `LANGUAGE=en photeko` para escolher na hora). Nesta lista os nomes dos botões aparecem em inglês, como no código.
 
-Photeko é um criador de slideshows (fotos + música) leve, em **GTK 4**, para o Ubuntu 26.04
+Photeko é um **editor de vídeo e criador de slideshows** leve, em **GTK 4** (corta e organiza clipes numa timeline no estilo do Kdenlive e junta fotos, música, títulos, logos e transições), para o Ubuntu 26.04
 e distribuições atuais. É baseado no **Imagination 3.6**, de Giuseppe Torelli e colaboradores,
 distribuído sob a GNU GPL (veja `COPYING`). Os avisos de direitos autorais originais foram mantidos.
 

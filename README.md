@@ -1,8 +1,9 @@
 # Photeko
 
-**Photeko** is a lightweight slideshow and video maker for Linux, written in C with **GTK 4**.
-Mix photos, video clips, music, titles and logos, then export a video ready for YouTube,
-Instagram, TikTok, WhatsApp, classes or the family.
+**Photeko** is a lightweight **video editor and slideshow maker** for Linux, written in C with **GTK 4**.
+Cut and trim video clips on a Kdenlive-style timeline, mix them with photos, music, titles,
+logos and transitions, and export a video ready for YouTube, Instagram, TikTok, WhatsApp,
+classes or the family.
 
 Photeko is based on **Imagination 3.6** by Giuseppe Torelli and contributors, and is distributed
 under the GNU GPL (see [`COPYING`](COPYING)). The original copyright notices are kept.
