@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# One-time setup of the automatic background blur of Photeko.
+# Creates a private Python environment in ~/.local/share/photeko/venv with
+# onnxruntime, and downloads the person-segmentation model (about 170 MB).
+# Run it as your normal user (not with sudo). Needs internet.
+set -u
+BASE="$HOME/.local/share/photeko"
+VENV="$BASE/venv"
+mkdir -p "$BASE/models"
+
+echo "==> Creating the Python environment in $VENV"
+python3 -m venv "$VENV" || { echo "Could not create it. Install: sudo apt install python3-venv python3-pip"; exit 1; }
+echo "==> Installing onnxruntime, numpy and pillow"
+"$VENV/bin/pip" install --quiet --upgrade pip
+"$VENV/bin/pip" install --quiet onnxruntime numpy pillow || { echo "pip failed (internet?)"; exit 1; }
+
+echo "==> Downloading the model (about 170 MB)"
+"$VENV/bin/python" - <<PY
+import os, sys, urllib.request
+url = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net_human_seg.onnx"
+dst = os.path.join("$BASE", "models", "u2net_human_seg.onnx")
+if os.path.exists(dst):
+    print("already there"); sys.exit(0)
+try:
+    urllib.request.urlretrieve(url, dst + ".part"); os.replace(dst + ".part", dst); print("ok")
+except Exception as e:
+    print("Could not download now (%s). It will be tried again on first use." % e)
+PY
+echo "Ready: the background blur is available in Photeko."

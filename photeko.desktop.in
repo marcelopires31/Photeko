@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+_Name=Photeko
+_GenericName=A slideshow maker
+_Comment=A lightweight slideshow maker using GTK
+Exec=photeko %F
+Icon=photeko
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;GTK;
+MimeType=application/x-photeko;
+StartupNotify=true
+Keywords=slideshow;video;audio;photos;imagination
+

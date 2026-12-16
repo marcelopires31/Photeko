@@ -1,0 +1,228 @@
+Photeko 1.0 (derived from Imagination 3.6)
+  * The program's icon is found also when Photeko runs from the build tree or was installed under a prefix the desktop does not search (the install prefix and the icons folder next to the program are added to the icon theme); undo keeps the project's name in the window title.
+  * Direct editing in the preview (src/canvas.c): titles, the slide text, the two parts of a clip caption (lower third and corner mark, each with its own offset, "mark offset" in the project) and logos are selected with a click, moved by dragging and resized by a corner (the opposite corner stays), with snapping of edges to the margins and frame edges and of the centre to the middle (pink guides; Shift: no snapping), arrow keys to nudge (Shift: 10 px), Esc to deselect, Delete to remove a logo, and a pointer that shows move/resize. The old "Move the text by dragging" switch is gone. Clicking elsewhere still pans the picture.
+  * Several logos per project (src/logos.c): Effects > Logos > Add logo..., each with opacity and an optional time window, saved as [logo N] (place, opacity, from, until). The brand kit logo can be dragged and resized too; its place is kept per project ("brand place"); a new corner or size in the brand kit puts it back in its corner.
+  * Export, "Save image" and the preview draw logos, titles and captions at the same places (fractions of the frame).
+  * Effect packs (src/effectpacks.c): Slideshow menu > Effect packs... installs extra transition families from a .zip or .tar.gz, also with "photeko --install-pack FILE". A pack has pack.ini (name, id, version, api, ids range from 1000) and either its C source, compiled on the spot with cc/pkg-config (missing tools are named, with the install command), or a compiled .so, checked against this computer's ELF class and machine and installed after a warning. The plugin is checked (family name, functions, numbers inside the range, no clash with Photeko or other packs), pictures for the picker are made when missing (PNG and an animated GIF), and the family is loaded at once, listed after Cinematic. Packs go to ~/.photeko (plugins, pixmaps, packs/<id>); removing tells how many slides use them. Opening a project whose transition comes from a missing pack says so.
+  * effect-packs/: README, template with photeko-pack.h and a commented example, make-pack.sh, and the demo pack "Cinematic Extras" (Whip Pan, Spin Zoom, Luma Fade, Shake Impact; numbers 1000-1003) as source and compiled zips.
+  * Plugin loading split into img_register_plugin() and img_load_plugin_file(), so a plugin can be added while Photeko runs.
+  * New Media tab (src/media.c): the pictures, videos and music of the project, with small pictures, outside the timeline. Import only fills the list; items are dragged to the timeline (pictures and videos between the slides on V1, music on A2-A4 at the drop time), double-clicked or put at the end. The list is saved in the project ([media]). Files from the file manager can also be dropped on the timeline at a given place.
+  * The "Free music for videos" list was removed from the Audio tab.
+  * Player controls show symbols: play / pause (GTK icons) and start, back and forward (drawn, so they show with any icon theme).
+  * Timeline: the first click on a zoomed and scrolled timeline no longer scrolls it back to the start (the viewport followed the keyboard focus), which dragged a title along to 0:00. A title only moves after the pointer has moved 5 pixels, so a click just selects it.
+  * Space plays / pauses from anywhere in the window, also when a button has the focus; it still types a space in text fields.
+  * Automatic saving: while there are unsaved changes, a copy is written every minute to ~/.local/share/photeko/recovery; after a crash or power cut the next start offers to recover it. The copy is removed when the project is saved or closed, or Photeko quits normally.
+  * Player under the preview: back to the start, back / forward 5 s, play / pause and a clock (current time / length). Stopping is now a pause: Play goes on from that point, also in the middle of a transition (it used to start the slide again, and the sound could start a transition length too early). Keys J (back 5 s), K (pause) and L (play), as in Kdenlive.
+  * Transition length is free: from 0.5 to 10 s in steps of 0.1 s (field next to Fast / Normal / Slow, or drag the edge of the transition on the timeline). Saved with two decimals; whole seconds stay integers for older versions.
+  * Slide menu: Sort by date taken (EXIF DateTimeOriginal, or the date of the file). EXIF orientations 5 and 7 (mirrored and turned) are now handled when importing.
+  * Audio tab: "Free music for videos" lists sites with music that may be used in videos, with a summary of their licences.
+  * Seven more Cinematic transitions (ids 120-126): Golden Flare, Film Burn, Camera Flash, Bokeh Lights, Light Sweep, Prism Split and Dip to Black.
+  * Header bar: Add music sits next to Add video; Save image sits next to Export. The Random transition button has the height of the transition button.
+  * A transition family found in two plugin folders (build tree and installed copy) is listed only once; the build tree is searched first.
+  * Fixed the timeline going blank during the preview when a long song makes it wider than 32767 px (only the visible part is cached now).
+  * The divider between the preview and the thumbnails / timeline can be dragged up or down; when the timeline area is smaller than its tracks, the tracks and their headers scroll up and down together. Switching to the timeline shows all its tracks; the divider position chosen in the timeline view is kept.
+  * Fixed a crash (segmentation fault) when a template was chosen in the side panel for a slide without a title.
+  * Preview frames are drawn at the size of the preview area (not up to 1280 px): transitions such as the Cinematic ones cost about five times less, so they play instead of being dropped on modest computers. During playback the timeline is painted once per slide and only the playhead is redrawn. New titles last at least 3 s.
+  * Titles are layers: templates are no longer tied to the start of one slide. Each title has its own start and length on one of two title tracks (T1, T2 on top), can span transitions and several slides, and is added (right-click or double-click on T1/T2, or the template list), moved, trimmed, moved between tracks, cut with the Razor, duplicated and deleted on the timeline. The lower third / corner mark of a video clip is a layer too (it is no longer copied to every part of a split clip), so overlapping titles are visible. The editing view shows the titles at the marked time. Ripple, spacer and extract move the titles after the edit point. Old projects are converted when opened; layers are saved in the project ([layer N] groups).
+  * Preview no longer freezes: the sound is mixed in a thread (and reused when nothing changed) and the clock starts with it; the full editor refresh (full-size picture, side panels) no longer runs at every slide change during playback; the next picture is loaded in the background; video clips are decoded by a reader thread and their decoder is opened during the transition into them.
+  * Timeline editing tools from Kdenlive, drawn with GTK 4 (the layout of the window is unchanged): tool menu with Select, Range, Razor (X, Shift+click cuts all rows), Spacer (M, Ctrl = one row), Ripple, Roll and Slip; snapping (Snap button); markers (G, named, Ctrl+Left/Right); zone in/out (I/O) with lift (Z) and extract (Shift+X); track headers with mute and lock for V1, Title, A1 and A2-A4; music parts keep their row and can be dragged between rows; Shift+Delete deletes a music part and closes the gap; frame, second, edit point and Home/End navigation. Markers, muted/locked rows and music rows are saved in the project; markers follow ripple, spacer and extract.
+  * Opening a file that is not a project no longer crashes.
+  * The music no longer goes down when a clip starts: every audio keeps its own volume, and the user mutes or lowers what he wants (split + Mute, or Volume). A limiter keeps the sum from distorting.
+  * The preview now follows the clock: frames that cannot be drawn in time are dropped, so the timeline cursor stays with the sound (it used to fall behind, mainly when starting from the middle).
+  * Ctrl+Z / Ctrl+Y also work while the cursor is in a one-line field (slide number, spin boxes).
+  * Fixed the sound of video clips being silent (preview and export) on systems whose language uses a decimal comma, such as Portuguese: the length given to ffmpeg was written as 13,000. Only the part of the clip that is used is read now, which also starts the preview faster. A failure now shows a message in the Messages tab.
+  * Undo and redo (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z, and the Edit menu).
+  * Sound is played with ffplay (comes with ffmpeg); sox "play" is only a fallback. Fixes silent preview when sox had no sound output.
+  * Timeline: three music rows (overlapping tracks stack automatically) and a Select tool to select a part by dragging over any row.
+  * The sound of video clips is now heard in the preview (it was only mixed on export). Right-click a clip's "Clip sound" bar on the timeline for fade in/out, volume, normalize and effects.
+  * New Language menu (system default, English, Portuguese); takes effect on the next start.
+  * The header bar and toolbar no longer float over the picture; they sit above it. Menu text in the hamburger menu was white on white and is visible now.
+  * Festive effects (falling snow, Christmas lights, confetti, fireworks, golden sparkles, rising balloons) with an Amount slider, in the Effects tab; and templates Christmas greeting, New Year greeting and Birthday, each bringing a matching effect by default.
+  * New "Cinematic" transition family (ids 113-119): Blur Dissolve, Light Leak, Zoom Through, Glitch, Parallax Slide, Page Curl, Slice Reveal. Classic transitions (ids below 100) now ease in and out.
+  * Music tracks: right-click menu with fade in/out, volume, loudness normalisation and effects (bass, treble, clean voice, compressor, echo, mute); saved in the project and used by preview and export.
+  * Projects are now saved as .photeko (.img still opens); MIME type and desktop file updated.
+  * Timeline: Play/Stop, rewind and clock; drag on the ruler to select a range, Split cuts both ends, Delete removes it.
+  * Full screen hides the timeline and fits the whole picture (it used to show only part of it).
+  * Timeline: click the ruler to mark a time and play from there; Split (key S) cuts video clips and music at the marked time; Delete removes music parts or slides; music edges can be trimmed.
+  * Project renamed from Imagination to Photeko (binary, install folders, icons, desktop file,
+    translations and documentation). The .img project format is unchanged.
+  * New interface: header bar, single application menu, grid transition picker, collapsible side panel.
+  * Fixed every transition being listed twice when GLib resolves the libtool .la files.
+  * Export presets for YouTube, Reels/TikTok/Shorts (9:16), Stories, Instagram 4:5, square and 720p; MP4 H.264+AAC
+    (default), WebM VP9+Opus and H.265+AAC; quality levels; 24/25/30/60 fps; 48 kHz audio.
+  * "Video properties" button + video categories (social, academic, personal): filters destinations, templates
+    and transition families; saved in the project. Two new templates: date and place, references card.
+  * Floating header bar + toolbar (icons straight over the preview with a soft scrim) (hides when the pointer rests on the preview, returns on movement).
+  * Preview auto-fits and centres on a dark stage; welcome screen in sea-blue palette with animated film/photo background, glass cards and hover effects; choose the kind of video (category + format) before the editor opens.
+  * Preview of large videos (4K) renders at max 1280 px per side so playback stays smooth; export keeps the full resolution.
+  * Video clips as slides ("Add video" button): mixed with pictures on the timeline, with transitions, templates and
+    the clip's own sound (music gets quieter while it plays). Clip models: full frame, interview card on a dark
+    stage, cinema (warm colour + vignette), social (blurred background). Animated lower third (name + subtitle)
+    and corner mark. New template: rolling credits.
+  * "Save image" button: saves the selected slides (all if none) as PNG (no loss) or JPEG (quality 95), at project size or
+    double size, with template and texts. For posts, covers and thumbnails.
+  * Automatic background blur ("portrait mode"): finds the people in a picture and blurs the rest (U2-Net human
+    segmentation through onnxruntime, set up once by photeko-setup-blur). Strength slider, per slide, saved in the project.
+  * Side panel reorganised in tabs (Transition, Motion, Text, Effects); speed buttons; apply transition to all slides;
+    one-click motion presets (zoom/pan/fill) with strength and apply-to-all; logo switch in Effects.
+  * Welcome screen cleaner: bigger text, three main formats per kind of video and "More formats" for the rest, softer background photos (film strips kept).
+  * Titles no longer show up during the transition: the old title fades out in the first half, the new one appears when the transition ends ; every title now enters smoothly by default (short delay, fade and a slight rise) and leaves the same way. Animation: Smooth (default), Fade, Slide up, Zoom in, None.
+  * Clip sound: new "Music (%)" slider per clip sets how loud the background music stays while the clip plays (0 = silent); "Clip volume" renamed.
+  * Welcome screen in a purple/magenta stage palette.
+  * Timeline (test version): slides, transitions, clip sound and music on a time ruler; drag slide edges (duration), transition edges (speed) and slides (order); playhead follows the preview; zoom and Fit.
+  * Timeline phase 2: real waveform, per-track start offset (drag), per-track fade in/out handles, double-click to reset; used by preview, export and saved in the project.
+  * Timeline phase 3: independent title timing (Title lane, drag body/edges, double-click resets; "Appears after"/"Stays for" in the Text tab); saved as "template start"/"template stay".
+  * Full Brazilian Portuguese translation (all new strings), user manual MANUAL.pt_BR.md; side-panel tabs no longer depend on the English text; empty template fields no longer show the .po header in translated UIs.
+  * New application icon (provisional): Tupi figure with a floating play button; simplified 16/24 px versions.
+  * Welcome window: no longer taller than the screen, resizable, the list of formats scrolls and the footer stays visible.
+  * Fix: sound of video clips was exported 2 s early when a clip slide had a trim start (filter lost the leading silence); now uses atrim + async resample.
+  * Clip editing: Start/End trim and "Split" (cuts a clip into two slides).
+  * Brand kit (menu): logo watermark on every frame and in Save image (corner, size, opacity), accent colour and font
+    for new templates, stored in ~/.config/photeko/brand.ini; "show logo" is saved per project.
+  * Animated template text (Fade, Slide up, Zoom in): enters at the start of the slide and leaves at the end.
+  * 8 new title templates: Elegant title, Colour block, Minimal corner, Cinema (black bars), Chapter number,
+    Sticker, Polaroid frame, Call to action (button).
+  * New export windows: summary of the video (format, size, fps, duration), suggested file name, big progress bar with percentage, "Show in folder" when finished.
+  * Templates: font, size, text colour, effects (shadow/outline/glow) and drag-to-position in the preview.
+  * Fixed slide duration being locked on slides with motion points (e.g. after "Fill the frame").
+  * Slide templates (news post, centered statement, quote, lower third, title card).
+  * "Fill the frame" button (zoom to cover, drag the preview to choose the visible part).
+  * New "Modern" transition family (13 eased transitions) listed first.
+  * Audio loudness normalization (loudnorm, -16 LUFS), blurred photo background instead of bars, .srt export.
+  * Ported to GTK 4 (see src/gtk4-compat.[ch]); fixed ffmpeg command lines; more robust plugin loading.
+
+Imagination changelog
+
+30/05/20 - 3.6		- Finally fixed bug #85 https://sourceforge.net/p/imagination/bugs/85/
+			- Few minor fixes.
+			- Fixed scrolling bug in the bottom iconview.
+
+23/02/20 - 3.5.1	- Fixed imagination svg file.
+			- Fixed gdk_pixbuf_format_get_name: assertion 'format != NULL' failed.
+			- Fixed regression causing not to render gradient slides when exporting.
+
+10/01/20 - 3.5		- Port to GTK+3
+			- Added spin & grow text animation.
+			- Added ability to flip the slide horizontally.
+			- Subtitle can now have different styles.
+			- The slide next to the one deleted is now selected, 
+			- Added H265 codec.
+			- Fixed seg-fault when quitting.
+			- Updated Russian translations.
+			- Fixed the "Import slideshow" button overwriting existing slides.
+			- Made the zoom in the image area to react to mouse wheel. 
+			- Add end to end tests (run them with make installcheck).
+			- Support most EXIF orientation tags.
+			- Added a way to control the length of the final audio fadeout.
+			- Fixed a few crashes when opening a project whose files do not exist anymore
+			- More reliable detection of unsaved changes to ask confirmation before quitting.
+
+
+18/12/18 - 3.4		- Subtitle info are no more saved in the project file if the slide hasn't any text.
+			- Starting the preview from the middle plays music accordingly to its timing in the slideshow.
+			- Project can be ported to other media as filenames can be saved without their path.
+			- Subtitle can be now rotated.
+			- Subtitle can now be freely positioned on the slide.
+			- Added a nice fading gradient animation in the Add/Edit slide dialog.
+			- Fixed seg-fault when trying to delete a slide when preview is running.
+			- Current slideshow is no more closed if user cancels when opening a new one.
+			- Enjoy FULLSCREEN preview with background music and continuos mode. WOOOOOOOOOOW !!!
+			- The CTRL+A shortcut doesn't select all the slides anymore when pressed from the subtitle widget entry.
+			- Subtitles can now have a pattern.
+			- Empty slide background can now be edited.
+			- Subtitle can have a background.
+			- Got rid of Update button in the Slide Motion as it's now automatic.
+			- Got rid of subtitle placing option.
+			- Moved Add and Remove buttons in the Slide Motion on the right.
+14/10/18 - 3.1:
+			- Export is now much faster than 3.0!
+			- Ending the slideshow with a blank slide with the same transition applied to the first one is now optional.
+			- Added an elapsed time information in the Export dialog.
+			- Made the slides to be selected during the preview/export and their number shown on the menu bar.
+			- Fixed seg-fault when trying to rotate gradient/text slides.
+			- Current slideshow is not closed anymore when clicking ok/cancel in the properties/new slideshow dialog.
+			- Slide duration can be finally set to less than a second. That was a long requested feature!
+			- Added patch from Giovanni Mariani to fix ffmpeg cmd line error when producing VOB.
+			- Added two more text transitions and moved -r encoder option before the input filename thanks to Bruce Guenter. 
+			- Fixed bugs #82 and #83 thanks to Davide Capodaglio. 
+            		- Fixed compilation error on Fedora 13 (check for libm)
+            		- Fix loading of slides without image, bug #3306969
+            		- Fix: Propose a project name (unknown.img) when saving a new project from the "save" button.
+            		- The video formats code was rewritten, including saving/loading the project settings. Fixes bug #3306974.
+            		- Added H.264/MPEG-4 AVC support, thanks to David Gnedt
+
+06/03/11 - 3.0:
+			- Added Chinese simplified and Chinese traditional translations.
+			- Icons in the transition menu are animated.
+			- Fixed bug 2900684 in the VOB exported aspect ratio.
+			- Added French translation of the documentation thanks to Yann Ubuntu.
+			- Added Catalan translation thanks to Manuel Tortosa.
+			- Added border to fonts thanks to Robert Cheramy.
+		        - Added HD support
+			- Fixed ffmpeg support
+			- Improved handling of Image not found
+			- Fixed export video extension
+			- Imagination projects should now have .img as an extention
+			- Changed behaviour of "new" and "open" (now work as expected)
+			- Fixed #2905255 (Copy/Paste bug)
+14/10/09 - 2.1:
+			- Added a new transition family named Rochade.
+			- Added 3GP export for mobile phones.
+			- Fixed seg-fault when using Imagination with GTK 2.18
+			- Fixed crash when playing with Ken Burns and slide text after closing the project.
+			- Added a slides transitions report dialog.
+			- Added Japanese translation.
+			- Fixed display of music duration after loading the slideshow.
+			- Fixed seg-fault when exporting with more audio files.
+			- Image rotation is now stored inside project file.
+
+27/09/09 - 2.0:
+			- Fixed loading of text position icons.
+			- Made the audio files to be concatenated and have fade-out effect at the end.
+			- Fixed save warning dialog to appear when it shouldn't.
+			- Fixed rescale images regression.
+			- FLV export supports several video sizes.
+
+22/08/09 - 2.0b1:
+			- Fixed bug that caused exported slideshows being 20% longer than reported by Imagination.
+			- Added ability to insert an empty slide with the option to choose a background color gradient in three different ways: solid, linear and radial.
+			- Added Widescreen option to FLV exported video.
+			- Added Cut/Copy/Paste ability on the slides.
+			- Added Dissolve transition effect.
+			- Added an overview mode to the GUI which displays slides in a matrix.
+			- Added icons on the slides for indicating the transition type and if text is set on the slide.
+			- Added ability to add text on the slides with some text animations.
+			- Added HTML documentation.
+			- Added Ken Burns effects.
+			- Made GUI work better on smaller screens.
+			- Added russian translation.	
+			- Changed suffix for exported OGG Theora/Vorbis slideshow to ".ogv".
+			- A progress bar is now displayed when loading a project with many slides.
+			- Fixed missed update of the total time slideshow when deleting slides.
+			- Added "Insert" family transitions thanks to Jean-Pierre Redonnet.
+			- Added slide total number on the toolbar thanks to David Prieto for the idea.
+			- Slides can be rotated inside Imagination but the original image won't be affected since the EXIF info would be lost.
+			- Added ability to import audio with drag and drop.
+			- Added first, prev, next and last buttons to move the selection on the slides; thanks to David Prieto for the suggestions.
+			- Added ability to import pictures with drag and drop.
+			- Centered the Heart transition effect of the Misc Shape Wipe family.
+			- Removed ffmpeg's dependancy in the configure script.
+			- Use icons from the current Gtk theme for import image and import sound menu/toolbar entries thanks to David Prieto for the idea.
+			- Changed accelerator of menu Slide->Delete to DEL key.
+
+24/06/09 - 1.5:
+			- Added ability to add audio to the slideshow.
+			- Added OGG Theora/Vorbis slideshow export.
+			- Last slide closes the slideshow with the same transition applied to the first one.
+			- Imagination can open project specified on cmd-line, thanks to Jean-Pierre Redonnet for the code.
+			- Imagination can produce OGG and FLV with different video quality, thanks to
+		  	  Jean-Pierre Redonnet for the idea.
+			- Added ability to randomly choose the transitions.
+			- Grouped the transitions in families and added icons for describing the effect.
+			- Added new transitions effects: Barn Door Wipe, Box Tie Wipe, Four Box Wipe, Ellipse Wipe, Diagonal Wipe,
+		  	  Clock Wipe, Wave, Misc Diagonal Wipe and Misc Shape Wipe families thanks to Tadej Borovšak.
+			- Added man page thanks to Alessio Treglia.
+			- Added French, Czech, Brazilian Portuguese, German and Spanish translations.
+
+26/02/09 - 1.0:
+			- First release.

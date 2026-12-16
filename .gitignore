@@ -1,0 +1,21 @@
+# Saídas da compilação (autotools)
+*.o
+*.lo
+*.la
+*.so
+.deps/
+.libs/
+Makefile
+config.h
+config.log
+config.status
+libtool
+stamp-h1
+stamp-it
+autom4te.cache/
+src/photeko
+po/*.gmo
+po/POTFILES
+po/.intltool-merge-cache
+photeko.desktop
+*~

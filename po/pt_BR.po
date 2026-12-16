@@ -1,0 +1,3392 @@
+# BRAZILIAN PORTUGUESE TRANSLATION FOR PHOTEKO.
+# Copyright (C) 2009 Photeko.
+# This file is distributed under the same license as the  package.
+# banto palmarino <bantopalmarino@nkosi.org>, 2008.
+# Og Maciel <ogmaciel@gnome.org>, 2009, 2011.
+# Sérgio Brandão Cipolla <secipolla@gmail.com>, 2010.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 14:48-0300\n"
+"PO-Revision-Date: 2026-12-12 19:50-0300\n"
+"Last-Translator: Photeko <photeko@localhost>\n"
+"Language-Team: Brazilian Portuguese <ldp-br@bazar2.conectiva.com.br>\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: ../photeko.desktop.in.h:1
+msgid "Photeko"
+msgstr "Photeko"
+
+#: ../photeko.desktop.in.h:2
+msgid "A slideshow maker"
+msgstr "Um criador de apresentações de slides"
+
+#: ../photeko.desktop.in.h:3
+msgid "A lightweight slideshow maker using GTK"
+msgstr "Um criador leve de apresentações de slides usando GTK"
+
+#: ../src/audio.c:108
+#, c-format
+msgid "Playing %s..."
+msgstr "Reproduzindo %s..."
+
+#: ../src/audio.c:136 ../src/main-window.c:1729
+msgid "Play the selected file"
+msgstr "Reproduzir o arquivo selecionado"
+
+#: ../src/audio.c:144
+msgid "Stop the playback"
+msgstr "Parar a reprodução"
+
+#: ../src/audio.c:272
+#, c-format
+msgid ""
+"%s:\n"
+"incompatible sample rate\n"
+msgstr ""
+"%s:\n"
+"taxa incompatível de amostra\n"
+
+#: ../src/audio.c:277
+#, c-format
+msgid ""
+"%s:\n"
+"incompatible number of channels\n"
+msgstr ""
+"%s:\n"
+"número incompatível de canais\n"
+
+#: ../src/audio.c:283
+#, c-format
+msgid ""
+"%s:\n"
+"incompatible sample rate and number of channels\n"
+msgstr ""
+"%s:\n"
+"taxa incompatível de amostra e número de canais\n"
+
+#: ../src/audio.c:303
+#, c-format
+msgid ""
+"%s\n"
+"<b>Do you want to continue without these files?</b>"
+msgstr ""
+"%s\n"
+"<b>Você deseja continuar sem estes arquivos?</b>"
+
+#: ../src/audio.c:307 ../src/audio.c:454
+msgid "Audio files mismatch:"
+msgstr "Os arquivos não coincidem:"
+
+#: ../src/audio.c:401
+msgid "Incompatible sample rate."
+msgstr "Taxa incompatível de amostra."
+
+#: ../src/audio.c:408
+msgid "Incompatible number of channels."
+msgstr "Número incompatível de canais."
+
+#: ../src/audio.c:415
+msgid "Incompatible sample rate and number of channels."
+msgstr "Taxa incompatível de amostra e número de canais."
+
+#: ../src/audio.c:437
+#, c-format
+msgid ""
+"File selection contains %d audio file that is incompatible with other files."
+msgid_plural ""
+"File selection contains %d audio files that are incompatible with other "
+"files."
+msgstr[0] ""
+"O arquivo selecionado contém %d arquivo de áudio que não é compatível com "
+"outros arquivos."
+msgstr[1] ""
+"O arquivo selecionado contém %d arquivos de áudio que não são compatíveis "
+"com outros arquivos."
+
+#: ../src/audio.c:443
+msgid "Please check audio tab for more information."
+msgstr "Por favor cheque a aba Áudio para mais informação."
+
+#: ../src/blur.c:199
+msgid "Done."
+msgstr "Pronto."
+
+#: ../src/blur.c:202
+msgid "The model could not be downloaded (internet?)."
+msgstr "Não foi possível baixar o modelo (internet?)."
+
+#: ../src/blur.c:203
+msgid "The blur failed. See Messages."
+msgstr "O desfoque falhou. Veja a aba Messages."
+
+#: ../src/blur.c:231
+msgid ""
+"The automatic blur needs a one-time setup (internet, about 200 MB).\n"
+"\n"
+"Close Photeko, open a terminal and run:\n"
+"\n"
+"    photeko-setup-blur\n"
+"\n"
+"Then open Photeko again."
+msgstr ""
+"O desfoque automático precisa de uma configuração única (internet, cerca de 200 MB).\n"
+"\n"
+"Feche o Photeko, abra um terminal e execute:\n"
+"\n"
+"    photeko-setup-blur\n"
+"\n"
+"Depois abra o Photeko de novo."
+
+#: ../src/blur.c:263
+msgid "Working... (a few seconds, the first time takes longer)"
+msgstr "Trabalhando... (alguns segundos; na primeira vez demora mais)"
+
+#: ../src/blur.c:319
+msgid "Blur the background (people stay sharp)"
+msgstr "Desfocar o fundo (as pessoas continuam nítidas)"
+
+#: ../src/blur.c:320
+msgid ""
+"Like the portrait mode of a phone: finds the people in the picture and blurs"
+" everything else."
+msgstr ""
+"Como o modo retrato do celular: encontra as pessoas na foto e desfoca todo o"
+" resto."
+
+#: ../src/blur.c:325
+msgid "Strength:"
+msgstr "Intensidade:"
+
+#: ../src/brand.c:211
+msgid "Choose a logo..."
+msgstr "Escolher um logotipo..."
+
+#: ../src/brand.c:222
+msgid "Choose a logo"
+msgstr "Escolha um logotipo"
+
+#: ../src/brand.c:227
+msgid "Images (PNG with transparency works best)"
+msgstr "Imagens (PNG com transparência funciona melhor)"
+
+#: ../src/brand.c:272
+msgid "Top left"
+msgstr "Superior esquerdo"
+
+#: ../src/brand.c:272
+msgid "Top right"
+msgstr "Superior direito"
+
+#: ../src/brand.c:272
+msgid "Bottom left"
+msgstr "Inferior esquerdo"
+
+#: ../src/brand.c:272
+msgid "Bottom right"
+msgstr "Inferior direito"
+
+#: ../src/brand.c:280
+msgid "Brand kit"
+msgstr "Identidade visual"
+
+#: ../src/brand.c:290 ../src/brand.c:417
+msgid "Show the logo in this video"
+msgstr "Mostrar o logotipo neste vídeo"
+
+#: ../src/brand.c:297
+msgid "Remove the logo"
+msgstr "Remover o logotipo"
+
+#: ../src/brand.c:299
+msgid "Logo:"
+msgstr "Logotipo:"
+
+#: ../src/brand.c:311
+msgid "Position:"
+msgstr "Posição:"
+
+#: ../src/brand.c:316
+#, fuzzy, c-format
+msgid "Size (% of width):"
+msgstr "Tamanho (% da largura):"
+
+#: ../src/brand.c:321
+msgid "Opacity (%):"
+msgstr "Opacidade (%):"
+
+#: ../src/brand.c:326
+msgid "Accent colour:"
+msgstr "Cor de destaque:"
+
+#: ../src/brand.c:330 ../src/template.c:1511
+msgid "Font:"
+msgstr "Fonte:"
+
+#: ../src/brand.c:332
+msgid "Use this colour and font in new title templates"
+msgstr "Usar esta cor e fonte nos novos templates de título"
+
+#: ../src/brand.c:420
+msgid "Brand kit (logo, colour, font)..."
+msgstr "Identidade visual (logotipo, cor, fonte)..."
+
+#: ../src/callbacks.c:129
+msgid ""
+"You didn't save your slideshow yet.\n"
+"Are you sure you want to close it?"
+msgstr ""
+"Você ainda não salvou a apresentação.\n"
+"Tem certeza de que quer fechá-la?"
+
+#: ../src/callbacks.c:274
+#, c-format
+msgid "Cannot open new slide %s: %s"
+msgstr "Não foi possível abrir o novo slide %s: %s"
+
+#: ../src/callbacks.c:293
+#, c-format
+msgid "Cannot open the thumbnail %s of the new slide %s"
+msgstr "Não foi possível abrir a miniatura %s do novo slide %s"
+
+#: ../src/callbacks.c:342
+#, c-format
+msgid "Please wait, importing image %d out of %d"
+msgstr "Por favor aguarde, importando imagem %d de %d"
+
+#: ../src/callbacks.c:415
+msgid "Import audio files, use CTRL key for multiple select"
+msgstr "Importar arquivos de áudio, use a tecla CTRL para seleção múltipla"
+
+#: ../src/callbacks.c:427
+msgid "All audio files"
+msgstr "Todos os arquivos de áudio"
+
+#: ../src/callbacks.c:436 ../src/callbacks.c:513 ../src/callbacks.c:1720
+#: ../src/support.c:460 ../src/video.c:764
+msgid "All files"
+msgstr "Todos os arquivos"
+
+#: ../src/callbacks.c:495
+msgid "Import images, use SHIFT key for multiple select"
+msgstr "Importar imagens, use a tecla CTRL para seleção múltipla"
+
+#: ../src/callbacks.c:507
+msgid "All image files"
+msgstr "Todos os arquivos de imagens"
+
+#: ../src/callbacks.c:979
+msgid "translator-credits"
+msgstr ""
+"banto palmarino <bantopalmarino@nkosi.org>\n"
+"Og Maciel <ogmaciel@gnome.org>\n"
+"Sérgio Cipolla <secipolla@gmail.com>"
+
+#: ../src/callbacks.c:1379 ../src/main-window.c:2204
+msgid "Sorry, I could not perform the operation!"
+msgstr "Desculpe,  mas não foi possível efetuar a operação!"
+
+#: ../src/callbacks.c:1620 ../src/main-window.c:841
+msgid "Starts the preview without music"
+msgstr "Inicia a prévia sem música"
+
+#: ../src/callbacks.c:1627
+msgid "Stops the preview"
+msgstr "Parar a visualização"
+
+#: ../src/callbacks.c:1684
+msgid "I do not know what to do with this slideshow filename."
+msgstr "Não sei o que fazer com este nome de arquivo de apresentação."
+
+#: ../src/callbacks.c:1702
+msgid "Load an Photeko slideshow project"
+msgstr "Carregar um projeto de apresentação de slides do Photeko"
+
+#: ../src/callbacks.c:1703
+msgid "Save an Photeko slideshow project"
+msgstr "Salvar um projeto de apresentação de slides do Photeko"
+
+#: ../src/callbacks.c:1713
+msgid "Photeko projects (*.photeko, *.img)"
+msgstr "Projetos do Photeko (*.photeko, *.img)"
+
+#: ../src/callbacks.c:1730
+msgid "Don't include folder names in the filenames"
+msgstr "Não incluir nomes de pastas nos nomes dos arquivos"
+
+#: ../src/callbacks.c:2783
+msgid "Edit empty slide"
+msgstr "Editar slide vazio"
+
+#: ../src/callbacks.c:2783
+msgid "Create empty slide"
+msgstr "Criar um slide vazio"
+
+#: ../src/callbacks.c:2792
+msgid "Empty slide options:"
+msgstr "Opções do slide vazio:"
+
+#: ../src/callbacks.c:2802
+msgid "_Solid color"
+msgstr "Cor _sólida"
+
+#: ../src/callbacks.c:2808
+msgid "_Linear gradient"
+msgstr "Gradiente _linear"
+
+#: ../src/callbacks.c:2814
+msgid "_Radial gradient"
+msgstr "Gradiente _radial"
+
+#: ../src/callbacks.c:2820
+msgid "_Fade gradient"
+msgstr "Gradiente de _esmaecimento"
+
+#: ../src/callbacks.c:3568
+msgid "Please choose a PNG file"
+msgstr "Escolha um arquivo PNG"
+
+#: ../src/callbacks.c:3582
+msgid "PNG files"
+msgstr "Arquivos PNG"
+
+#. Delete pattern button (GTK 4 file choosers have no extra widget, so it
+#. * is a regular dialog button with its own response id).
+#: ../src/callbacks.c:3589
+msgid "Delete current pattern"
+msgstr "Apagar o padrão atual"
+
+#: ../src/category.c:27
+msgid "Social networks and news"
+msgstr "Redes sociais e notícias"
+
+#: ../src/category.c:28
+msgid "School and academic work"
+msgstr "Escola e trabalhos acadêmicos"
+
+#: ../src/category.c:29
+msgid "Personal, family and trips"
+msgstr "Pessoal, família e viagens"
+
+#: ../src/category.c:30
+msgid "Everything (show all options)"
+msgstr "Tudo (mostrar todas as opções)"
+
+#: ../src/category.c:40
+msgid ""
+"Vertical and square formats, news and quote templates, dynamic transitions."
+msgstr ""
+"Formatos vertical e quadrado, templates de notícia e citação, transições "
+"dinâmicas."
+
+#: ../src/category.c:42
+msgid ""
+"Class and report formats, title and reference templates, calm transitions."
+msgstr ""
+"Formatos de aula e relatório, templates de título e referências, transições "
+"calmas."
+
+#: ../src/category.c:44
+msgid ""
+"Memories, birthdays and trips: date and place templates, all kinds of "
+"transitions."
+msgstr ""
+"Lembranças, aniversários e viagens: templates de data e local, todo tipo de "
+"transição."
+
+#: ../src/category.c:46
+msgid "Shows every format, template and transition."
+msgstr "Mostra todos os formatos, templates e transições."
+
+#: ../src/export.c:120
+#, c-format
+msgid "Failed while exporting slide %d :"
+msgstr "Falha ao exportar o slide %d :"
+
+#: ../src/export.c:185
+msgid "Export video"
+msgstr "Exportar vídeo"
+
+#: ../src/export.c:187 ../src/new_slideshow.c:279 ../src/snapshot.c:26
+#: ../src/snapshot.c:124
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: ../src/export.c:188
+msgid "_Export"
+msgstr "_Exportar"
+
+#. Heading and a one line summary of what will be produced
+#: ../src/export.c:207
+msgid "Export your video"
+msgstr "Exportar o seu vídeo"
+
+#: ../src/export.c:231
+msgid "Save as"
+msgstr "Salvar como"
+
+#: ../src/export.c:238
+msgid "File name, with its folder"
+msgstr "Nome do arquivo, com a pasta"
+
+#: ../src/export.c:268
+msgid "Use the folder button to choose where to save the video."
+msgstr "Use o botão de pasta para escolher onde salvar o vídeo."
+
+#: ../src/export.c:282 ../src/main-window.c:511
+msgid "With music"
+msgstr "Com música"
+
+#: ../src/export.c:282
+msgid "No music"
+msgstr "Sem música"
+
+#: ../src/export.c:284
+msgid "Loudness normalized"
+msgstr "Volume normalizado"
+
+#: ../src/export.c:286
+msgid "Blurred background"
+msgstr "Fundo desfocado"
+
+#: ../src/export.c:531 ../src/export.c:546
+msgid "Exporting your video"
+msgstr "Exportando o seu vídeo"
+
+#. Status line and the bar of the slide being rendered
+#: ../src/export.c:563
+msgid "Preparing for export ..."
+msgstr "Preparando para exportar ..."
+
+#: ../src/export.c:566
+msgid "Status of export"
+msgstr "Andamento da exportação"
+
+#: ../src/export.c:577
+msgid "Elapsed time:"
+msgstr "Tempo decorrido:"
+
+#: ../src/export.c:589
+msgid "Pause"
+msgstr "Pausar"
+
+#: ../src/export.c:595
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ../src/export.c:694 ../src/export.c:1205
+#, c-format
+msgid "Slide %d export progress:"
+msgstr "Progresso da exportação do slide %d:"
+
+#: ../src/export.c:741
+msgid "Done! Your video is ready."
+msgstr "Pronto! Seu vídeo está finalizado."
+
+#: ../src/export.c:742
+msgid "Close"
+msgstr "Fechar"
+
+#: ../src/export.c:745
+msgid "Show in folder"
+msgstr "Mostrar na pasta"
+
+#: ../src/export.c:755
+#, c-format
+msgid ""
+"Elapsed time: %s\n"
+"\n"
+msgstr ""
+"Tempo decorrido: %s\n"
+"\n"
+
+#: ../src/export.c:1031 ../src/export.c:1054
+msgid "Failed to launch the encoder!"
+msgstr "Falha ao lançar o codificador!"
+
+#: ../src/export.c:1203
+#, c-format
+msgid "Final transition export progress:"
+msgstr "Progresso da exportação da transição final:"
+
+#: ../src/export.c:1920
+msgid "Export subtitles (.srt)"
+msgstr "Exportar legendas (.srt)"
+
+#: ../src/export.c:1950
+msgid "No slide has text, so there is nothing to export."
+msgstr "Nenhum slide tem texto, então não há nada para exportar."
+
+#: ../src/export.c:1954
+msgid "The subtitle file could not be written."
+msgstr "Não foi possível gravar o arquivo de legendas."
+
+#: ../src/main-window.c:439
+msgid "_Slideshow"
+msgstr "_Apresentação de slides"
+
+#: ../src/main-window.c:445
+msgid "_New"
+msgstr "_Novo"
+
+#: ../src/main-window.c:450 ../src/snapshot.c:27
+msgid "_Open"
+msgstr "_Abrir"
+
+#: ../src/main-window.c:455
+msgid "Import slideshow"
+msgstr "Importar apresentação de slides"
+
+#: ../src/main-window.c:459 ../src/snapshot.c:125
+msgid "_Save"
+msgstr "_Salvar"
+
+#: ../src/main-window.c:464
+msgid "Save _As"
+msgstr "Salvar _como"
+
+#: ../src/main-window.c:468
+msgid "_Close"
+msgstr "_Fechar"
+
+#: ../src/main-window.c:476
+msgid "Import p_ictures"
+msgstr "Importar _imagens"
+
+#: ../src/main-window.c:482
+msgid "Import _video clips"
+msgstr "Importar clipes de _vídeo"
+
+#: ../src/main-window.c:487
+msgid "Import _music"
+msgstr "Importar _música"
+
+#: ../src/main-window.c:492
+msgid "_Properties"
+msgstr "_Propriedades"
+
+#: ../src/main-window.c:497
+msgid "_Brand kit (logo, colour, font)..."
+msgstr "_Identidade visual (logotipo, cor, fonte)..."
+
+#: ../src/main-window.c:505
+msgid "Preview"
+msgstr "Visualização"
+
+#: ../src/main-window.c:516
+msgid "Without music"
+msgstr "Sem música"
+
+#: ../src/main-window.c:521
+msgid "Continuos"
+msgstr "Contínuo"
+
+#: ../src/main-window.c:526
+msgid "Ex_port"
+msgstr "Ex_portar"
+
+#: ../src/main-window.c:532
+msgid "Export _subtitles (.srt)..."
+msgstr "Exportar _legendas (.srt)..."
+
+#: ../src/main-window.c:540
+msgid "_Quit"
+msgstr "_Sair"
+
+#. Slide menu
+#: ../src/main-window.c:545
+msgid "_Slide"
+msgstr "_Slide"
+
+#: ../src/main-window.c:551
+msgid "Cu_t"
+msgstr "Recor_tar"
+
+#: ../src/main-window.c:556
+msgid "Copy"
+msgstr "Copiar"
+
+#: ../src/main-window.c:561
+msgid "Paste"
+msgstr "Colar"
+
+#. Zoom controls
+#: ../src/main-window.c:567
+msgid "_Zoom"
+msgstr "_Zoom"
+
+#: ../src/main-window.c:573 ../src/main-window.c:809
+msgid "Zoom In"
+msgstr "Ampliar"
+
+#: ../src/main-window.c:578 ../src/main-window.c:815
+msgid "Zoom Out"
+msgstr "Reduzir"
+
+#: ../src/main-window.c:583 ../src/main-window.c:821
+msgid "Normal Size"
+msgstr "Tamanho normal"
+
+#: ../src/main-window.c:589
+msgid "Add empt_y slide"
+msgstr "Adicionar um slide _vazio"
+
+#: ../src/main-window.c:594
+msgid "Edit _empty slide"
+msgstr "Editar slide _vazio"
+
+#: ../src/main-window.c:600
+msgid "Dele_te"
+msgstr "Exclui_r"
+
+#: ../src/main-window.c:605
+msgid "Repor_t"
+msgstr "R_elatório"
+
+#: ../src/main-window.c:610
+msgid "_Flip horizontally"
+msgstr "_Espelhar horizontalmente"
+
+#: ../src/main-window.c:615
+msgid "Rotate co_unter-clockwise"
+msgstr "Rotacionar no sentido a_nti-horário"
+
+#: ../src/main-window.c:620
+msgid "_Rotate clockwise"
+msgstr "Rotacionar no sentido _horário"
+
+#: ../src/main-window.c:625
+msgid "Select All"
+msgstr "Selecionar tudo"
+
+#: ../src/main-window.c:630
+msgid "Un_select all"
+msgstr "De_sselecionar tudo"
+
+#. View menu
+#: ../src/main-window.c:636
+msgid "_View"
+msgstr "_Ver"
+
+#: ../src/main-window.c:642
+msgid "Preview mode"
+msgstr "Modo de visualização"
+
+#: ../src/main-window.c:647
+msgid "Overview mode"
+msgstr "Modo de visão geral"
+
+#: ../src/main-window.c:650
+msgid "Preview _frame rate"
+msgstr "Cadência da _visualização"
+
+#: ../src/main-window.c:653
+msgid "Fullscreen"
+msgstr "Tela cheia"
+
+#: ../src/main-window.c:672
+#, c-format
+msgid "%d frame per second"
+msgid_plural "%d frames per second"
+msgstr[0] "%d quadro por segundo"
+msgstr[1] "%d quadros por segundo"
+
+#. Help menu
+#: ../src/main-window.c:694
+msgid "_Help"
+msgstr "_Ajuda"
+
+#: ../src/main-window.c:699
+msgid "Contents"
+msgstr "Conteúdo"
+
+#: ../src/main-window.c:704
+msgid "About"
+msgstr "Sobre"
+
+#: ../src/main-window.c:715
+msgid "Main menu"
+msgstr "Menu principal"
+
+#: ../src/main-window.c:730 ../src/new_slideshow.c:275
+msgid "Create a new slideshow"
+msgstr "Criar uma nova apresentação de slides"
+
+#: ../src/main-window.c:736
+msgid "Open a slideshow"
+msgstr "Abrir uma apresentação de slides"
+
+#: ../src/main-window.c:742
+msgid "Save the slideshow"
+msgstr "Salvar a apresentação de slides"
+
+#. Add pictures / Add music: labelled buttons in the header bar
+#: ../src/main-window.c:746
+msgid "Add pictures"
+msgstr "Fotos"
+
+#: ../src/main-window.c:748
+msgid "Import pictures"
+msgstr "Importar imagens"
+
+#: ../src/main-window.c:752
+msgid "Add video"
+msgstr "Vídeo"
+
+#: ../src/main-window.c:754
+msgid ""
+"Import video clips. They are slides like the pictures, with transitions, "
+"sound and models."
+msgstr ""
+"Importe clipes de vídeo. Eles são slides como as fotos, com transições, som "
+"e modelos."
+
+#: ../src/main-window.c:759
+msgid "Save image"
+msgstr "Salvar imagem"
+
+#: ../src/main-window.c:761
+msgid ""
+"Save the selected slides as pictures (PNG or JPEG), for posts, covers and "
+"thumbnails."
+msgstr ""
+"Salve os slides selecionados como imagens (PNG ou JPEG), para posts, capas e"
+" miniaturas."
+
+#: ../src/main-window.c:766
+msgid "Video properties"
+msgstr "Propriedades"
+
+#: ../src/main-window.c:768
+msgid ""
+"Choose the kind of video (social, academic, personal), format and size. "
+"Templates and transitions follow your choice."
+msgstr ""
+"Escolha o tipo de vídeo (social, acadêmico, pessoal), o formato e o tamanho."
+" Templates e transições acompanham sua escolha."
+
+#: ../src/main-window.c:772
+msgid "Add music"
+msgstr "Música"
+
+#: ../src/main-window.c:774
+msgid "Import music"
+msgstr "Importar música"
+
+#: ../src/main-window.c:780
+msgid "Delete the selected slides"
+msgstr "Excluir os slides selecionados"
+
+#: ../src/main-window.c:786
+msgid "Flip horizontally the selected slides"
+msgstr "Espelhar horizontalmente os slides selecionados"
+
+#: ../src/main-window.c:793
+msgid "Rotate the slide 90 degrees to the left"
+msgstr "Rotacionar o slide no sentido anti-horário"
+
+#: ../src/main-window.c:801
+msgid "Rotate the slide 90 degrees to the right"
+msgstr "Rotacionar o slide no sentido horário"
+
+#: ../src/main-window.c:828
+msgid "Fit Zoom in Window"
+msgstr "Ajustar o zoom na janela"
+
+#: ../src/main-window.c:831
+msgid "Export"
+msgstr "Exportar"
+
+#: ../src/main-window.c:833
+msgid "Export the slideshow as a video"
+msgstr "Exportar a apresentação como vídeo"
+
+#: ../src/main-window.c:850
+msgid "Go to the first slide of the slideshow"
+msgstr "Ir para o primeiro slide"
+
+#: ../src/main-window.c:856
+msgid "Go to the previous slide of the slideshow"
+msgstr "Ir para o slide anterior"
+
+#: ../src/main-window.c:863
+msgid "Current slide number"
+msgstr "Número do slide atual"
+
+#: ../src/main-window.c:873 ../src/main-window.c:1144
+msgid " of "
+msgstr " de "
+
+#: ../src/main-window.c:880
+msgid "Total number of slides"
+msgstr "Número total de slides"
+
+#: ../src/main-window.c:886
+msgid "Go to the next slide of the slideshow"
+msgstr "Ir para o próximo slide"
+
+#: ../src/main-window.c:892
+msgid "Go to the last slide of the slideshow"
+msgstr "Ir para o último slide"
+
+#: ../src/main-window.c:947
+msgid "Video"
+msgstr "Vídeo"
+
+#: ../src/main-window.c:960 ../src/main-window.c:1569
+msgid "<b>Transition and duration</b>"
+msgstr "<b>Transição e duração</b>"
+
+#. Transition types label
+#: ../src/main-window.c:976
+msgid "Transition Type:"
+msgstr "Tipo de transição:"
+
+#: ../src/main-window.c:989
+msgid "Transition type"
+msgstr "Tipo de transição"
+
+#: ../src/main-window.c:1001
+msgid "Random"
+msgstr "Aleatória"
+
+#: ../src/main-window.c:1002
+msgid "Photeko randomly decides which transition to apply"
+msgstr "O Photeko aleatoriamente decide qual transição aplicar"
+
+#. Transition duration
+#: ../src/main-window.c:1008
+msgid "Transition Speed:"
+msgstr "Velocidade da transição:"
+
+#: ../src/main-window.c:1018 ../src/main-window.c:1042
+msgid "Fast"
+msgstr "Rápida"
+
+#: ../src/main-window.c:1018 ../src/main-window.c:1044
+msgid "Normal"
+msgstr "Normal"
+
+#: ../src/main-window.c:1018 ../src/main-window.c:1046
+msgid "Slow"
+msgstr "Lenta"
+
+#. Slide duration
+#: ../src/main-window.c:1053
+msgid "Slide Duration in sec:"
+msgstr "Duração do slide em seg.:"
+
+#. Slide Total Duration
+#: ../src/main-window.c:1066
+msgid "Slideshow Length:"
+msgstr "Duração da apresentação de slides:"
+
+#: ../src/main-window.c:1077
+msgid "Apply transition and speed to all slides"
+msgstr "Aplicar transição e velocidade a todos os slides"
+
+#: ../src/main-window.c:1078
+msgid "Copies this slide's transition and speed to every slide of the video"
+msgstr ""
+"Copia a transição e a velocidade deste slide para todos os slides do vídeo"
+
+#: ../src/main-window.c:1087 ../src/main-window.c:1571
+msgid "<b>Advanced: stop points</b>"
+msgstr "<b>Avançado: pontos de parada</b>"
+
+#. One-click reframing: zoom so the photo fills the video, then drag the
+#. * preview to choose which part stays visible.
+#: ../src/main-window.c:1099
+msgid "Fill the frame (no bars)"
+msgstr "Preencher o quadro (sem barras)"
+
+#: ../src/main-window.c:1101
+msgid ""
+"Zooms the photo until it fills the whole video. Then drag the picture in the"
+" preview to choose which part appears."
+msgstr ""
+"Amplia a foto até preencher todo o vídeo. Depois arraste a imagem na prévia "
+"para escolher qual parte aparece."
+
+#: ../src/main-window.c:1106
+msgid "Then drag the preview to choose the visible part."
+msgstr "Depois arraste a prévia para escolher a parte visível."
+
+#: ../src/main-window.c:1120
+msgid "Stop Point:"
+msgstr "Ponto de parada:"
+
+#: ../src/main-window.c:1162
+msgid "Add Stop point"
+msgstr "Adicionar ponto de parada"
+
+#: ../src/main-window.c:1166
+msgid "Duration:"
+msgstr "Duração:"
+
+#: ../src/main-window.c:1184
+msgid "Remove Stop point"
+msgstr "Remover ponto de parada"
+
+#: ../src/main-window.c:1189
+msgid "Zoom: "
+msgstr "Zoom: "
+
+#: ../src/main-window.c:1205
+msgid "<b>Template</b>"
+msgstr "<b>Template</b>"
+
+#: ../src/main-window.c:1226
+msgid "<b>Video clip</b>"
+msgstr "<b>Clipe de vídeo</b>"
+
+#: ../src/main-window.c:1248 ../src/main-window.c:1573
+msgid "<b>Background blur</b>"
+msgstr "<b>Desfoque do fundo</b>"
+
+#: ../src/main-window.c:1271
+msgid "<b>Slide Text</b>"
+msgstr "<b>Texto do slide</b>"
+
+#: ../src/main-window.c:1293
+msgid "Font color"
+msgstr "Cor da fonte"
+
+#: ../src/main-window.c:1300
+msgid ""
+"Font border color. If the opacity value is set to 0, Photeko will not render"
+" any border"
+msgstr ""
+"Cor da borda da fonte. Se a opacidade for 0, o Photeko não desenha nenhuma "
+"borda"
+
+#: ../src/main-window.c:1308
+msgid "Font background color"
+msgstr "Cor de fundo da fonte"
+
+#: ../src/main-window.c:1337
+msgid "Remove formatting"
+msgstr "Remover formatação"
+
+#: ../src/main-window.c:1345
+msgid "Align left"
+msgstr "Alinhar à esquerda"
+
+#: ../src/main-window.c:1353
+msgid "Align center"
+msgstr "Centralizar"
+
+#: ../src/main-window.c:1361
+msgid "Align right"
+msgstr "Alinhar à direita"
+
+#: ../src/main-window.c:1393
+msgid "Click to choose the font"
+msgstr "Clique para escolher a fonte"
+
+#: ../src/main-window.c:1401
+msgid "Click to choose the text pattern"
+msgstr "Clique para escolher o padrão do texto"
+
+#: ../src/main-window.c:1411
+msgid "Top Border"
+msgstr "Borda superior"
+
+#: ../src/main-window.c:1415
+msgid "Bottom Border"
+msgstr "Borda inferior"
+
+#: ../src/main-window.c:1424
+msgid "Border width"
+msgstr "Largura da borda"
+
+#: ../src/main-window.c:1430
+msgid "Border color"
+msgstr "Cor da borda"
+
+#: ../src/main-window.c:1435 ../src/template.c:1582
+msgid "Animation:"
+msgstr "Animação:"
+
+#: ../src/main-window.c:1448
+msgid "Animation Speed:"
+msgstr "Velocidade da animação:"
+
+#: ../src/main-window.c:1476
+msgid "<b>Slide Text Position</b>"
+msgstr "<b>Posição do texto do slide</b>"
+
+#: ../src/main-window.c:1487
+msgid "Horizontal Position: "
+msgstr "Posição horizontal: "
+
+#: ../src/main-window.c:1506
+msgid "Center the text horizontally"
+msgstr "Centralizar o texto na horizontal"
+
+#: ../src/main-window.c:1508
+msgid "Vertical Position: "
+msgstr "Posição vertical: "
+
+#: ../src/main-window.c:1527
+msgid "Center the text vertically"
+msgstr "Centralizar o texto na vertical"
+
+#: ../src/main-window.c:1529
+msgid "Angle: "
+msgstr "Ângulo: "
+
+#: ../src/main-window.c:1547
+msgid "Reset the angle"
+msgstr "Zerar o ângulo"
+
+#: ../src/main-window.c:1584
+msgid "<b>Quick motion</b>"
+msgstr "<b>Movimento rápido</b>"
+
+#: ../src/main-window.c:1595
+msgid "<b>Logo</b>"
+msgstr "<b>Logotipo</b>"
+
+#: ../src/main-window.c:1604
+msgid "<b>Festive effect</b>"
+msgstr "<b>Efeito festivo</b>"
+
+#: ../src/main-window.c:1612 ../src/timeline.c:333
+msgid "Transition"
+msgstr "Transição"
+
+#: ../src/main-window.c:1613 ../src/timeline.c:385
+msgid "Motion"
+msgstr "Movimento"
+
+#: ../src/main-window.c:1614
+msgid "Text"
+msgstr "Texto"
+
+#: ../src/main-window.c:1615
+msgid "Effects"
+msgstr "Efeitos"
+
+#. Background music frame
+#: ../src/main-window.c:1630
+msgid "Audio"
+msgstr "Áudio"
+
+#: ../src/main-window.c:1639
+msgid "<b>Background Music</b>"
+msgstr "<b>Música de fundo</b>"
+
+#: ../src/main-window.c:1696
+msgid "Music Duration:"
+msgstr "Duração da música"
+
+#: ../src/main-window.c:1710
+msgid "Final fade-out duration:"
+msgstr "Duração do fade final:"
+
+#: ../src/main-window.c:1737
+msgid "Delete the selected file"
+msgstr "Excluir o arquivo selecionado"
+
+#: ../src/main-window.c:1744
+msgid "Move the selected file up"
+msgstr "Mover o arquivo selecionado para cima"
+
+#: ../src/main-window.c:1751
+msgid "Move the selected file down"
+msgstr "Mover o arquivo selecionado para baixo"
+
+#: ../src/main-window.c:1758
+msgid "Clear all files"
+msgstr "Remover todos os arquivos"
+
+#. End of Background music frame
+#. Begin of Message tab
+#: ../src/main-window.c:1763
+msgid "Messages"
+msgstr "Mensagens"
+
+#: ../src/main-window.c:2360
+#, c-format
+msgid "File '%s' not found"
+msgstr "Arquivo \"%s\" não encontrado"
+
+#: ../src/main-window.c:2370
+msgid "Length"
+msgstr "Duração"
+
+#: ../src/main-window.c:2370
+msgid "Sound"
+msgstr "Som"
+
+#: ../src/main-window.c:2370
+msgid "yes"
+msgstr "sim"
+
+#: ../src/main-window.c:2370
+msgid "no"
+msgstr "não"
+
+#: ../src/main-window.c:2372
+msgid "Resolution"
+msgstr "Resolução"
+
+#: ../src/main-window.c:2372
+msgid "Type"
+msgstr "Tipo"
+
+#. No animation function (id = 0)
+#. "None": a plain text button on top of the list
+#: ../src/main-window.c:2757 ../src/main-window.c:2759 ../src/subtitles.c:265
+#: ../src/support.c:258 ../src/festive.c:22 ../src/template.c:105
+#: ../src/template.c:1560 ../src/template.c:1590
+#: ../src/transition-picker.c:186 ../src/transition-picker.c:206
+#: ../src/transition-picker.c:397 ../src/transition-picker.c:444
+msgid "None"
+msgstr "Nenhum"
+
+#: ../src/main-window.c:3238
+msgid "Please delete the pattern to choose the color"
+msgstr "Apague o padrão para poder escolher a cor"
+
+#: ../src/main-window.c:3409
+msgid "Slides Transitions Report Dialog"
+msgstr "Diálogo de relatório de transições de slides"
+
+#: ../src/main-window.c:3487
+msgid ""
+"\n"
+"<span weight='bold'>Note:</span>\n"
+"\n"
+"Slides whose transition is applied only once are not shown here.\n"
+"Click on the slide to have Photeko automatically select it."
+msgstr ""
+"\n"
+"<span weight='bold'>Nota:</span>\n"
+"\n"
+"Slides com transições aplicadas somente uma vez não são mostrados aqui.\n"
+"Clique no slide para tê-lo automaticamente selecionado pelo Photeko."
+
+#: ../src/motion.c:202 ../src/template.c:1590
+msgid "Zoom in"
+msgstr "Aproximar"
+
+#: ../src/motion.c:203
+msgid "Zoom out"
+msgstr "Afastar"
+
+#: ../src/motion.c:204
+msgid "Pan left"
+msgstr "Deslizar para a esquerda"
+
+#: ../src/motion.c:205
+msgid "Pan right"
+msgstr "Deslizar para a direita"
+
+#: ../src/motion.c:206
+msgid "Pan up"
+msgstr "Deslizar para cima"
+
+#: ../src/motion.c:207
+msgid "Pan down"
+msgstr "Deslizar para baixo"
+
+#: ../src/motion.c:208
+msgid "Fill"
+msgstr "Preencher"
+
+#: ../src/motion.c:209
+msgid "No motion"
+msgstr "Sem movimento"
+
+#: ../src/motion.c:213
+msgid "One click on the selected slides:"
+msgstr "Um clique nos slides selecionados:"
+
+#: ../src/motion.c:240
+msgid "Strength (%):"
+msgstr "Intensidade (%):"
+
+#: ../src/motion.c:245
+msgid ""
+"How far the picture zooms or pans. Click a preset again after changing it."
+msgstr ""
+"Quanto a imagem aproxima ou desliza. Clique de novo no efeito depois de "
+"mudar este valor."
+
+#: ../src/motion.c:248
+msgid "Apply to all slides..."
+msgstr "Aplicar a todos os slides..."
+
+#: ../src/new_slideshow.c:53
+msgid "YouTube / general video - Full HD 16:9"
+msgstr "YouTube / vídeo em geral - Full HD 16:9"
+
+#: ../src/new_slideshow.c:54
+msgid "YouTube 4K - Ultra HD 16:9"
+msgstr "YouTube 4K - Ultra HD 16:9"
+
+#: ../src/new_slideshow.c:55
+msgid "Reels, TikTok, YouTube Shorts - vertical 9:16"
+msgstr "Reels, TikTok, YouTube Shorts - vertical 9:16"
+
+#: ../src/new_slideshow.c:56
+msgid "WhatsApp status, Stories - vertical 9:16"
+msgstr "Status do WhatsApp, Stories - vertical 9:16"
+
+#: ../src/new_slideshow.c:57
+msgid "Instagram feed - portrait 4:5"
+msgstr "Feed do Instagram - retrato 4:5"
+
+#: ../src/new_slideshow.c:58
+msgid "Square post 1:1 (Instagram, Facebook, LinkedIn)"
+msgstr "Post quadrado 1:1 (Instagram, Facebook, LinkedIn)"
+
+#: ../src/new_slideshow.c:59
+msgid "Class or academic presentation - HD 720p"
+msgstr "Aula ou apresentação acadêmica - HD 720p"
+
+#: ../src/new_slideshow.c:60
+msgid "Web / Moodle / Wikipedia - WebM"
+msgstr "Web / Moodle / Wikipédia - WebM"
+
+#: ../src/new_slideshow.c:61
+msgid "E-mail or chat - small file 480p"
+msgstr "E-mail ou chat - arquivo pequeno 480p"
+
+#: ../src/new_slideshow.c:62
+msgid "DVD player (VOB, PAL 4:3)"
+msgstr "Aparelho de DVD (VOB, PAL 4:3)"
+
+#: ../src/new_slideshow.c:101
+msgid "Custom (see advanced settings)"
+msgstr "Personalizado (veja as configurações avançadas)"
+
+#. Display propert title depending on the callback that is calling this
+#. function.
+#: ../src/new_slideshow.c:275
+msgid "Project properties"
+msgstr "Propriedades do projeto"
+
+#: ../src/new_slideshow.c:280
+msgid "_OK"
+msgstr "_OK"
+
+#: ../src/new_slideshow.c:293
+msgid "<b>Slideshow Settings</b>"
+msgstr "<b>Configurações da apresentação de slides</b>"
+
+#: ../src/new_slideshow.c:306
+msgid "<b>What kind of video are you making?</b>"
+msgstr "<b>Que tipo de vídeo você está fazendo?</b>"
+
+#: ../src/new_slideshow.c:328
+msgid "<b>Where will you publish this video?</b>"
+msgstr "<b>Onde você vai publicar este vídeo?</b>"
+
+#. The table goes inside the "Advanced" expander, created below
+#. Video Format
+#: ../src/new_slideshow.c:348
+msgid "Video Format:"
+msgstr "Formato de vídeo:"
+
+#. Video Size
+#: ../src/new_slideshow.c:368
+msgid "Video Size:"
+msgstr "Tamanho do vídeo:"
+
+#. FPS
+#: ../src/new_slideshow.c:381
+msgid "Frames per Second (FPS):"
+msgstr "Quadro por segundo:"
+
+#. Aspect Ratio
+#: ../src/new_slideshow.c:392
+msgid "Television Format:"
+msgstr "Formato de televisão:"
+
+#. Bitrate
+#: ../src/new_slideshow.c:403
+msgid "Quality / Bitrate:"
+msgstr "Qualidade / taxa de bits:"
+
+#: ../src/new_slideshow.c:419
+msgid "<b>Options</b>"
+msgstr "<b>Opções</b>"
+
+#: ../src/new_slideshow.c:431
+msgid "Rescale images to fit desired aspect ratio"
+msgstr "Redimensionar imagens para caber na relação de aspecto desejada"
+
+#: ../src/new_slideshow.c:434
+msgid "Blurred background for photos that do not fill the frame"
+msgstr "Fundo desfocado para fotos que não preenchem o quadro"
+
+#: ../src/new_slideshow.c:437
+msgid "Normalize audio loudness (even volume on every platform)"
+msgstr "Normalizar o volume do áudio (volume parecido em qualquer plataforma)"
+
+#: ../src/new_slideshow.c:443
+msgid "End slideshow with blank slide"
+msgstr "Terminar a apresentação com um slide em branco"
+
+#: ../src/new_slideshow.c:446
+msgid "Select blank slide color:"
+msgstr "Escolha a cor do slide em branco:"
+
+#: ../src/new_slideshow.c:457
+msgid ""
+"Photos that do not fill the video (for example a landscape photo in a "
+"vertical video) get a blurred copy of themselves as background instead of "
+"black bars."
+msgstr ""
+"As fotos que não preenchem o vídeo (por exemplo, uma foto horizontal num "
+"vídeo vertical) ganham uma cópia desfocada de si mesmas como fundo, no lugar"
+" das barras pretas."
+
+#: ../src/new_slideshow.c:459
+msgid ""
+"Makes the sound level similar to what YouTube, Instagram and TikTok use, so "
+"your video is not too quiet or too loud."
+msgstr ""
+"Deixa o volume parecido com o que YouTube, Instagram e TikTok usam, para o "
+"vídeo não ficar baixo nem alto demais."
+
+#: ../src/new_slideshow.c:461
+msgid ""
+"Slightly stretches or crops photos that are almost the right shape, to avoid"
+" thin bars."
+msgstr ""
+"Estica ou corta um pouco as fotos que já são quase do formato certo, para "
+"evitar barras finas."
+
+#. Advanced: format, size, fps and quality (collapsed unless needed)
+#: ../src/new_slideshow.c:464
+msgid "Advanced: format, size, frame rate and quality"
+msgstr "Avançado: formato, tamanho, quadros por segundo e qualidade"
+
+#: ../src/slideshow_project.c:404
+msgid "This is not an Photeko project file!"
+msgstr "Este não é um arquivo de projeto do Photeko!"
+
+#: ../src/slideshow_project.c:629
+#, c-format
+msgid "Slide %i: can't load image %s\n"
+msgstr "Slide %i: não foi possível carregar a imagem %s\n"
+
+#: ../src/slideshow_project.c:695
+#, c-format
+msgid "Slide %d: Unknown transition id %d\n"
+msgstr "Slide %d: id de transição desconhecido %d\n"
+
+#: ../src/slideshow_project.c:888
+#, c-format
+msgid "Can't load image %s\n"
+msgstr "Não foi possível carregar a imagem %s\n"
+
+#: ../src/snapshot.c:24
+msgid "Choose the folder"
+msgstr "Escolha a pasta"
+
+#: ../src/snapshot.c:122
+msgid "Save as pictures"
+msgstr "Salvar como imagens"
+
+#: ../src/snapshot.c:135
+#, c-format
+msgid "%d picture, %d × %d px at 1×"
+msgid_plural "%d pictures, %d × %d px at 1×"
+msgstr[0] "%d imagem, %d × %d px em 1×"
+msgstr[1] "%d imagens, %d × %d px em 1×"
+
+#: ../src/snapshot.c:144
+msgid "Only the selected slides are saved."
+msgstr "Somente os slides selecionados são salvos."
+
+#: ../src/snapshot.c:145
+msgid "No slide is selected: all slides are saved."
+msgstr "Nenhum slide selecionado: todos os slides são salvos."
+
+#: ../src/snapshot.c:152
+msgid "PNG (no loss, best quality)"
+msgstr "PNG (sem perdas, melhor qualidade)"
+
+#: ../src/snapshot.c:153
+msgid "JPEG (smaller file, quality 95)"
+msgstr "JPEG (arquivo menor, qualidade 95)"
+
+#: ../src/snapshot.c:156
+msgid "Format:"
+msgstr "Formato:"
+
+#: ../src/snapshot.c:161
+msgid "Project size (1×)"
+msgstr "Tamanho do projeto (1×)"
+
+#: ../src/snapshot.c:162
+msgid "Double size (2×, sharper)"
+msgstr "Tamanho dobrado (2×, mais nítido)"
+
+#: ../src/snapshot.c:165
+msgid "Size:"
+msgstr "Tamanho:"
+
+#: ../src/snapshot.c:176
+msgid "Folder:"
+msgstr "Pasta:"
+
+#: ../src/snapshot.c:232 ../src/snapshot.c:236
+#, c-format
+msgid "%d pictures saved in %s"
+msgstr "%d imagens salvas em %s"
+
+#: ../src/snapshot.c:232 ../src/snapshot.c:236
+#, c-format
+msgid "Only %d pictures could be saved in %s"
+msgstr "Só foi possível salvar %d imagens em %s"
+
+#: ../src/subtitles.c:269 ../src/template.c:1590
+msgid "Fade"
+msgstr "Aparecer"
+
+#: ../src/subtitles.c:273
+msgid "Slide from left"
+msgstr "Entrar da esquerda"
+
+#: ../src/subtitles.c:277
+msgid "Slide from right"
+msgstr "Entrar da direita"
+
+#: ../src/subtitles.c:281
+msgid "Slide from top"
+msgstr "Entrar do alto"
+
+#: ../src/subtitles.c:285
+msgid "Slide from bottom"
+msgstr "Entrar de baixo"
+
+#: ../src/subtitles.c:289
+msgid "Grow"
+msgstr "Crescer"
+
+#: ../src/subtitles.c:293
+msgid "Spin & Grow"
+msgstr "Girar e crescer"
+
+#: ../src/subtitles.c:297
+msgid "Slide bottom to top"
+msgstr "Slide de baixo para cima"
+
+#: ../src/subtitles.c:301
+msgid "Slide right to left"
+msgstr "Slide da direita para a esquerda"
+
+#: ../src/support.c:143
+#, c-format
+msgid "Welcome to Photeko - %d transition loaded."
+msgid_plural "Welcome to Photeko - %d transitions loaded."
+msgstr[0] "Seja bem-vindo ao Photeko - %d transição carregada."
+msgstr[1] "Seja bem-vindo ao Photeko - %d transições carregadas."
+
+#: ../src/support.c:158
+#, c-format
+msgid "%d slide selected"
+msgid_plural "%d slides selected"
+msgstr[0] "%d slide selecionado"
+msgstr[1] "%d slides selecionados"
+
+#: ../src/support.c:162
+#, c-format
+msgid "%d slide loaded %s"
+msgid_plural "%d slides loaded %s"
+msgstr[0] "%d slide carregado %s"
+msgstr[1] "%d slides carregados %s"
+
+#: ../src/support.c:166
+msgid " - Use the CTRL key to select/unselect or SHIFT for multiple select"
+msgstr ""
+" - Use a tecla CTRL para selecionar/desselecionar ou SHIFT para seleção "
+"múltipla"
+
+#: ../src/support.c:281
+#, c-format
+msgid "Looking for transitions in: %s\n"
+msgstr "Procurando transições em: %s\n"
+
+#: ../src/support.c:315
+#, c-format
+msgid "Can't load plugin %s: %s\n"
+msgstr "Não foi possível carregar o plugin %s: %s\n"
+
+#: ../src/support.c:373
+#, c-format
+msgid "Can't load the transition icons: %s\n"
+msgstr "Não foi possível carregar os ícones das transições: %s\n"
+
+#: ../src/support.c:374
+msgid "file not found"
+msgstr "arquivo não encontrado"
+
+#: ../src/support.c:407
+#, c-format
+msgid ""
+"No transitions were found. Folders searched:\n"
+"  %s\n"
+"Did you run 'sudo make install'?\n"
+msgstr ""
+"Nenhuma transição foi encontrada. Pastas procuradas:\n"
+"  %s\n"
+"Você executou 'sudo make install'?\n"
+
+#: ../src/support.c:429
+msgid "Please choose the slideshow project filename"
+msgstr ""
+"Por favor escolha o nome do arquivo do projeto de apresentação de slides"
+
+#: ../src/support.c:1344
+msgid "Click to choose the font color"
+msgstr "Clique para escolher a cor da fonte"
+
+#: ../src/support.c:1715
+msgid ""
+"The language will change the next time Photeko starts. Save your project, "
+"close the program and open it again."
+msgstr ""
+"O idioma muda na próxima vez que o Photeko abrir. Salve o projeto, feche o "
+"programa e abra de novo."
+
+#: ../src/support.c:1726
+msgid "_Language"
+msgstr "_Idioma"
+
+#: ../src/support.c:1732
+msgid "System default"
+msgstr "Padrão do sistema"
+
+#: ../src/festive.c:16
+msgid "Falling snow (Christmas)"
+msgstr "Neve caindo (Natal)"
+
+#: ../src/festive.c:17
+msgid "Twinkling lights (Christmas)"
+msgstr "Luzinhas piscando (Natal)"
+
+#: ../src/festive.c:18
+msgid "Confetti (party, birthday)"
+msgstr "Confete (festa, aniversário)"
+
+#: ../src/festive.c:19
+msgid "Fireworks (New Year)"
+msgstr "Fogos de artifício (Ano Novo)"
+
+#: ../src/festive.c:20
+msgid "Golden sparkles"
+msgstr "Brilhos dourados"
+
+#: ../src/festive.c:21
+msgid "Rising balloons (birthday)"
+msgstr "Balões subindo (aniversário)"
+
+#: ../src/festive.c:408
+msgid ""
+"Drawn over the picture, under the text. It fades in and out with the slide."
+msgstr ""
+"Desenhado sobre a imagem, sob o texto. Aparece e some suavemente junto com o"
+" slide."
+
+#: ../src/festive.c:421
+msgid "Amount:"
+msgstr "Quantidade:"
+
+#: ../src/undo.c:280
+msgid "_Edit"
+msgstr "_Editar"
+
+#: ../src/undo.c:283
+msgid "Undo   (Ctrl+Z)"
+msgstr "Desfazer   (Ctrl+Z)"
+
+#: ../src/undo.c:284
+msgid "Redo   (Ctrl+Y)"
+msgstr "Refazer   (Ctrl+Y)"
+
+#: ../src/template.c:33
+msgid "News post (headline + caption)"
+msgstr "Post de notícia (manchete + legenda)"
+
+#: ../src/template.c:34
+msgid "HEADLINE!"
+msgstr "MANCHETE!"
+
+#: ../src/template.c:34
+msgid "Write the main message of your post here"
+msgstr "Escreva aqui a mensagem principal do seu post"
+
+#: ../src/template.c:34 ../src/template.c:36 ../src/template.c:38
+#: ../src/template.c:40 ../src/template.c:48 ../src/template.c:52
+#: ../src/template.c:56 ../src/template.c:58 ../src/template.c:60
+#: ../src/video.c:867
+msgid "YOUR BRAND"
+msgstr "SUA MARCA"
+
+#: ../src/template.c:34
+msgid "Photo: credit"
+msgstr "Foto: crédito"
+
+#: ../src/template.c:35
+msgid "Centered statement"
+msgstr "Frase centralizada"
+
+#: ../src/template.c:36
+msgid "BIG STATEMENT"
+msgstr "FRASE DE IMPACTO"
+
+#: ../src/template.c:36
+msgid "Short explanation under the statement"
+msgstr "Explicação curta abaixo da frase"
+
+#: ../src/template.c:36 ../src/template.c:38 ../src/template.c:40
+#: ../src/template.c:42 ../src/template.c:46
+msgid "Source: ..."
+msgstr "Fonte: ..."
+
+#: ../src/template.c:37
+msgid "Quote"
+msgstr "Citação"
+
+#: ../src/template.c:38
+msgid "Author name"
+msgstr "Nome do autor"
+
+#: ../src/template.c:38
+msgid "Write the quote here"
+msgstr "Escreva a citação aqui"
+
+#: ../src/template.c:39
+msgid "Lower third (title bar)"
+msgstr "Terço inferior (barra de título)"
+
+#: ../src/template.c:40 ../src/template.c:54 ../src/timeline.c:463
+msgid "Title"
+msgstr "Título"
+
+#: ../src/template.c:40
+msgid "Subtitle or description"
+msgstr "Subtítulo ou descrição"
+
+#: ../src/template.c:41
+msgid "Title card (class, report, thesis)"
+msgstr "Capa de título (aula, relatório, TCC)"
+
+#: ../src/template.c:42
+msgid "Presentation title"
+msgstr "Título da apresentação"
+
+#: ../src/template.c:42
+msgid "Subtitle or course name"
+msgstr "Subtítulo ou nome da disciplina"
+
+#: ../src/template.c:42 ../src/template.c:46
+msgid "Author, 2026"
+msgstr "Autor, 2026"
+
+#: ../src/template.c:43
+msgid "Date and place (memories, trips)"
+msgstr "Data e local (lembranças, viagens)"
+
+#: ../src/template.c:44
+msgid "DECEMBER 12, 2026"
+msgstr "12 DE DEZEMBRO DE 2026"
+
+#: ../src/template.c:44
+msgid "Place or event"
+msgstr "Local ou evento"
+
+#: ../src/template.c:44
+msgid "Family name"
+msgstr "Nome da família"
+
+#: ../src/template.c:45
+msgid "References and notes (white card)"
+msgstr "Referências e notas (cartão branco)"
+
+#: ../src/template.c:46
+msgid "References"
+msgstr "Referências"
+
+#: ../src/template.c:46
+msgid "Author, A. (2024). Title of the work. Publisher."
+msgstr "AUTOR, A. (2024). Título da obra. Editora."
+
+#: ../src/template.c:47
+msgid "Rolling credits (scrolls up)"
+msgstr "Créditos subindo (rolagem)"
+
+#: ../src/template.c:48
+msgid "Credits"
+msgstr "Créditos"
+
+#: ../src/template.c:48
+msgid ""
+"Direction - Name; Camera - Name; Editing - Name; Music - Name; Thanks to - "
+"Name"
+msgstr ""
+"Direção - Nome; Câmera - Nome; Edição - Nome; Música - Nome; Agradecimentos "
+"- Nome"
+
+#: ../src/template.c:48
+msgid "Made with Photeko"
+msgstr "Feito com Photeko"
+
+#: ../src/template.c:49
+msgid "Elegant title (serif, thin frame)"
+msgstr "Título elegante (serifa, moldura fina)"
+
+#: ../src/template.c:50 ../src/template.c:56
+msgid "The Title"
+msgstr "O Título"
+
+#: ../src/template.c:50
+msgid "A subtitle in italics"
+msgstr "Um subtítulo em itálico"
+
+#: ../src/template.c:50 ../src/template.c:62
+msgid "YOUR NAME"
+msgstr "SEU NOME"
+
+#: ../src/template.c:51
+msgid "Colour block title"
+msgstr "Título em bloco de cor"
+
+#: ../src/template.c:52
+msgid "Big title here"
+msgstr "Título grande aqui"
+
+#: ../src/template.c:52
+msgid "Short description of the content"
+msgstr "Descrição curta do conteúdo"
+
+#: ../src/template.c:53
+msgid "Minimal title (top corner)"
+msgstr "Título minimalista (canto superior)"
+
+#: ../src/template.c:54
+msgid "Subtitle or date"
+msgstr "Subtítulo ou data"
+
+#: ../src/template.c:54
+msgid "BRAND"
+msgstr "MARCA"
+
+#: ../src/template.c:54
+msgid "Photo: ..."
+msgstr "Foto: ..."
+
+#: ../src/template.c:55
+msgid "Cinema title (black bars)"
+msgstr "Título de cinema (barras pretas)"
+
+#: ../src/template.c:56
+msgid "A film by ..."
+msgstr "Um filme de ..."
+
+#: ../src/template.c:57
+msgid "Chapter number"
+msgstr "Número do capítulo"
+
+#: ../src/template.c:58
+msgid "01"
+msgstr "01"
+
+#: ../src/template.c:58
+msgid "Chapter or topic title"
+msgstr "Título do capítulo ou do tópico"
+
+#: ../src/template.c:59
+msgid "Sticker (tilted label)"
+msgstr "Adesivo (etiqueta inclinada)"
+
+#: ../src/template.c:60
+msgid "NEW!"
+msgstr "NOVO!"
+
+#: ../src/template.c:60
+msgid "Short text under the sticker"
+msgstr "Texto curto abaixo do adesivo"
+
+#: ../src/template.c:61
+msgid "Polaroid frame"
+msgstr "Moldura Polaroid"
+
+#: ../src/template.c:62
+msgid "Best day ever"
+msgstr "Melhor dia de todos"
+
+#: ../src/template.c:62
+msgid "Place and date"
+msgstr "Local e data"
+
+#: ../src/template.c:63
+msgid "Call to action (button)"
+msgstr "Chamada para ação (botão)"
+
+#: ../src/template.c:64
+msgid "FOLLOW US"
+msgstr "SIGA-NOS"
+
+#: ../src/template.c:64
+msgid "Did you like this content?"
+msgstr "Gostou deste conteúdo?"
+
+#: ../src/template.c:64
+msgid "@yourprofile"
+msgstr "@seuperfil"
+
+#: ../src/template.c:65
+msgid "Christmas greeting"
+msgstr "Mensagem de Natal"
+
+#: ../src/template.c:66
+msgid "Merry Christmas"
+msgstr "Feliz Natal"
+
+#: ../src/template.c:66
+msgid "Peace, health and joy to you and your family"
+msgstr "Paz, saúde e alegria para você e sua família"
+
+#: ../src/template.c:66 ../src/template.c:68
+msgid "From: The Silva Family"
+msgstr "De: Família Silva"
+
+#: ../src/template.c:67
+msgid "New Year greeting"
+msgstr "Mensagem de Ano Novo"
+
+#: ../src/template.c:68
+msgid "HAPPY NEW YEAR!"
+msgstr "FELIZ ANO NOVO!"
+
+#: ../src/template.c:68
+msgid "Wishing you health, peace and prosperity in 2027"
+msgstr "Desejamos saúde, paz e prosperidade em 2027"
+
+#: ../src/template.c:69
+msgid "Birthday (banner and balloons)"
+msgstr "Aniversário (bandeirinhas e balões)"
+
+#: ../src/template.c:70
+msgid "HAPPY BIRTHDAY!"
+msgstr "FELIZ ANIVERSÁRIO!"
+
+#: ../src/template.c:70
+msgid "Maria - 30 years of joy"
+msgstr "Maria - 30 anos de alegria"
+
+#: ../src/template.c:70
+msgid "With love, your friends"
+msgstr "Com carinho, seus amigos"
+
+#: ../src/template.c:1456
+msgid "Headline:"
+msgstr "Manchete:"
+
+#: ../src/template.c:1456
+msgid "Caption:"
+msgstr "Legenda:"
+
+#: ../src/template.c:1456
+msgid "Brand:"
+msgstr "Marca:"
+
+#: ../src/template.c:1456
+msgid "Credit:"
+msgstr "Crédito:"
+
+#: ../src/template.c:1487
+msgid "Accent color:"
+msgstr "Cor de destaque:"
+
+#: ../src/template.c:1499
+msgid "Text color:"
+msgstr "Cor do texto:"
+
+#: ../src/template.c:1521
+msgid "Default"
+msgstr "Padrão"
+
+#: ../src/template.c:1522
+msgid "Back to the template's own fonts"
+msgstr "Voltar às fontes do próprio template"
+
+#: ../src/template.c:1530
+msgid "Size (%):"
+msgstr "Tamanho (%):"
+
+#: ../src/template.c:1552
+msgid "Effect:"
+msgstr "Efeito:"
+
+#: ../src/template.c:1560
+msgid "Template default"
+msgstr "Padrão do template"
+
+#: ../src/template.c:1560
+msgid "Shadow"
+msgstr "Sombra"
+
+#: ../src/template.c:1560
+msgid "Outline"
+msgstr "Contorno"
+
+#: ../src/template.c:1560
+msgid "Glow"
+msgstr "Brilho"
+
+#: ../src/template.c:1590
+msgid "Smooth (default)"
+msgstr "Suave (padrão)"
+
+#: ../src/template.c:1590
+msgid "Slide up"
+msgstr "Subir"
+
+#: ../src/template.c:1600
+msgid ""
+"The text comes in at the start of the slide and leaves at the end. Seen in "
+"the preview and in the exported video."
+msgstr ""
+"O texto entra no início do slide e sai no fim. Aparece na prévia e no vídeo "
+"exportado."
+
+#: ../src/template.c:1613
+msgid "Appears after (s):"
+msgstr "Aparece após (s):"
+
+#: ../src/template.c:1619
+msgid ""
+"How long after the slide starts the text comes in. Also adjustable on the "
+"timeline."
+msgstr ""
+"Quanto tempo depois do início do slide o texto entra. Também dá para ajustar"
+" na linha do tempo."
+
+#: ../src/template.c:1622
+msgid "Stays for (s):"
+msgstr "Fica por (s):"
+
+#: ../src/template.c:1628
+msgid "How long the text stays on screen. 0 = until the end of the slide."
+msgstr "Por quanto tempo o texto fica na tela. 0 = até o fim do slide."
+
+#. Position: drag the text in the preview
+#: ../src/template.c:1634
+msgid "Move the text by dragging in the preview"
+msgstr "Mover o texto arrastando na prévia"
+
+#: ../src/template.c:1635
+msgid ""
+"While this is on, dragging the preview moves the template text instead of "
+"the picture."
+msgstr ""
+"Enquanto estiver ligado, arrastar a prévia move o texto do template em vez "
+"da imagem."
+
+#: ../src/template.c:1638
+msgid "Reset text position"
+msgstr "Restaurar a posição do texto"
+
+#: ../src/timeline.c:386
+msgid "Clip"
+msgstr "Clipe"
+
+#: ../src/timeline.c:387
+msgid "Blur"
+msgstr "Desfoque"
+
+#: ../src/timeline.c:431 ../src/timeline.c:1550
+msgid "Clip sound"
+msgstr "Som do clipe"
+
+#: ../src/timeline.c:561
+msgid "No music: use \"Add music\""
+msgstr "Sem música: use \"Adicionar música\""
+
+#: ../src/timeline.c:743 ../src/timeline.c:793
+msgid "Music cut in two. Drag, trim or delete (Delete key) each part."
+msgstr ""
+"Música dividida em duas. Arraste, apare ou apague (tecla Delete) cada parte."
+
+#: ../src/timeline.c:766
+msgid "Clip cut in two slides. Drag, trim or delete each part."
+msgstr "Clipe dividido em dois slides. Arraste, apare ou apague cada parte."
+
+#: ../src/timeline.c:794
+msgid ""
+"Nothing to cut at the marked time (only video clips and music can be cut)."
+msgstr ""
+"Nada para cortar no instante marcado (só clipes de vídeo e música podem ser "
+"cortados)."
+
+#: ../src/timeline.c:815
+msgid ""
+"Cut at both ends of the selection. Press Delete to remove the selected part."
+msgstr ""
+"Cortado nas duas pontas da seleção. Aperte Delete para remover a parte "
+"selecionada."
+
+#: ../src/timeline.c:820
+msgid "Click the ruler (or a slide) to mark where to cut, then press Split."
+msgstr ""
+"Clique na régua (ou em um slide) para marcar onde cortar e depois em "
+"Dividir."
+
+#: ../src/timeline.c:930
+msgid "Selection removed. Drag the parts to close the gap if you want."
+msgstr "Seleção removida. Arraste as partes para fechar o espaço, se quiser."
+
+#: ../src/timeline.c:935
+msgid "Select a music track or a video clip first, then Delete."
+msgstr "Selecione antes uma música ou um clipe de vídeo e depois use Apagar."
+
+#: ../src/timeline.c:1542
+msgid "Bass boost"
+msgstr "Reforçar graves"
+
+#: ../src/timeline.c:1543
+msgid "Treble boost"
+msgstr "Reforçar agudos"
+
+#: ../src/timeline.c:1544
+msgid "Clean voice (rumble and hiss)"
+msgstr "Limpar voz (zumbido e chiado)"
+
+#: ../src/timeline.c:1545
+msgid "Even out loud and soft parts"
+msgstr "Equilibrar partes altas e baixas"
+
+#: ../src/timeline.c:1546
+msgid "Echo"
+msgstr "Eco"
+
+#: ../src/timeline.c:1547
+msgid "Mute"
+msgstr "Silenciar"
+
+#: ../src/timeline.c:1580
+msgid "Fade in (s)"
+msgstr "Fade in (s)"
+
+#: ../src/timeline.c:1582
+msgid "Fade out (s)"
+msgstr "Fade out (s)"
+
+#: ../src/timeline.c:1588
+msgid "Volume (dB)"
+msgstr "Volume (dB)"
+
+#: ../src/timeline.c:1590
+msgid "Normalize loudness"
+msgstr "Normalizar volume"
+
+#: ../src/timeline.c:1591
+msgid ""
+"Brings this track to a standard loudness (-16 LUFS), so tracks from "
+"different sources sound alike"
+msgstr ""
+"Leva esta faixa a um volume padrão (-16 LUFS), para que músicas de origens "
+"diferentes soem parecidas"
+
+#: ../src/timeline.c:1601
+msgid "Reset audio effects"
+msgstr "Restaurar efeitos de áudio"
+
+#: ../src/timeline.c:1819
+msgid "Stop"
+msgstr "Parar"
+
+#: ../src/timeline.c:1819 ../src/timeline.c:1936
+msgid "Play"
+msgstr "Reproduzir"
+
+#: ../src/timeline.c:1922
+msgid "Thumbnails"
+msgstr "Miniaturas"
+
+#: ../src/timeline.c:1923
+msgid "Timeline"
+msgstr "Linha do tempo"
+
+#: ../src/timeline.c:1933
+msgid "Back to the start"
+msgstr "Voltar ao início"
+
+#: ../src/timeline.c:1937
+msgid ""
+"Plays with the music from the marked time (or the selected slide). Click "
+"again to stop. Key: Space"
+msgstr ""
+"Reproduz com a música a partir do instante marcado (ou do slide "
+"selecionado). Clique de novo para parar. Tecla: Espaço"
+
+#: ../src/timeline.c:1944
+msgid ""
+"Click the ruler to mark a time; drag on it to select a part. Split cuts, "
+"Delete removes."
+msgstr ""
+"Clique na régua para marcar um instante; arraste nela para selecionar um "
+"trecho. Dividir corta, Apagar remove."
+
+#: ../src/timeline.c:1952
+msgid "Select"
+msgstr "Selecionar"
+
+#: ../src/timeline.c:1954
+msgid ""
+"Select tool: drag over any row to select a part (of music or video), then "
+"Split or Delete. Click a music track first to act on that track."
+msgstr ""
+"Ferramenta de seleção: arraste sobre qualquer trilha para selecionar um "
+"trecho (de música ou vídeo) e depois use Dividir ou Apagar. Clique antes em "
+"uma trilha de música para agir nela."
+
+#: ../src/timeline.c:1958 ../src/video.c:1160
+msgid "Split"
+msgstr "Dividir"
+
+#: ../src/timeline.c:1959
+msgid ""
+"Cut the music or video clip at the marked time (click the ruler first). Key:"
+" S"
+msgstr ""
+"Corta a música ou o clipe de vídeo no instante marcado (clique na régua "
+"antes). Tecla: S"
+
+#: ../src/timeline.c:1962
+msgid "Delete"
+msgstr "Apagar"
+
+#: ../src/timeline.c:1963
+msgid ""
+"Delete the selected music part, or else the selected slides. Key: Delete"
+msgstr ""
+"Apaga o trecho de música selecionado ou, senão, os slides selecionados. "
+"Tecla: Delete"
+
+#: ../src/timeline.c:1973
+msgid "Fit"
+msgstr "Ajustar"
+
+#: ../src/transition-picker.c:455
+msgid "Choose the transition between this slide and the previous one"
+msgstr "Escolha a transição entre este slide e o anterior"
+
+#: ../src/video.c:22
+msgid "Full frame"
+msgstr "Quadro inteiro"
+
+#: ../src/video.c:23
+msgid "Interview (card on a dark stage)"
+msgstr "Entrevista (cartão sobre palco escuro)"
+
+#: ../src/video.c:24
+msgid "Cinema (warm colour, vignette)"
+msgstr "Cinema (cor quente, vinheta)"
+
+#: ../src/video.c:25
+msgid "Social (blurred background)"
+msgstr "Social (fundo desfocado)"
+
+#: ../src/video.c:727
+#, c-format
+msgid "Could not prepare the sound of the video clips: %s\n"
+msgstr "Não foi possível preparar o som dos clipes de vídeo: %s\n"
+
+#: ../src/video.c:754
+msgid "Import video clips"
+msgstr "Importar clipes de vídeo"
+
+#: ../src/video.c:760
+msgid "Video files"
+msgstr "Arquivos de vídeo"
+
+#: ../src/video.c:794
+#, c-format
+msgid "Cannot read the video %s (is ffmpeg installed?)"
+msgstr "Não foi possível ler o vídeo %s (o ffmpeg está instalado?)"
+
+#: ../src/video.c:865
+msgid "Name Surname"
+msgstr "Nome Sobrenome"
+
+#: ../src/video.c:866
+msgid "Role or subject"
+msgstr "Cargo ou assunto"
+
+#: ../src/video.c:1147
+msgid "Model:"
+msgstr "Modelo:"
+
+#: ../src/video.c:1152
+msgid "Start (s):"
+msgstr "Início (s):"
+
+#: ../src/video.c:1156
+msgid "End (s):"
+msgstr "Fim (s):"
+
+#: ../src/video.c:1159
+msgid "Seconds from the start of this slide"
+msgstr "Segundos desde o início deste slide"
+
+#: ../src/video.c:1161
+msgid ""
+"Cuts the clip in two slides at this moment, so you can put pictures or a "
+"different model in between"
+msgstr ""
+"Corta o clipe em dois slides neste ponto, para você poder colocar fotos ou "
+"outro modelo no meio"
+
+#: ../src/video.c:1164
+msgid "Split at (s):"
+msgstr "Dividir em (s):"
+
+#: ../src/video.c:1168
+msgid "Use the clip's own sound"
+msgstr "Usar o som do próprio clipe"
+
+#: ../src/video.c:1171
+msgid ""
+"The music gets quieter while the clip plays. Heard in the exported video, "
+"not in the preview."
+msgstr ""
+"A música fica mais baixa enquanto o clipe toca. Isso se ouve no vídeo "
+"exportado, não na prévia."
+
+#: ../src/video.c:1183
+msgid "Clip volume (%):"
+msgstr "Volume do clipe (%):"
+
+#: ../src/video.c:1188
+msgid ""
+"How loud the background music stays while this clip plays. 0 = silent music,"
+" 100 = no lowering."
+msgstr ""
+"Volume da música de fundo enquanto este clipe toca. 0 = música muda, 100 = "
+"sem abaixar."
+
+#: ../src/video.c:1196
+msgid "Music (%):"
+msgstr "Música (%):"
+
+#: ../src/video.c:1200
+msgid "Name:"
+msgstr "Nome:"
+
+#: ../src/video.c:1203
+msgid "Subtitle:"
+msgstr "Subtítulo:"
+
+#: ../src/video.c:1205
+msgid "Shown in the top right corner. Use ; for a new line."
+msgstr "Mostrado no canto superior direito. Use ; para mudar de linha."
+
+#: ../src/video.c:1207
+msgid "Corner mark:"
+msgstr "Marca do canto:"
+
+#: ../src/video_formats.c:94
+msgid "512 kbps (low)"
+msgstr "512 kbps (baixa)"
+
+#: ../src/video_formats.c:95
+msgid "1024 kbps (medium)"
+msgstr "1024 kbps (média)"
+
+#: ../src/video_formats.c:96
+msgid "2048 kbps (high)"
+msgstr "2048 kbps (alta)"
+
+#: ../src/video_formats.c:125
+msgid "384 kbps (low)"
+msgstr "384 kbps (baixa)"
+
+#: ../src/video_formats.c:126
+msgid "768 kbps (medium)"
+msgstr "768 kbps (média)"
+
+#: ../src/video_formats.c:127
+msgid "1536 kbps (high)"
+msgstr "1536 kbps (alta)"
+
+#: ../src/video_formats.c:183 ../src/video_formats.c:190
+msgid "High quality (large file)"
+msgstr "Alta qualidade (arquivo grande)"
+
+#: ../src/video_formats.c:184 ../src/video_formats.c:191
+msgid "Balanced (recommended)"
+msgstr "Equilibrada (recomendada)"
+
+#: ../src/video_formats.c:185 ../src/video_formats.c:192
+msgid "Small file (e-mail, chat)"
+msgstr "Arquivo pequeno (e-mail, chat)"
+
+#. name, config_name, ffmpeg_option, sizelist,
+#. aspect_ratio_list, bitratelist, fps_list, file_extensions
+#. Modern formats first: the first entry is the default one.
+#. * x264/x265 keep their old config names so that old projects load.
+#: ../src/video_formats.c:212
+msgid "MP4 - H.264 + AAC (YouTube, Instagram, TikTok, WhatsApp)"
+msgstr "MP4 - H.264 + AAC (YouTube, Instagram, TikTok, WhatsApp)"
+
+#: ../src/video_formats.c:220
+msgid "WebM - VP9 + Opus (web, Wikipedia, Moodle)"
+msgstr "WebM - VP9 + Opus (web, Wikipédia, Moodle)"
+
+#: ../src/video_formats.c:227
+msgid "MP4 - H.265/HEVC + AAC (smaller files, Apple)"
+msgstr "MP4 - H.265/HEVC + AAC (arquivos menores, Apple)"
+
+#. Legacy formats
+#: ../src/video_formats.c:237
+msgid "VOB (DVD Video)"
+msgstr "VOB (vídeo DVD)"
+
+#: ../src/video_formats.c:244
+msgid "OGV (Theora Vorbis)"
+msgstr "OGV (Theora/Vorbis)"
+
+#: ../src/video_formats.c:251
+msgid "FLV (Flash Video)"
+msgstr "FLV (vídeo Flash)"
+
+#: ../src/video_formats.c:260
+msgid "3GP (Mobile Phones)"
+msgstr "3GP (celulares)"
+
+#: ../src/welcome.c:292
+msgid "Fewer formats"
+msgstr "Menos formatos"
+
+#: ../src/welcome.c:292 ../src/welcome.c:471
+msgid "More formats"
+msgstr "Mais formatos"
+
+#: ../src/welcome.c:342
+msgid "Welcome to Photeko"
+msgstr "Bem-vindo ao Photeko"
+
+#: ../src/welcome.c:398
+msgid "Turn your photos into videos with music, motion and style."
+msgstr "Transforme suas fotos em vídeos com música, movimento e estilo."
+
+#: ../src/welcome.c:407
+msgid "What kind of video do you want to create?"
+msgstr "Que tipo de vídeo você quer criar?"
+
+#: ../src/welcome.c:412
+msgid ""
+"Pick one and the editor opens already set up; you can change everything "
+"later in Video properties."
+msgstr ""
+"Escolha um e o editor abre já configurado; você pode mudar tudo depois em "
+"Propriedades do vídeo."
+
+#: ../src/welcome.c:484
+msgid "Open an existing project..."
+msgstr "Abrir um projeto existente..."
+
+#: ../src/welcome.c:488
+msgid "Show every option"
+msgstr "Mostrar todas as opções"
+
+#: ../src/welcome.c:490
+msgid "Start with Full HD and no filter on formats, templates or transitions"
+msgstr "Começar em Full HD e sem filtro de formatos, templates ou transições"
+
+#: ../src/welcome.c:493
+msgid "Show this screen when Photeko starts"
+msgstr "Mostrar esta tela ao iniciar o Photeko"
+
+#: src/timeline.c:358
+#, c-format
+msgid "Marker %d"
+msgstr "Marcador %d"
+
+#: src/timeline.c:517
+msgid "Range"
+msgstr "Intervalo"
+
+#: src/timeline.c:518
+msgid "Razor"
+msgstr "Navalha"
+
+#: src/timeline.c:519
+msgid "Spacer"
+msgstr "Espaçador"
+
+#: src/timeline.c:520
+msgid "Ripple"
+msgstr "Ondulação (ripple)"
+
+#: src/timeline.c:521
+msgid "Roll"
+msgstr "Rolagem (roll)"
+
+#: src/timeline.c:522
+msgid "Slip"
+msgstr "Deslizar (slip)"
+
+#: src/timeline.c:643
+#, c-format
+msgid "Start in file: %.2f s"
+msgstr "Início no arquivo: %.2f s"
+
+#: src/timeline.c:1380 src/timeline.c:1394 src/timeline.c:1662
+#: src/timeline.c:1815 src/timeline.c:2315 src/timeline.c:2391
+#: src/timeline.c:2708 src/timeline.c:2749 src/timeline.c:2772
+#: src/timeline.c:3382 src/timeline.c:3391
+msgid "This row is locked (padlock on the left)."
+msgstr "Esta trilha está travada (cadeado à esquerda)."
+
+#: src/timeline.c:1409
+msgid ""
+"Range: drag over any row to select a part, then Split, Delete (lift) or "
+"Shift+X (extract)."
+msgstr ""
+"Intervalo: arraste sobre qualquer trilha para selecionar um trecho e use "
+"Dividir, Apagar (retirar) ou Shift+X (extrair)."
+
+#: src/timeline.c:1411
+msgid ""
+"Razor (X): click a video clip or a music track to cut it there. Shift+click "
+"cuts every row at that time."
+msgstr ""
+"Navalha (X): clique em um clipe de vídeo ou em uma música para cortar ali. "
+"Shift+clique corta todas as trilhas nesse instante."
+
+#: src/timeline.c:1413
+msgid ""
+"Spacer (M): drag to push all the music after the pointer later or earlier. "
+"Ctrl: only that music row."
+msgstr ""
+"Espaçador (M): arraste para empurrar toda a música depois do ponteiro para "
+"frente ou para trás. Ctrl: só aquela trilha de música."
+
+#: src/timeline.c:1415
+msgid ""
+"Ripple: drag an edge; everything after it on the same row (music too, for "
+"slides) follows."
+msgstr ""
+"Ondulação: arraste uma borda; tudo o que vem depois na mesma trilha (e a "
+"música, no caso dos slides) acompanha."
+
+#: src/timeline.c:1417
+msgid ""
+"Roll: drag the cut between two slides or two touching music parts; the total"
+" length stays the same."
+msgstr ""
+"Rolagem: arraste o corte entre dois slides ou entre duas partes de música "
+"encostadas; a duração total não muda."
+
+#: src/timeline.c:1419
+msgid ""
+"Slip: drag a video clip or a music part to choose which part of the file "
+"plays, keeping its place and length."
+msgstr ""
+"Deslizar: arraste um clipe de vídeo ou uma parte de música para escolher que"
+" trecho do arquivo toca, mantendo o lugar e a duração."
+
+#: src/timeline.c:1657
+#, c-format
+msgid "Cut %d part at %.2f s."
+msgid_plural "Cut %d parts at %.2f s."
+msgstr[0] "Cortada %d parte em %.2f s."
+msgstr[1] "Cortadas %d partes em %.2f s."
+
+#: src/timeline.c:1664
+msgid ""
+"Nothing to cut here: only video clips and music can be cut (at least 0.5 s "
+"from their ends)."
+msgstr ""
+"Nada para cortar aqui: só clipes de vídeo e músicas podem ser cortados (a "
+"pelo menos 0,5 s das pontas)."
+
+#: src/timeline.c:1680 src/timeline.c:1966
+msgid "Select a zone first: drag on the ruler, or press I and O."
+msgstr "Selecione uma zona antes: arraste na régua ou use as teclas I e O."
+
+#: src/timeline.c:1789
+msgid ""
+"Zone extracted. Some slides could not get that much shorter (minimum 0.5 s),"
+" so music and slides may need a nudge."
+msgstr ""
+"Zona extraída. Alguns slides não puderam ficar tão curtos (mínimo 0,5 s); "
+"talvez seja preciso ajustar música e slides."
+
+#: src/timeline.c:1791
+msgid "Zone extracted: everything after it moved left."
+msgstr "Zona extraída: tudo o que vinha depois foi puxado para a esquerda."
+
+#: src/timeline.c:1827
+msgid "Music part removed and the gap closed."
+msgstr "Parte de música removida e o espaço fechado."
+
+#: src/timeline.c:1863
+msgid "No more markers that way."
+msgstr "Não há mais marcadores nessa direção."
+
+#: src/timeline.c:1863
+msgid "No more edit points that way."
+msgstr "Não há mais pontos de edição nessa direção."
+
+#: src/timeline.c:1875
+msgid "Marker removed."
+msgstr "Marcador removido."
+
+#: src/timeline.c:1880 src/timeline.c:3318
+msgid ""
+"Marker added. Right-click it on the ruler to rename or delete it; "
+"Ctrl+Left/Right jumps between markers."
+msgstr ""
+"Marcador adicionado. Clique com o botão direito nele na régua para renomear "
+"ou apagar; Ctrl+Esquerda/Direita pula entre marcadores."
+
+#: src/timeline.c:1899
+msgid ""
+"Snap on: edges stick to slide edges, music, markers and the marked time."
+msgstr ""
+"Ímã ligado: as bordas grudam nas bordas dos slides, nas músicas, nos "
+"marcadores e no instante marcado."
+
+#: src/timeline.c:1900
+msgid "Snap off."
+msgstr "Ímã desligado."
+
+#: src/timeline.c:1996
+#, c-format
+msgid ""
+"Zone %.2f s to %.2f s. Z lifts it (leaves a gap), Shift+X extracts it "
+"(closes the gap), S cuts at both ends."
+msgstr ""
+"Zona de %.2f s a %.2f s. Z retira (deixa um espaço), Shift+X extrai (fecha o"
+" espaço), S corta nas duas pontas."
+
+#: src/timeline.c:2002
+msgid "Zone start set (I). Now mark the end and press O."
+msgstr "Início da zona definido (I). Agora marque o fim e pressione O."
+
+#: src/timeline.c:2002
+msgid "Zone end set (O)."
+msgstr "Fim da zona definido (O)."
+
+#: src/timeline.c:2297
+msgid "Spacer: there is no music after this point to move."
+msgstr "Espaçador: não há música depois deste ponto para mover."
+
+#: src/timeline.c:2329
+msgid ""
+"The whole file is used: shorten the music part first (drag its edge) to have"
+" something to slip."
+msgstr ""
+"O arquivo inteiro já é usado: encurte antes a parte de música (arraste a "
+"borda) para ter o que deslizar."
+
+#: src/timeline.c:2355
+msgid ""
+"Roll needs two music parts that touch on the same row (cut one with the "
+"Razor)."
+msgstr ""
+"A rolagem precisa de duas partes de música encostadas na mesma trilha (corte"
+" uma com a Navalha)."
+
+#: src/timeline.c:2403
+msgid ""
+"The whole clip is used: trim it first (Start/End or drag its edge) to have "
+"something to slip."
+msgstr ""
+"O clipe inteiro já é usado: apare antes (Início/Fim ou arrastando a borda) "
+"para ter o que deslizar."
+
+#: src/timeline.c:2406
+msgid "Slip works on video clips and music parts."
+msgstr "Deslizar funciona em clipes de vídeo e partes de música."
+
+#: src/timeline.c:2421
+msgid ""
+"The last slide has nothing after it to roll with: use Ripple or Select."
+msgstr ""
+"O último slide não tem nada depois para rolar: use Ondulação ou Seleção."
+
+#: src/timeline.c:2629
+#, c-format
+msgid "Clip now starts %.2f s into the file."
+msgstr "O clipe agora começa em %.2f s do arquivo."
+
+#: src/timeline.c:2637 src/timeline.c:2641
+#, c-format
+msgid "Cut moved by %+.2f s; total length unchanged."
+msgstr "Corte movido em %+.2f s; a duração total não mudou."
+
+#: src/timeline.c:2646
+#, c-format
+msgid "%d music part moved by %+.2f s."
+msgid_plural "%d music parts moved by %+.2f s."
+msgstr[0] "%d parte de música movida em %+.2f s."
+msgstr[1] "%d partes de música movidas em %+.2f s."
+
+#: src/timeline.c:2650
+#, c-format
+msgid "Music part now starts %.2f s into the file."
+msgstr "A parte de música agora começa em %.2f s do arquivo."
+
+#: src/timeline.c:3336
+#, c-format
+msgid "Marker at %d:%05.2f"
+msgstr "Marcador em %d:%05.2f"
+
+#: src/timeline.c:3344
+msgid "Name shown on the ruler"
+msgstr "Nome mostrado na régua"
+
+#: src/timeline.c:3347
+msgid "Go to marker"
+msgstr "Ir para o marcador"
+
+#: src/timeline.c:3350
+msgid "Delete marker"
+msgstr "Apagar marcador"
+
+#: src/timeline.c:3356
+msgid "Add marker here (G)"
+msgstr "Adicionar marcador aqui (G)"
+
+#: src/timeline.c:3589
+msgid "V1  Slides"
+msgstr "V1  Slides"
+
+#: src/timeline.c:3591
+msgid "A1  Clip sound"
+msgstr "A1  Som do clipe"
+
+#: src/timeline.c:3593
+#, c-format
+msgid "A%d  Music %d"
+msgstr "A%d  Música %d"
+
+#: src/timeline.c:3681
+#, c-format
+msgid "%s muted (preview and export)."
+msgstr "%s sem som (prévia e exportação)."
+
+#: src/timeline.c:3681
+#, c-format
+msgid "%s plays again."
+msgstr "%s volta a tocar."
+
+#: src/timeline.c:3687
+#, c-format
+msgid "%s locked: it cannot be moved, trimmed or cut."
+msgstr "%s travada: não pode ser movida, aparada nem cortada."
+
+#: src/timeline.c:3687
+#, c-format
+msgid "%s unlocked."
+msgstr "%s destravada."
+
+#: src/timeline.c:3706
+msgid "Unmute this row"
+msgstr "Ligar o som desta trilha"
+
+#: src/timeline.c:3706
+msgid "Mute this row (preview and export)"
+msgstr "Tirar o som desta trilha (prévia e exportação)"
+
+#: src/timeline.c:3708
+msgid "Unlock this row"
+msgstr "Destravar esta trilha"
+
+#: src/timeline.c:3708
+msgid "Lock this row: no moving, trimming or cutting"
+msgstr "Travar esta trilha: nada de mover, aparar ou cortar"
+
+#: src/timeline.c:3992
+msgid ""
+"Editing tool, as in Kdenlive. Select: move and trim. Range: select a part. "
+"Razor (X): cut where you click. Spacer (M): push the music after a point. "
+"Ripple: trims move what comes after. Roll: move a cut between two parts. "
+"Slip: change which part of a clip or song plays. Esc: back to Select."
+msgstr ""
+"Ferramenta de edição, como no Kdenlive. Seleção: mover e aparar. Intervalo: "
+"selecionar um trecho. Navalha (X): corta onde você clica. Espaçador (M): "
+"empurra a música depois de um ponto. Ondulação: aparar move o que vem "
+"depois. Rolagem: move um corte entre duas partes. Deslizar: muda que trecho "
+"do clipe ou da música toca. Esc: volta para Seleção."
+
+#: src/timeline.c:4009
+msgid "Snap"
+msgstr "Ímã"
+
+#: src/timeline.c:4011
+msgid ""
+"Magnet: when you drag, edges stick to slide edges, music, markers and the "
+"marked time"
+msgstr ""
+"Ímã: ao arrastar, as bordas grudam nas bordas dos slides, nas músicas, nos "
+"marcadores e no instante marcado"
+
+#: src/timeline.c:4014
+msgid "Marker"
+msgstr "Marcador"
+
+#: src/timeline.c:4015
+msgid ""
+"Add or remove a marker at the marked time. Key: G. Ctrl+Left/Right jump "
+"between markers; right-click a marker on the ruler to rename it"
+msgstr ""
+"Adiciona ou remove um marcador no instante marcado. Tecla: G. "
+"Ctrl+Esquerda/Direita pula entre marcadores; clique com o botão direito em "
+"um marcador na régua para renomeá-lo"
+
+#: src/timeline.c:896
+msgid ""
+"Titles: right-click here (or pick a template in the side panel) to add one"
+msgstr ""
+"Títulos: clique com o botão direito aqui (ou escolha um modelo no painel "
+"lateral) para adicionar um"
+
+#: src/timeline.c:1399 src/timeline.c:3518
+msgid "Title removed."
+msgstr "Título removido."
+
+#: src/timeline.c:2776
+msgid ""
+"Title selected: edit it in the side panel; drag it, its edges or to the "
+"other track (T1/T2). Delete removes it."
+msgstr ""
+"Título selecionado: edite no painel lateral; arraste-o, arraste as bordas ou"
+" leve para a outra trilha (T1/T2). Delete remove."
+
+#: src/timeline.c:3548
+msgid "Duplicate (right after it)"
+msgstr "Duplicar (logo depois dele)"
+
+#: src/timeline.c:3551
+msgid "Delete title"
+msgstr "Apagar título"
+
+#: src/timeline.c:3562
+msgid "New title here"
+msgstr "Novo título aqui"
+
+#: src/timeline.c:3568
+msgid "Add title"
+msgstr "Adicionar título"
+
+#: src/timeline.c:3800
+msgid "T1  Titles"
+msgstr "T1  Títulos"
+
+#: src/timeline.c:3801
+msgid "T2  Titles"
+msgstr "T2  Títulos"
+
+#: src/template.c:1385
+msgid "Clip caption"
+msgstr "Legenda do clipe"
+
+#: src/template.c:2285
+msgid ""
+"How the title comes in and leaves. Seen in the preview and in the exported "
+"video."
+msgstr "Como o título entra e sai. Aparece na prévia e no vídeo exportado."
+
+#: src/template.c:2298
+msgid "Starts at (s):"
+msgstr "Começa em (s):"
+
+#: src/template.c:2304
+msgid ""
+"Moment of the video when the title comes in. Also: drag it on the T1/T2 "
+"tracks of the timeline."
+msgstr ""
+"Momento do vídeo em que o título entra. Também dá para arrastar nas trilhas "
+"T1/T2 da linha do tempo."
+
+#: src/template.c:2313
+msgid ""
+"How long the title stays on screen. Also: drag its edges on the timeline."
+msgstr ""
+"Quanto tempo o título fica na tela. Também dá para arrastar as bordas na "
+"linha do tempo."
+
+#: src/callbacks.c:1269
+msgid "Preparing the sound of the preview..."
+msgstr "Preparando o som da prévia..."
+
+#: src/callbacks.c:1300
+msgid ""
+"The sound of the preview could not be prepared; the preview plays without "
+"it.\n"
+msgstr "Não foi possível preparar o som da prévia; ela vai tocar sem som.\n"
+
+
+msgid "Transition length in seconds (Fast = 1, Normal = 4, Slow = 8). You can also drag the edge of the transition on the timeline."
+msgstr "Duração da transição em segundos (Rápida = 1, Normal = 4, Lenta = 8). Também dá para arrastar a borda da transição na timeline."
+
+msgid "Plays with the music from the marked time (or the selected slide). Click again to pause; Play goes on from there. Keys: Space, K (pause), L (play), J (back 5 s)"
+msgstr "Toca com a música a partir do tempo marcado (ou do slide selecionado). Clique de novo para pausar; o Play continua dali. Teclas: Espaço, K (pausa), L (toca), J (volta 5 s)"
+
+msgid "Back 5 seconds (J)"
+msgstr "Voltar 5 segundos (J)"
+
+msgid "Play with music / pause (Space). Play goes on from where it was paused. K pauses, L plays."
+msgstr "Tocar com música / pausar (Espaço). O Play continua de onde parou. K pausa, L toca."
+
+msgid "Forward 5 seconds"
+msgstr "Avançar 5 segundos"
+
+msgid "Current time / length of the video"
+msgstr "Tempo atual / duração do vídeo"
+
+msgid "Sort by _date taken"
+msgstr "Ordenar pela _data das fotos"
+
+msgid "Puts the slides in the order the photos were taken (camera date; file date when there is none)"
+msgstr "Coloca os slides na ordem em que as fotos foram tiradas (data da câmera; data do arquivo quando não houver)"
+
+msgid "The slides were already in the order the photos were taken.\n"
+msgstr "Os slides já estavam na ordem em que as fotos foram tiradas.\n"
+
+#, c-format
+msgid "Slides sorted by date. %d photo(s) have no camera date: the date of the file was used.\n"
+msgstr "Slides ordenados por data. %d foto(s) sem data da câmera: foi usada a data do arquivo.\n"
+
+msgid "Slides sorted by the date the photos were taken.\n"
+msgstr "Slides ordenados pela data em que as fotos foram tiradas.\n"
+
+msgid "Slides sorted by date"
+msgstr "Slides ordenados por data"
+
+msgid "The slides were already in date order"
+msgstr "Os slides já estavam em ordem de data"
+
+#, c-format
+msgid "Photeko was not closed normally. Recover the changes to \"%s\" saved automatically at %s"
+msgstr "O Photeko não foi fechado normalmente. Recuperar as alterações em \"%s\" salvas automaticamente às %s"
+
+#, c-format
+msgid "Photeko was not closed normally. Recover the video saved automatically at %s"
+msgstr "O Photeko não foi fechado normalmente. Recuperar o vídeo salvo automaticamente às %s"
+
+msgid "Free music for videos"
+msgstr "Música livre para vídeos"
+
+msgid "Sites with music that may be used in videos without paying"
+msgstr "Sites com músicas que podem ser usadas em vídeos sem pagar"
+
+msgid "Music you may use in your videos. Download the track (MP3, OGG, FLAC or WAV) and add it with Add music. Always read the license of each track: some ask you to credit the author in the video description."
+msgstr "Músicas que você pode usar nos seus vídeos. Baixe a faixa (MP3, OGG, FLAC ou WAV) e adicione com Adicionar música. Sempre leia a licença de cada faixa: algumas pedem que você dê crédito ao autor na descrição do vídeo."
+
+msgid "No credit needed; also for commercial videos"
+msgstr "Não precisa dar crédito; vale também para vídeos comerciais"
+
+msgid "Free for videos; some tracks ask for a credit (needs a Google account)"
+msgstr "Grátis para vídeos; algumas faixas pedem crédito (precisa de conta Google)"
+
+msgid "Creative Commons: check each track's license"
+msgstr "Creative Commons: confira a licença de cada faixa"
+
+msgid "Kevin MacLeod, CC BY: credit the author"
+msgstr "Kevin MacLeod, CC BY: dê crédito ao autor"
+
+
+msgid "Media"
+msgstr "Mídia"
+
+msgid "Import…"
+msgstr "Importar…"
+
+msgid "Put on the timeline"
+msgstr "Colocar na timeline"
+
+msgid "Remove from the list"
+msgstr "Tirar da lista"
+
+msgid "Drag to the timeline: pictures and videos to the V1 track (between the slides), music to A2, A3 or A4 (at the time where you drop it). Double-click puts it at the end. Import only adds to this list."
+msgstr "Arraste para a timeline: fotos e vídeos na trilha V1 (entre os slides), músicas em A2, A3 ou A4 (no tempo em que você soltar). Duplo clique coloca no fim. Importar só adiciona a esta lista."
+
+msgid "Everything"
+msgstr "Tudo"
+
+msgid "Pictures"
+msgstr "Fotos"
+
+msgid "Videos"
+msgstr "Vídeos"
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Show only one kind of file"
+msgstr "Mostrar só um tipo de arquivo"
+
+msgid "Adds pictures, videos and music to this list, without putting them on the timeline"
+msgstr "Adiciona fotos, vídeos e músicas a esta lista, sem colocar na timeline"
+
+msgid "Puts the selected items at the end of the timeline (pictures and videos as slides, music on the music tracks)"
+msgstr "Coloca os itens selecionados no fim da timeline (fotos e vídeos como slides, músicas nas trilhas de música)"
+
+msgid "Takes the selected items out of this list. What is already on the timeline stays there."
+msgstr "Tira os itens selecionados desta lista. O que já está na timeline continua lá."
+
+msgid "No media yet. Use Import…, the Add buttons at the top, or drag files here from the file manager."
+msgstr "Nenhuma mídia ainda. Use Importar…, os botões Adicionar no topo, ou arraste arquivos do gerenciador de arquivos para cá."
+
+msgid "Import pictures, videos and music"
+msgstr "Importar fotos, vídeos e músicas"
+
+msgid "Pictures, videos and music"
+msgstr "Fotos, vídeos e músicas"
+
+msgid "Picture"
+msgstr "Foto"
+
+#, c-format
+msgid "Music · %s"
+msgstr "Música · %s"
+
+#, c-format
+msgid "%s is not a picture, a video or a music file.\n"
+msgstr "%s não é uma foto, um vídeo nem uma música.\n"
+
+msgid "This music track is locked"
+msgstr "Esta trilha de música está travada"
+
+msgid "The V1 track is locked"
+msgstr "A trilha V1 está travada"
+
+
+msgid "the plugin is not a Linux library (.so)"
+msgstr "o plugin não é uma biblioteca do Linux (.so)"
+
+msgid "the plugin was compiled for another kind of computer (32/64 bits or another processor)"
+msgstr "o plugin foi compilado para outro tipo de computador (32/64 bits ou outro processador)"
+
+msgid "Cannot open .zip files: install the \"unzip\" program."
+msgstr "Não é possível abrir arquivos .zip: instale o programa \"unzip\"."
+
+msgid "An effect pack is a .zip (or .tar.gz) file."
+msgstr "Um pacote de efeitos é um arquivo .zip (ou .tar.gz)."
+
+#, c-format
+msgid "Cannot open the pack: %s"
+msgstr "Não foi possível abrir o pacote: %s"
+
+msgid "the file is damaged"
+msgstr "o arquivo está danificado"
+
+msgid "a C compiler (gcc)\n"
+msgstr "um compilador C (gcc)\n"
+
+msgid "pkg-config\n"
+msgstr "pkg-config\n"
+
+msgid "the cairo development files\n"
+msgstr "os arquivos de desenvolvimento do cairo\n"
+
+msgid "the GLib development files\n"
+msgstr "os arquivos de desenvolvimento da GLib\n"
+
+msgid "\nDebian, Ubuntu, Mint:  sudo apt install build-essential pkg-config libcairo2-dev libglib2.0-dev\nFedora:  sudo dnf install gcc pkgconf cairo-devel glib2-devel\nArch:  sudo pacman -S base-devel cairo glib2"
+msgstr "\nDebian, Ubuntu, Mint:  sudo apt install build-essential pkg-config libcairo2-dev libglib2.0-dev\nFedora:  sudo dnf install gcc pkgconf cairo-devel glib2-devel\nArch:  sudo pacman -S base-devel cairo glib2"
+
+msgid "Effect packs"
+msgstr "Pacotes de efeitos"
+
+msgid "Cannot make a temporary folder."
+msgstr "Não foi possível criar uma pasta temporária."
+
+msgid "This file is not an effect pack: pack.ini is missing."
+msgstr "Este arquivo não é um pacote de efeitos: falta o pack.ini."
+
+msgid "pack.ini cannot be read."
+msgstr "Não foi possível ler o pack.ini."
+
+msgid "pack.ini: the pack has no name."
+msgstr "pack.ini: o pacote não tem nome."
+
+msgid "pack.ini: \"id\" is missing or has characters other than letters, digits, - and _."
+msgstr "pack.ini: falta o \"id\" ou ele tem caracteres além de letras, números, - e _."
+
+#, c-format
+msgid "This pack needs a newer Photeko (pack interface %d; this Photeko has %d)."
+msgstr "Este pacote precisa de um Photeko mais novo (interface de pacotes %d; este Photeko tem a %d)."
+
+#, c-format
+msgid "pack.ini: \"ids\" must be a range of transition numbers from %d up, such as 1000-1009."
+msgstr "pack.ini: \"ids\" deve ser uma faixa de números de transição a partir de %d, como 1000-1009."
+
+#, c-format
+msgid "The transition numbers of this pack (%d-%d) are already used by the pack \"%s\" (%d-%d). Remove that pack first, or ask the author for other numbers."
+msgstr "Os números de transição deste pacote (%d-%d) já são usados pelo pacote \"%s\" (%d-%d). Remova aquele pacote antes, ou peça outros números ao autor."
+
+#, c-format
+msgid "pack.ini: \"%s\" is not a file inside the pack."
+msgstr "pack.ini: \"%s\" não é um arquivo de dentro do pacote."
+
+#, c-format
+msgid "The source file %s is missing in the pack."
+msgstr "O arquivo de código %s não está no pacote."
+
+#, c-format
+msgid "Compiling the effect pack \"%s\"...\n"
+msgstr "Compilando o pacote de efeitos \"%s\"...\n"
+
+#, c-format
+msgid "The pack could not be compiled:\n\n%s"
+msgstr "Não foi possível compilar o pacote:\n\n%s"
+
+#, c-format
+msgid "This pack cannot be used here: %s.%s"
+msgstr "Este pacote não pode ser usado aqui: %s.%s"
+
+msgid "\n\nIt also has its source, but compiling needs:\n"
+msgstr "\n\nEle também traz o código-fonte, mas para compilar falta:\n"
+
+#, c-format
+msgid "\"%s\" comes already compiled.\n\nA compiled pack is a program: it runs with your permissions, like any program you install. Install it only if it comes from someone you trust.%s"
+msgstr "\"%s\" vem já compilado.\n\nUm pacote compilado é um programa: ele roda com as suas permissões, como qualquer programa que você instala. Instale só se ele vier de alguém em quem você confia.%s"
+
+msgid "\n\n(It also has its source, but this computer cannot compile it.)"
+msgstr "\n\n(Ele também traz o código-fonte, mas este computador não consegue compilá-lo.)"
+
+msgid "_Install"
+msgstr "_Instalar"
+
+#, c-format
+msgid "This pack must be compiled, and this computer needs:\n\n%s"
+msgstr "Este pacote precisa ser compilado, e este computador precisa de:\n\n%s"
+
+msgid "The pack has neither source (src/*.c) nor a compiled plugin (.so)."
+msgstr "O pacote não tem nem código-fonte (src/*.c) nem plugin compilado (.so)."
+
+#, c-format
+msgid "The plugin cannot be loaded: %s"
+msgstr "Não foi possível carregar o plugin: %s"
+
+msgid "img_get_plugin_info() is missing"
+msgstr "falta a função img_get_plugin_info()"
+
+msgid "The plugin has no family name."
+msgstr "O plugin não tem nome de família."
+
+#, c-format
+msgid "The transition \"%s\" has the number %d, outside the range of the pack (%d-%d)."
+msgstr "A transição \"%s\" tem o número %d, fora da faixa do pacote (%d-%d)."
+
+#, c-format
+msgid "The function %s of \"%s\" is missing in the plugin."
+msgstr "A função %s de \"%s\" não está no plugin."
+
+#, c-format
+msgid "The number %d is used twice in the pack."
+msgstr "O número %d é usado duas vezes no pacote."
+
+#, c-format
+msgid "The number %d is already used by a transition that Photeko has loaded."
+msgstr "O número %d já é usado por uma transição que o Photeko carregou."
+
+msgid "The plugin gives no transitions."
+msgstr "O plugin não traz nenhuma transição."
+
+#, c-format
+msgid "A family called \"%s\" already exists. The pack must use another name in img_get_plugin_info()."
+msgstr "Já existe uma família chamada \"%s\". O pacote precisa usar outro nome em img_get_plugin_info()."
+
+#, c-format
+msgid "Cannot write %s."
+msgstr "Não foi possível gravar %s."
+
+#, c-format
+msgid "Effect pack \"%s\" updated. Restart Photeko to use the new version.\n"
+msgstr "Pacote de efeitos \"%s\" atualizado. Reinicie o Photeko para usar a nova versão.\n"
+
+#, c-format
+msgid "Effect pack \"%s\" installed: %d transitions in the \"%s\" family.\n"
+msgstr "Pacote de efeitos \"%s\" instalado: %d transições na família \"%s\".\n"
+
+#, c-format
+msgid "Effect pack \"%s\" installed; it will appear after restarting Photeko (%s).\n"
+msgstr "Pacote de efeitos \"%s\" instalado; ele aparece depois de reiniciar o Photeko (%s).\n"
+
+#, c-format
+msgid "Remove the effect pack \"%s\"?\n\n%d slide(s) of this video use its transitions. They keep working until Photeko is closed; when the project is opened again without the pack, those slides have no transition."
+msgstr "Remover o pacote de efeitos \"%s\"?\n\n%d slide(s) deste vídeo usam as transições dele. Elas continuam funcionando até o Photeko ser fechado; quando o projeto for aberto de novo sem o pacote, esses slides ficam sem transição."
+
+#, c-format
+msgid "Remove the effect pack \"%s\"?\n\nIts transitions leave the list when Photeko is restarted."
+msgstr "Remover o pacote de efeitos \"%s\"?\n\nAs transições dele saem da lista quando o Photeko for reiniciado."
+
+msgid "_Remove"
+msgstr "_Remover"
+
+#, c-format
+msgid "Effect pack \"%s\" removed.\n"
+msgstr "Pacote de efeitos \"%s\" removido.\n"
+
+#, c-format
+msgid "%d transitions in \"%s\" · numbers %d-%d · %s"
+msgstr "%d transições em \"%s\" · números %d-%d · %s"
+
+msgid "compiled on this computer"
+msgstr "compilado neste computador"
+
+msgid "came compiled"
+msgstr "veio compilado"
+
+msgid "Choose an effect pack"
+msgstr "Escolha um pacote de efeitos"
+
+msgid "Effect packs (.zip, .tar.gz)"
+msgstr "Pacotes de efeitos (.zip, .tar.gz)"
+
+msgid "Effect packs add families of transitions. Choose a pack file (.zip): if it has its source code, Photeko compiles it on this computer; if it comes already compiled, Photeko checks that it fits this computer and asks you first. The new transitions show up in the transition list right away."
+msgstr "Pacotes de efeitos acrescentam famílias de transições. Escolha o arquivo do pacote (.zip): se ele tiver o código-fonte, o Photeko compila neste computador; se vier já compilado, o Photeko confere se serve para este computador e pergunta antes. As transições novas aparecem na lista na hora."
+
+msgid "No effect pack installed yet."
+msgstr "Nenhum pacote de efeitos instalado ainda."
+
+#, c-format
+msgid "Installed in %s. To make your own pack, start from the template in the effect-packs folder of Photeko's source."
+msgstr "Instalados em %s. Para criar o seu pacote, comece pelo modelo da pasta effect-packs do código do Photeko."
+
+msgid "_Install pack…"
+msgstr "_Instalar pacote…"
+
+msgid "Effect _packs..."
+msgstr "_Pacotes de efeitos..."
+
+#, c-format
+msgid "Slide %d: transition %d comes from an effect pack that is not installed (Slideshow menu, Effect packs)\n"
+msgstr "Slide %d: a transição %d vem de um pacote de efeitos que não está instalado (menu Apresentação de slides, Pacotes de efeitos)\n"
+
+msgid "the plugin is already loaded or is not a Photeko plugin"
+msgstr "o plugin já está carregado ou não é um plugin do Photeko"
+
+msgid "a family with the same name is already loaded; restart Photeko"
+msgstr "uma família com o mesmo nome já está carregada; reinicie o Photeko"
+
+
+#, c-format
+msgid "Cannot open the picture %s\n"
+msgstr "Não foi possível abrir a imagem %s\n"
+
+#, c-format
+msgid "Logo %d: the file %s is missing\n"
+msgstr "Logo %d: o arquivo %s não foi encontrado\n"
+
+msgid "Remove this logo"
+msgstr "Remover esta logo"
+
+msgid "Opacity"
+msgstr "Opacidade"
+
+msgid "Shown from this moment of the video (seconds)"
+msgstr "Aparece a partir deste momento do vídeo (segundos)"
+
+msgid "Until this moment (seconds); 0 = until the end"
+msgstr "Até este momento (segundos); 0 = até o fim"
+
+msgid "From"
+msgstr "De"
+
+msgid "to"
+msgstr "até"
+
+msgid "Choose logos (PNG with transparency works best)"
+msgstr "Escolha as logos (PNG com transparência fica melhor)"
+
+msgid "More logos (sponsors, partners, a seal...). Drag them in the preview to place them and pull a corner to resize; Shift turns off snapping, arrow keys nudge."
+msgstr "Mais logos (patrocinadores, parceiros, um selo...). Arraste na prévia para posicionar e puxe um canto para redimensionar; Shift desliga o encaixe, as setas fazem ajustes finos."
+
+msgid "No other logo."
+msgstr "Nenhuma outra logo."
+
+msgid "Add logo..."
+msgstr "Adicionar logo..."
+
+msgid "Drag the text in the preview to move it, pull a corner to change its size. Shift turns off snapping; arrow keys nudge it."
+msgstr "Arraste o texto na prévia para movê-lo e puxe um canto para mudar o tamanho. Shift desliga o encaixe; as setas fazem ajustes finos."
+
+msgid "<b>Logos</b>"
+msgstr "<b>Logos</b>"
+
+#~ msgid "Photeko projects (*.img)"
+#~ msgstr "Projetos do Photeko (*.img)"
+
+#~ msgid ""
+#~ "Click the ruler to mark a time (Play starts there). Split cuts, Delete "
+#~ "removes; drag parts to move them."
+#~ msgstr ""
+#~ "Clique na régua para marcar um instante (a reprodução começa ali). Dividir "
+#~ "corta, Apagar remove; arraste as partes para movê-las."
+
+#~ msgid ""
+#~ "Drag edges to change times; drag a slide to move it. Music: drag to shift, "
+#~ "dots = fades, double-click resets."
+#~ msgstr ""
+#~ "Arraste as bordas para mudar os tempos; arraste um slide para movê-lo. "
+#~ "Música: arraste para deslocar, bolinhas = fades, duplo clique restaura."
+
+#, fuzzy
+#~ msgid "A lightweight slideshow maker using GTK+2"
+#~ msgstr "Um criador leve de apresentações de slides em DVD usando GTK+2"
+
+#~ msgid "<b>Slide Settings</b>"
+#~ msgstr "<b>Configurações do slide</b>"
+
+#~ msgid "<b>Slide Motion</b>"
+#~ msgstr "<b>Movimento do slide</b>"
+
+#, c-format
+#~ msgid "%d x %d pixels"
+#~ msgid_plural "%d x %d pixels"
+#~ msgstr[0] "%d x %d pixel"
+#~ msgstr[1] "%d x %d pixels"
+
+#~ msgid "<b>Advanced Settings</b>"
+#~ msgstr "<b>Configurações avançadas</b>"
+
+#~ msgid "<b>Export Settings</b>"
+#~ msgstr "<b>Configurações da exportação</b>"
+
+#~ msgid "Filename:"
+#~ msgstr "Nome do arquivo"
+
+#~ msgid "Exporting the slideshow"
+#~ msgstr "Exportando a apresentação de slides"
+
+#~ msgid "Overall progress:"
+#~ msgstr "Progresso geral:"
+
+#, fuzzy
+#~ msgid "Click to choose the slide text borders color"
+#~ msgstr "Clique para escolher a cor da fonte"
+
+#~ msgid "Placing is relative to:"
+#~ msgstr "Posicionamento relativo a:"
+
+#~ msgid "Exported video"
+#~ msgstr "Vídeo exportado"
+
+#~ msgid "Original image"
+#~ msgstr "Imagem original"
+
+#~ msgid "Click to expand the area"
+#~ msgstr "Clique para expandir a área"
+
+#~ msgid "Click to shrink the area"
+#~ msgstr "Clique para reduzir a área"
+
+#~ msgid "_Preview"
+#~ msgstr "_Visualização"
+
+#~ msgid "Preview quality"
+#~ msgstr "Qualidade da visualização"
+
+#~ msgid "_Low"
+#~ msgstr "_Baixa"
+
+#~ msgid "High"
+#~ msgstr "Alta"
+
+#~ msgid "Add"
+#~ msgstr "Adicionar"
+
+#~ msgid "Update"
+#~ msgstr "Atualizar"
+
+#~ msgid "Remove"
+#~ msgstr "Remover"
+
+#, fuzzy
+#~ msgid "Aspect Ratio:"
+#~ msgstr "Proporção de tela:"
+
+#, fuzzy
+#~ msgid "<b>Video Size</b>"
+#~ msgstr "<b>Qualidade do vídeo:</b>"
+
+#~ msgid "VOB (DVD video)"
+#~ msgstr "VOB (vídeo DVD)"
+
+#~ msgid "MP4 (MPEG-4)"
+#~ msgstr "MP4 (MPEG-4)"
+
+#~ msgid "OGV (Theora/Vorbis)"
+#~ msgstr "OGV (Theora/Vorbis)"
+
+#~ msgid "FLV (Flash video)"
+#~ msgstr "FLV (vídeo Flash)"
+
+#~ msgid "Normal 4:3"
+#~ msgstr "Normal 4:3"
+
+#~ msgid "Widescreen 16:9"
+#~ msgstr "Tela ampla 16:9"
+
+#~ msgid "<b>Video Quality:</b>"
+#~ msgstr "<b>Qualidade do vídeo:</b>"
+
+#~ msgid "Low"
+#~ msgstr "Baixa"
+
+#~ msgid "Medium"
+#~ msgstr "Média"
+
+#, fuzzy
+#~ msgid "low"
+#~ msgstr "Lenta"
+
+#~ msgid "Rotate the slide clockwise"
+#~ msgstr "Rotacionar o slide no sentido horário"
+
+#~ msgid "Goto first slide"
+#~ msgstr "Ir para o primeiro slide"
+
+#~ msgid "Goto last slide"
+#~ msgstr "Ir para o último slide"
+
+#~ msgid "VOB export"
+#~ msgstr "Exportar VOB"
+
+#~ msgid "OGG export"
+#~ msgstr "Exportar OGG"
+
+#~ msgid "FLV export"
+#~ msgstr "Exportar FLV"
+
+#~ msgid "An error occurred while trying to rotate the slide:"
+#~ msgstr "Um erro aconteceu enquanto tentando rotacionar o slide:"
+
+#~ msgid "Slide Number:"
+#~ msgstr "Número do slide:"
+
+#~ msgid "Export the DVD slideshow"
+#~ msgstr "Exportar para DVD slideshow"
+
+#~ msgid ""
+#~ "The length of the audio track is longer than the video one. Do you want to "
+#~ "continue?"
+#~ msgstr ""
+#~ "A duração da faixa de áudio é maior que a do vídeo. Você deseja continuar?"
+
+#~ msgid "Export the slideshow as:"
+#~ msgstr "Exportar como:"

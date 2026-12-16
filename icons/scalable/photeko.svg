@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a0c3d"/><stop offset="1" stop-color="#120714"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaa874"/><stop offset="1" stop-color="#c77a4a"/></linearGradient>
+<linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a3fe0"/><stop offset="1" stop-color="#3a1d8a"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ff7be5" stop-opacity="0.55"/><stop offset="1" stop-color="#ff7be5" stop-opacity="0"/></radialGradient>
+<linearGradient id="btn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7be5"/><stop offset="1" stop-color="#9b2fc9"/></linearGradient>
+<clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g clip-path="url(#r)">
+<g transform="rotate(-72 256 222)"><rect x="240" y="84" width="32" height="112" rx="16" fill="#ff5fd8"/><rect x="253" y="102" width="6" height="62" rx="3" fill="#2a0c3d" opacity="0.3"/></g><g transform="rotate(-48 256 222)"><rect x="240" y="64" width="32" height="132" rx="16" fill="#9b6bff"/><rect x="253" y="82" width="6" height="73" rx="3" fill="#2a0c3d" opacity="0.3"/></g><g transform="rotate(-24 256 222)"><rect x="240" y="46" width="32" height="150" rx="16" fill="#ffb3dc"/><rect x="253" y="64" width="6" height="82" rx="3" fill="#2a0c3d" opacity="0.3"/></g><g transform="rotate(0 256 222)"><rect x="240" y="26" width="32" height="170" rx="16" fill="#e040d0"/><rect x="253" y="44" width="6" height="94" rx="3" fill="#2a0c3d" opacity="0.3"/></g><g transform="rotate(24 256 222)"><rect x="240" y="46" width="32" height="150" rx="16" fill="#b79bff"/><rect x="253" y="64" width="6" height="82" rx="3" fill="#2a0c3d" opacity="0.3"/></g><g transform="rotate(48 256 222)"><rect x="240" y="64" width="32" height="132" rx="16" fill="#ff8ac8"/><rect x="253" y="82" width="6" height="73" rx="3" fill="#2a0c3d" opacity="0.3"/></g><g transform="rotate(72 256 222)"><rect x="240" y="84" width="32" height="112" rx="16" fill="#9b6bff"/><rect x="253" y="102" width="6" height="62" rx="3" fill="#2a0c3d" opacity="0.3"/></g>
+<!-- torso (narrower) -->
+<path d="M96 530 C 100 400 170 356 256 356 C 342 356 412 400 416 530 Z" fill="url(#cloth)"/>
+<!-- neck -->
+<rect x="224" y="296" width="64" height="64" rx="20" fill="#b8683c"/>
+<!-- head -->
+<ellipse cx="256" cy="236" rx="78" ry="86" fill="url(#skin)"/>
+<!-- hair + bangs -->
+<path d="M176 232 C 170 160 212 138 256 138 C 300 138 342 160 336 232 C 322 196 296 182 256 182 C 216 182 190 196 176 232 Z" fill="#1c0b26"/>
+<!-- band -->
+<path d="M178 190 C 214 172 298 172 334 190 L333 208 C 298 192 214 192 179 208 Z" fill="#ffc83d"/>
+<!-- face paint -->
+<path d="M190 250 L226 250 M286 250 L322 250" stroke="#e040d0" stroke-width="7" stroke-linecap="round"/>
+<!-- eyes, smile -->
+<circle cx="228" cy="236" r="6.5" fill="#1c0b26"/><circle cx="284" cy="236" r="6.5" fill="#1c0b26"/>
+<path d="M238 276 Q256 292 274 276" fill="none" stroke="#7a3a1e" stroke-width="6" stroke-linecap="round"/>
+<g transform="translate(0 -18)">
+<!-- arms reaching forward, palms up -->
+<path d="M152 392 C 118 440 130 484 176 486" fill="none" stroke="#eaa874" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M360 392 C 394 440 382 484 336 486" fill="none" stroke="#eaa874" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- open palms -->
+<g fill="#f0b283">
+<ellipse cx="196" cy="486" rx="40" ry="14"/>
+<ellipse cx="316" cy="486" rx="40" ry="14"/>
+<rect x="206" y="470" width="14" height="22" rx="7" transform="rotate(62 213 481)"/>
+<rect x="222" y="468" width="14" height="24" rx="7" transform="rotate(72 229 480)"/>
+<rect x="292" y="468" width="14" height="24" rx="7" transform="rotate(-72 299 480)"/>
+<rect x="306" y="470" width="14" height="22" rx="7" transform="rotate(-62 313 481)"/>
+</g>
+<!-- glow and floating button -->
+<circle cx="256" cy="402" r="96" fill="url(#glow)"/>
+<ellipse cx="256" cy="476" rx="46" ry="8" fill="#ff7be5" opacity="0.35"/>
+<circle cx="256" cy="404" r="56" fill="url(#btn)" stroke="#fff" stroke-opacity="0.9" stroke-width="5"/>
+<path d="M241 378 L241 430 L286 404 Z" fill="#fff"/>
+<g stroke="#ffe08a" stroke-width="5" stroke-linecap="round">
+<path d="M170 336 L156 324"/><path d="M342 336 L356 324"/>
+</g>
+</g>
+</g>
+</svg>

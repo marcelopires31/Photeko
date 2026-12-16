@@ -1,0 +1,4244 @@
+/*
+ *  Copyright (c) 2009-2019 Giuseppe Torelli <colossus73@gmail.com>
+ *  Copyright (c) 2009 Tadej Borovšak 	<tadeboro@gmail.com>
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License,or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU Library General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not,write to the Free Software
+ *  Foundation,Inc.,59 Temple Place - Suite 330,Boston,MA 02111-1307,USA.
+ *
+ */
+
+#include "template.h"
+#include "musicmix.h"
+#include "video.h"
+#include "brand.h"
+#include "blur.h"
+#include "callbacks.h"
+#include "undo.h"
+#include "timeline.h"
+#include "media.h"
+#include "canvas.h"
+#include "logos.h"
+#include "festive.h"
+
+#define IMG_RESPONSE_DELETE_PATTERN 100
+#include "export.h"
+#include <math.h>
+#include <sys/stat.h>
+#include <string.h>
+#include <glib/gstdio.h>
+
+/* Internal structure, used for creating empty slide */
+typedef struct _ImgEmptySlide ImgEmptySlide;
+struct _ImgEmptySlide
+{
+	/* Values */
+	gdouble c_start[3];  /* Start color */
+	gdouble c_stop[3];   /* Stop color */
+	gdouble pl_start[2]; /* Linear start point */
+	gdouble pl_stop[2];  /* Linear stop point */
+	gdouble pr_start[2]; /* Radial start point */
+	gdouble pr_stop[2];  /* Radial stop point */
+	gint    drag;        /* Are we draging point:
+							  0 - no
+							  1 - start point
+							  2 - stop point */
+	gint    gradient;    /* Gradient type:
+						      0 - solid color
+							  1 - linear
+							  2 - radial
+							  3 - gradient fading animation */
+
+	/* Widgets */
+	GtkWidget *color2;
+	GtkWidget *preview;
+	GtkWidget *radio[4];
+	
+	/* Cairo */
+	cairo_t		*cr;
+	gdouble		alpha;
+	
+	/* GSource */
+	gint		source;
+};
+
+static gboolean img_transition_timeout(img_window_struct *);
+static void img_preview_go( img_window_struct *img );
+static gboolean img_preview_sound_ready( gpointer gen );
+static guint preview_gen = 0;                       /* one per start / stop of the preview */
+static img_window_struct *preview_waiting = NULL;   /* preview waiting for its sound */
+static gboolean img_still_timeout(img_window_struct *);
+static void img_swap_toolbar_images( img_window_struct *, gboolean);
+static void img_clean_after_preview(img_window_struct *);
+static GdkPixbuf *img_rotate_pixbuf( GdkPixbuf *, GtkProgressBar *, ImgAngle );
+static void img_rotate_selected_slides( img_window_struct *, gboolean );
+
+static void
+img_image_area_change_zoom( gdouble            step,
+							gboolean           reset,
+							img_window_struct *img );
+
+static void
+img_overview_change_zoom( gdouble            step,
+						  gboolean           reset,
+						  img_window_struct *img );
+
+static gboolean
+img_fade_gradient_decrease_alpha(ImgEmptySlide *slide);
+
+static void
+img_gradient_toggled( GtkToggleButton *button,
+					  ImgEmptySlide   *slide );
+
+static void
+img_gradient_color_set( GtkColorButton *button,
+						ImgEmptySlide  *slide );
+
+static void
+img_gradient_draw( GtkDrawingArea *area,
+				   cairo_t        *cr,
+				   int             width,
+				   int             height,
+				   gpointer        data );
+
+static void
+img_gradient_press( GtkGestureDrag *gesture,
+					gdouble         x,
+					gdouble         y,
+					ImgEmptySlide  *slide );
+
+static void
+img_gradient_release( GtkGestureDrag *gesture,
+					  gdouble         offset_x,
+					  gdouble         offset_y,
+					  ImgEmptySlide  *slide );
+
+static void
+img_gradient_move( GtkGestureDrag *gesture,
+				   gdouble         offset_x,
+				   gdouble         offset_y,
+				   ImgEmptySlide  *slide );
+
+/* Asks the user before discarding changes */
+gboolean img_can_discard_unsaved_project(img_window_struct *img) {
+	if (!img->project_is_modified)
+	{
+	    return TRUE;
+	}
+	int response = img_ask_user_confirmation( img,
+		_("You didn't save your slideshow yet.\nAre you sure you want to close it?"));
+	if (response == GTK_RESPONSE_OK)
+	    return TRUE;
+	return FALSE;
+}
+
+/* Mark the project as to be saved */
+void img_taint_project(img_window_struct *img)
+{
+    if (!img->project_is_modified) {
+	img->project_is_modified = TRUE;
+	img_refresh_window_title(img);
+    }
+    img_undo_note_change(img);
+    img_autosave_note_change();
+}
+
+/* Recomputes the title to the main window depending on whether a project is open
+ * and whether it is modified */
+void img_refresh_window_title(img_window_struct *img)
+{
+	gchar *title = NULL;
+	gchar *rev =  ( REVISION[0] == '\0' || strcmp(REVISION, "-1") == 0 ) ? VERSION : VERSION "-" REVISION;
+
+	if (img->project_filename == NULL)
+	{
+		title = g_strconcat("Photeko ", rev, NULL);
+	}
+	else
+	{
+	    gchar *name = g_path_get_basename( img->project_filename );
+		title = g_strconcat(
+			img->project_is_modified ? "*" : "",
+			name,
+			" - Photeko ",
+			rev,
+			NULL);
+		g_free(name);
+	}
+	gtk_window_set_title (GTK_WINDOW (img->photeko_window), title);
+	g_free(title);
+}
+
+void img_new_slideshow(GtkMenuItem * UNUSED(item), img_window_struct *img_struct)
+{
+    if (!img_can_discard_unsaved_project(img_struct)) {
+	return;
+    }
+    img_new_slideshow_settings_dialog(img_struct, FALSE);
+}
+
+void img_project_properties(GtkMenuItem * UNUSED(item), img_window_struct *img_struct)
+{
+	img_new_slideshow_settings_dialog(img_struct, TRUE);
+}
+
+static void detect_slide_orientation_from_pixbuf(GdkPixbuf *image, gboolean *flipped, ImgAngle *angle) {
+        int transform = 0;
+	const gchar *orientation_string;
+
+	orientation_string = gdk_pixbuf_get_option(image, "orientation");
+
+	if (orientation_string) {
+		/* If an orientation option was found, convert the 
+		   orientation string into an integer. */
+		transform = (int) g_ascii_strtoll (orientation_string, NULL, 10);
+	}
+
+	*flipped = FALSE;
+	*angle = ANGLE_0;
+
+	/* The meaning of orientation values 1-8 and the required transforms
+	   are defined by the TIFF and EXIF (for JPEGs) standards. */
+        switch (transform) {
+	case 1:
+	    break;
+        case 2:
+	    *flipped = TRUE;
+	    break;
+        case 3:
+	    *angle = ANGLE_180;
+	    break;
+        case 4:
+	    *angle = ANGLE_180;
+	    *flipped = TRUE;
+	    break;
+        case 5:
+	    /* transpose = a quarter turn clockwise, then a mirror */
+	    *angle = ANGLE_270;
+	    *flipped = TRUE;
+	    break;
+        case 6:
+	    *angle = ANGLE_270;
+	    break;
+        case 7:
+	    /* transverse = a quarter turn counter-clockwise, then a mirror */
+	    *angle = ANGLE_90;
+	    *flipped = TRUE;
+	    break;
+        case 8:
+	    *angle = ANGLE_90;
+	    break;
+	default:
+	    /* if no orientation tag was present */
+	    break;
+        }
+}
+
+
+void img_add_slides_thumbnails(GtkMenuItem * UNUSED(item), img_window_struct *img) {
+	GSList *slides = img_import_slides_file_chooser(img);
+
+	if (slides == NULL)
+		return;
+
+	img_add_slides(slides, img);
+}
+
+// slides is a list of filenames of slides to add. The list and its content
+// is freed by the function.
+void img_add_slides(GSList *slides, img_window_struct *img)
+{
+	GSList *bak;
+	GdkPixbuf *thumb;
+	GtkTreeIter iter;
+	slide_struct *slide_info;
+	GError *error = NULL;
+	gchar *filename;
+	gint slides_cnt = 0, actual_slides = 0;
+
+	actual_slides = img->slides_nr;
+	img->slides_nr += g_slist_length(slides);
+	gtk_widget_show(img->progress_bar);
+
+	/* Remove model from thumbnail iconview for efficiency */
+	g_object_ref( G_OBJECT( img->thumbnail_model ) );
+	gtk_icon_view_set_model( GTK_ICON_VIEW( img->thumbnail_iconview ), NULL );
+	gtk_icon_view_set_model( GTK_ICON_VIEW( img->over_icon ), NULL );
+
+	bak = slides;
+	while (slides)
+	{
+	    slide_info = img_create_new_slide();
+	    g_assert(slide_info);
+	    filename = slides->data;
+	    // to get the orientation tag, load a tiny version of the image
+	    thumb = gdk_pixbuf_new_from_file_at_size(filename, 1, 1, &error);
+	    if (!thumb) {
+		img_message(img, TRUE, _("Cannot open new slide %s: %s"), filename, error->message);
+		g_error_free (error);
+		error = NULL;
+		img->slides_nr--;
+		goto next_slide;
+	    }
+	    /* the file exists and can be read, create the slide_info */
+	    img_set_slide_file_info( slide_info, slides->data );
+	    /* actually read the orientation tag */
+	    detect_slide_orientation_from_pixbuf(thumb, &(slide_info->flipped),
+		    &(slide_info->angle));
+	    g_object_unref(thumb);
+	    /* create the associated p_filename taking orientation into account */
+	    img_rotate_flip_slide(slide_info, slide_info->angle, slide_info->flipped, NULL);
+	    /* create the thumbnail */
+	    img_scale_image( slide_info->p_filename, img->video_ratio, 88, 0,
+			img->distort_images, img->background_color,
+			&thumb, NULL );
+	    if (!thumb) {
+		img_message(img, TRUE, _("Cannot open the thumbnail %s of the new slide %s"),
+			slide_info->p_filename, slide_info->o_filename);
+		img->slides_nr--;
+		goto next_slide;
+	    }
+	    gtk_list_store_append (img->thumbnail_model,&iter);
+	    gtk_list_store_set (img->thumbnail_model, &iter, 0, thumb,
+		    1, slide_info,
+		    2, NULL,
+		    3, FALSE,
+		    -1);
+	    g_object_unref (thumb);
+	    img_media_add (img, filename);
+	    slides_cnt++;
+	next_slide:
+	    g_free(slides->data);
+	    img_increase_progressbar(img, slides_cnt);
+	    slides = slides->next;
+	}
+	gtk_widget_hide(img->progress_bar);
+	g_slist_free(bak);
+	img_set_total_slideshow_duration(img);
+	img_set_statusbar_message(img,0);
+	img_taint_project(img);
+
+	gtk_icon_view_set_model( GTK_ICON_VIEW( img->thumbnail_iconview ),
+							 GTK_TREE_MODEL( img->thumbnail_model ) );
+	gtk_icon_view_set_model( GTK_ICON_VIEW( img->over_icon ),
+							 GTK_TREE_MODEL( img->thumbnail_model ) );
+	g_object_unref( G_OBJECT( img->thumbnail_model ) );
+	
+	/* Select the first slide */
+	if (actual_slides == 0)
+		img_goto_first_slide(NULL, img);
+
+	/* Select the first loaded slide if a previous set of slides was loaded */
+	else
+		img_select_nth_slide(img, actual_slides);
+}
+
+void img_increase_progressbar(img_window_struct *img, gint nr)
+{
+	gchar *message;
+	gdouble percent = 0;
+
+	// if all slides fail to be imported, slides_nr can be 0
+	if (img->slides_nr) {
+	    percent = (gdouble)nr / img->slides_nr;
+	}
+	gtk_progress_bar_set_fraction (GTK_PROGRESS_BAR (img->progress_bar), percent);
+	message = g_strdup_printf( _("Please wait, importing image %d out of %d"),
+							   nr, img->slides_nr );
+	gtk_statusbar_push(GTK_STATUSBAR(img->statusbar), img->context_id, message);
+	g_free(message);
+
+	while (gtk_events_pending())
+		gtk_main_iteration();
+}
+
+void img_remove_audio_files (GtkWidget * UNUSED(widget), img_window_struct *img)
+{
+	GtkTreeSelection *sel;
+	GtkTreePath *path;
+	GtkTreeIter iter;
+	GList *rr_list = NULL;
+	GList *node;
+	gchar *time;
+	gint secs;
+
+	sel = gtk_tree_view_get_selection(GTK_TREE_VIEW(img->music_file_treeview));
+	gtk_tree_selection_selected_foreach(sel, (GtkTreeSelectionForeachFunc) img_remove_foreach_func, &rr_list);
+
+	for (node = rr_list; node != NULL; node = node->next)
+	{
+		path = gtk_tree_row_reference_get_path((GtkTreeRowReference *) node->data);
+		if (path)
+	    {
+			if (gtk_tree_model_get_iter(GTK_TREE_MODEL(img->music_file_liststore), &iter, path))
+			{
+                gtk_tree_model_get(GTK_TREE_MODEL(img->music_file_liststore), &iter, 3, &secs, -1);
+				gtk_list_store_remove(img->music_file_liststore, &iter);
+			}
+			gtk_tree_path_free(path);
+		}
+		img->total_music_secs -= secs;
+		img_taint_project(img);
+	}
+	if (gtk_tree_model_get_iter_first(GTK_TREE_MODEL(img->music_file_liststore), &iter) == FALSE)
+	{
+        img_play_stop_selected_file(NULL, img);
+		gtk_widget_set_sensitive (img->remove_audio_button, FALSE);
+		gtk_widget_set_sensitive (img->play_audio_button, FALSE);
+		gtk_label_set_text(GTK_LABEL(img->music_time_data), "");
+	}
+	else
+	{
+		time = img_convert_seconds_to_time(img->total_music_secs);
+		gtk_label_set_text(GTK_LABEL(img->music_time_data), time);
+		g_free(time);
+	}
+	GList *node10;
+	for(node10 = rr_list;node10 != NULL;node10 = node10->next) {
+		gtk_tree_row_reference_free(node10->data);
+	}
+	g_list_free(rr_list);
+}
+
+void img_remove_foreach_func (GtkTreeModel *model, GtkTreePath *path, GtkTreeIter * UNUSED(iter), GList **rowref_list)
+{
+	GtkTreeRowReference *rowref;
+
+	rowref = gtk_tree_row_reference_new(model, path);
+	*rowref_list = g_list_append(*rowref_list, rowref);
+}
+
+void img_select_audio_files_to_add ( GtkMenuItem* UNUSED(button), img_window_struct *img)
+{
+	GtkFileFilter *audio_filter, *all_files_filter;
+	GtkWidget *fs;
+	GSList *files = NULL;
+	gint response;
+	gchar *time = NULL;
+
+	fs = gtk_file_chooser_dialog_new( _("Import audio files, use CTRL key "
+										"for multiple select"),
+									  GTK_WINDOW (img->photeko_window),
+									  GTK_FILE_CHOOSER_ACTION_OPEN,
+									  "_Cancel",
+									  GTK_RESPONSE_CANCEL,
+									  "_Open",
+									  GTK_RESPONSE_ACCEPT,
+									  NULL );
+
+	/* only audio files filter */
+	audio_filter = gtk_file_filter_new ();
+	gtk_file_filter_set_name (audio_filter, _("All audio files") );
+	gtk_file_filter_add_pattern (audio_filter, "*.wav");
+	gtk_file_filter_add_pattern (audio_filter, "*.mp3");
+	gtk_file_filter_add_pattern (audio_filter, "*.ogg");
+	gtk_file_filter_add_pattern (audio_filter, "*.flac");
+	gtk_file_chooser_add_filter (GTK_FILE_CHOOSER (fs), audio_filter);
+
+	/* All files filter */
+	all_files_filter = gtk_file_filter_new ();
+	gtk_file_filter_set_name(all_files_filter, _("All files"));
+	gtk_file_filter_add_pattern(all_files_filter, "*");
+	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(fs), all_files_filter);
+
+	gtk_file_chooser_set_select_multiple (GTK_FILE_CHOOSER (fs), TRUE);
+
+	response = gtk_dialog_run (GTK_DIALOG (fs));
+	if (response == GTK_RESPONSE_ACCEPT)
+	{
+		files = gtk_file_chooser_get_filenames (GTK_FILE_CHOOSER (fs));
+		g_slist_foreach( files, (GFunc) img_add_audio_files, img);
+	}
+	if (files != NULL)
+	{
+		GSList *node0;
+		for(node0 = files;node0 != NULL;node0 = node0->next) {
+			g_free(node0->data);
+		}
+		g_slist_free (files);
+	}	
+
+	/* Update incompatibilities display */
+	img_update_inc_audio_display( img );
+
+	time = img_convert_seconds_to_time(img->total_music_secs);
+	gtk_label_set_text(GTK_LABEL(img->music_time_data), time);
+	g_free(time);
+
+	gtk_widget_destroy (fs);
+}
+
+void img_add_audio_files (gchar *filename, img_window_struct *img)
+{
+	GtkTreeIter iter;
+	gchar *path, *file, *time;
+	gint secs;
+
+	path = g_path_get_dirname(filename);
+	file = g_path_get_basename(filename);
+	time = img_get_audio_length(img, filename, &secs);
+
+	if (time != NULL)
+	{
+		gtk_list_store_append(img->music_file_liststore, &iter);
+		img_taint_project(img);
+		gtk_list_store_set (img->music_file_liststore, &iter, 0, path, 1, file, 2, time, 3, secs, -1);
+		g_free(time);
+		img_media_add (img, filename);
+	}
+	g_free(path);
+	g_free(file);
+}
+
+GSList *img_import_slides_file_chooser(img_window_struct *img)
+{
+	GtkFileFilter *all_images_filter, *all_files_filter;
+	GSList *slides = NULL;
+	int response;
+
+	img->import_slide_chooser =
+		gtk_file_chooser_dialog_new( _("Import images, use SHIFT key for "
+									   "multiple select"),
+									 GTK_WINDOW (img->photeko_window),
+									 GTK_FILE_CHOOSER_ACTION_OPEN,
+									 "_Cancel",
+									 GTK_RESPONSE_CANCEL,
+									 "_Open",
+									 GTK_RESPONSE_ACCEPT,
+									 NULL);
+
+	/* Image files filter */
+	all_images_filter = gtk_file_filter_new ();
+	gtk_file_filter_set_name(all_images_filter,_("All image files"));
+	gtk_file_filter_add_pixbuf_formats( all_images_filter );
+	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(img->import_slide_chooser),all_images_filter);
+
+	/* All files filter */
+	all_files_filter = gtk_file_filter_new ();
+	gtk_file_filter_set_name(all_files_filter,_("All files"));
+	gtk_file_filter_add_pattern(all_files_filter,"*");
+	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(img->import_slide_chooser),all_files_filter);
+
+	gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(img->import_slide_chooser),TRUE);
+	if (img->current_dir)
+		gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(img->import_slide_chooser),img->current_dir);
+	response = gtk_dialog_run (GTK_DIALOG(img->import_slide_chooser));
+	if (response == GTK_RESPONSE_ACCEPT)
+	{
+		slides = gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(img->import_slide_chooser));
+		if (img->current_dir)
+			g_free(img->current_dir);
+		img->current_dir = gtk_file_chooser_get_current_folder(GTK_FILE_CHOOSER(img->import_slide_chooser));
+	}
+	gtk_widget_destroy (img->import_slide_chooser);
+	return slides;
+}
+
+void img_free_allocated_memory(img_window_struct *img_struct)
+{
+	GtkTreeModel *model;
+	GtkTreeIter iter;
+	slide_struct *entry;
+
+	/* Free the memory allocated the single slides one by one */
+	if (img_struct->slides_nr)
+	{
+		model = GTK_TREE_MODEL( img_struct->thumbnail_model );
+
+		gtk_tree_model_get_iter_first(model,&iter);
+		do
+		{
+			gtk_tree_model_get(model, &iter,1,&entry,-1);
+			img_free_slide_struct( entry );
+			img_struct->slides_nr--;
+		}
+		while (gtk_tree_model_iter_next (model,&iter));
+		g_signal_handlers_block_by_func((gpointer)img_struct->thumbnail_iconview, (gpointer)img_iconview_selection_changed, img_struct);
+		g_signal_handlers_block_by_func((gpointer)img_struct->over_icon, (gpointer)img_iconview_selection_changed, img_struct);
+		gtk_list_store_clear(GTK_LIST_STORE(img_struct->thumbnail_model));
+		g_signal_handlers_unblock_by_func((gpointer)img_struct->thumbnail_iconview, (gpointer)img_iconview_selection_changed, img_struct);
+		g_signal_handlers_unblock_by_func((gpointer)img_struct->over_icon, (gpointer)img_iconview_selection_changed, img_struct);
+	}
+
+	/* Unlink the possible created rotated pictures and free the GSlist */
+	/* NOTE: This is now done by img_free_slide_struct function */
+
+	/* Delete the audio files in the liststore */
+	if (gtk_tree_model_get_iter_first(GTK_TREE_MODEL(img_struct->music_file_liststore), &iter))
+	{
+		gtk_list_store_clear(img_struct->music_file_liststore);
+		img_struct->total_music_secs = 0;
+		gtk_label_set_text(GTK_LABEL(img_struct->music_time_data), "");
+	}
+	
+	/* Free gchar pointers */
+	if (img_struct->current_dir)
+	{
+		g_free(img_struct->current_dir);
+		img_struct->current_dir = NULL;
+	}
+	
+	if (img_struct->project_current_dir)
+    {
+        g_free(img_struct->project_current_dir);
+        img_struct->project_current_dir = NULL;
+    }
+
+	if (img_struct->project_filename)
+	{
+		g_free(img_struct->project_filename);
+		img_struct->project_filename = NULL;
+	}
+	if (img_struct->first_selected_path)
+	{
+		gtk_tree_path_free(img_struct->first_selected_path);
+		img_struct->first_selected_path = NULL;
+	}
+}
+
+gint img_ask_user_confirmation(img_window_struct *img_struct, gchar *msg)
+{
+	GtkWidget *dialog;
+	gint response;
+
+	dialog = gtk_message_dialog_new(GTK_WINDOW(img_struct->photeko_window),GTK_DIALOG_MODAL,GTK_MESSAGE_QUESTION,GTK_BUTTONS_OK_CANCEL, "%s.", msg);
+	gtk_window_set_title(GTK_WINDOW(dialog),"Photeko");
+	response = gtk_dialog_run (GTK_DIALOG (dialog));
+	gtk_widget_destroy (GTK_WIDGET (dialog));
+	return response;
+}
+
+gboolean img_key_pressed(GtkEventControllerKey * UNUSED(controller), guint keyval,
+						 guint UNUSED(keycode), GdkModifierType state,
+						 img_window_struct *img)
+{
+	if( img_undo_handle_key( img, keyval, state ) )
+		return TRUE;
+	/* the text or logo selected in the preview */
+	if( img_canvas_key( img, keyval, state ) )
+		return TRUE;
+
+	/* J / K / L, as in Kdenlive: J back 5 s, K pause, L play. Not while typing. */
+	if( ( keyval == GDK_KEY_j || keyval == GDK_KEY_k || keyval == GDK_KEY_l ||
+		  keyval == GDK_KEY_J || keyval == GDK_KEY_K || keyval == GDK_KEY_L ||
+		  ( keyval == GDK_KEY_space && ! img->window_is_fullscreen ) ) &&
+		! ( state & ( GDK_CONTROL_MASK | GDK_ALT_MASK | GDK_SUPER_MASK ) ) &&
+		! img->export_is_running )
+	{
+		GtkWidget *f = gtk_root_get_focus( GTK_ROOT( img->photeko_window ) );
+
+		if( f && ( GTK_IS_EDITABLE( f ) || GTK_IS_TEXT_VIEW( f ) ||
+				   gtk_widget_get_ancestor( f, GTK_TYPE_SPIN_BUTTON ) ||
+				   gtk_widget_get_ancestor( f, GTK_TYPE_ENTRY ) ||
+				   gtk_widget_get_ancestor( f, GTK_TYPE_TEXT_VIEW ) ) )
+			return FALSE;
+		if( img->slides_nr == 0 )
+			return FALSE;
+		switch( gdk_keyval_to_lower( keyval ) )
+		{
+			case GDK_KEY_space:
+				/* play / pause from anywhere in the window, even when a button
+				 * has the focus (Space would press it) */
+				img_start_stop_preview( img->fullscreen_music_preview, img );
+				break;
+			case GDK_KEY_k:
+				if( img->preview_is_running )
+					img_start_stop_preview( img->fullscreen_music_preview, img );
+				break;
+			case GDK_KEY_l:
+				if( ! img->preview_is_running )
+					img_start_stop_preview( img->fullscreen_music_preview, img );
+				break;
+			case GDK_KEY_j:
+				if( img->preview_is_running )
+				{
+					gdouble t = img_timeline_now();
+					img_start_stop_preview( img->fullscreen_music_preview, img );
+					img_timeline_park( MAX( 0, t - 5 ) );
+				}
+				else
+					img_timeline_nudge( -5 );
+				break;
+		}
+		return TRUE;
+	}
+	if ( img->window_is_fullscreen )
+	{
+		if (keyval == GDK_KEY_F11 || keyval == GDK_KEY_Escape)
+		{
+			img_exit_fullscreen(img);
+			return TRUE;
+		}
+		else if (keyval == GDK_KEY_space)
+		{
+			img->music_preview = TRUE;
+			img_start_stop_preview(NULL, img);
+			return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
+static gboolean img_autofit_on;
+static gboolean img_refit_later( gpointer data );
+
+void img_exit_fullscreen(img_window_struct *img)
+{
+	img_timeline_set_fullscreen( FALSE );
+	img_bars_set_visible( TRUE );
+	gtk_widget_show(img->notebook);
+	gtk_widget_set_visible(gtk_widget_get_parent(img->statusbar), TRUE);
+	gtk_widget_show(img->menubar);
+	gtk_widget_show(img->toolbar);
+
+	gtk_window_unfullscreen(GTK_WINDOW(img->photeko_window));
+	img_autofit_on = TRUE;
+	g_timeout_add( 250, img_refit_later, img );
+	gtk_widget_add_accelerator (img->fullscreen, "activate", img->accel_group, GDK_KEY_F11, 0, GTK_ACCEL_VISIBLE);
+	img->window_is_fullscreen = FALSE;
+
+	/* Restore the cursor */
+	gtk_widget_set_cursor(img->photeko_window, NULL);
+}
+
+gboolean img_quit_application(GtkWidget * UNUSED(widget), img_window_struct *img_struct)
+{
+	if (!img_can_discard_unsaved_project(img_struct)) {
+	    return TRUE;
+	}
+	if( img_save_window_settings( img_struct ) )
+		return( TRUE );
+	img_autosave_clear();   /* normal exit: no recovery next time */
+	img_free_allocated_memory(img_struct);
+
+	/* Unloads the plugins */
+	GSList *node1;
+	for(node1 = img_struct->plugin_list;node1 != NULL;node1 = node1->next) {
+		g_module_close(node1->data);
+	}
+	g_slist_free(img_struct->plugin_list);
+
+	return FALSE;
+}
+
+void img_delete_selected_slides(GtkMenuItem * UNUSED(item),img_window_struct *img)
+{
+	GList *selected, *bak;
+	GtkTreeIter iter;
+	GtkTreePath *path;
+	GtkTreeModel *model;
+	slide_struct *entry;
+	gint *indices;
+
+	/* slide to select after all slides are removed: the slide after the first one being removed */
+	gint next_slide = img->slides_nr;
+	
+	model =	GTK_TREE_MODEL( img->thumbnail_model );
+	
+	selected = gtk_icon_view_get_selected_items(GTK_ICON_VIEW(img->active_icon));
+	if (selected == NULL || img->preview_is_running)
+		return;
+	
+	/* Free the slide struct for each slide and remove it from the iconview */
+	bak = selected;
+	g_signal_handlers_block_by_func( (gpointer)img->thumbnail_iconview,
+									 (gpointer)img_iconview_selection_changed,
+									 img );
+	g_signal_handlers_block_by_func( (gpointer)img->over_icon,
+									 (gpointer)img_iconview_selection_changed,
+									 img );
+
+	while (selected)
+	{
+		gtk_tree_model_get_iter(model, &iter,selected->data);
+		gtk_tree_model_get(model, &iter,1,&entry,-1);
+		path = gtk_tree_model_get_path(model, &iter);
+		indices = gtk_tree_path_get_indices(path);
+		if (indices)
+		{
+		    gint index = indices[0];
+		    if (index < next_slide)
+				next_slide = index;
+		}
+		img_free_slide_struct( entry );
+		gtk_list_store_remove(GTK_LIST_STORE(img->thumbnail_model),&iter);
+		img->slides_nr--;
+		selected = selected->next;
+	}
+	g_signal_handlers_unblock_by_func( (gpointer)img->thumbnail_iconview,
+									   (gpointer)img_iconview_selection_changed,
+									   img );
+	g_signal_handlers_unblock_by_func( (gpointer)img->over_icon,
+									   (gpointer)img_iconview_selection_changed,
+									   img );
+	GList *node11;
+	for(node11 = bak;node11 != NULL;node11 = node11->next) {
+		gtk_tree_path_free(node11->data);
+	}
+	g_list_free(bak);
+
+	img_set_statusbar_message(img,0);
+	cairo_surface_destroy( img->current_image );
+	img->current_image = NULL;
+	gtk_widget_queue_draw( img->image_area );
+
+	/* Select the next slide */
+	if (next_slide < 0 || next_slide >= img->slides_nr - 1)
+		next_slide = img->slides_nr - 1;
+		
+	if (next_slide > -1 )
+	{
+		path = gtk_tree_path_new_from_indices(next_slide, -1);
+		gtk_icon_view_set_cursor (GTK_ICON_VIEW (img->active_icon), path, NULL, FALSE);
+		gtk_icon_view_select_path (GTK_ICON_VIEW (img->active_icon), path);
+		gtk_icon_view_scroll_to_path (GTK_ICON_VIEW (img->active_icon), path, FALSE, 0, 0);
+		gtk_tree_path_free (path);
+	}
+
+	img_taint_project(img);
+	img_iconview_selection_changed(GTK_ICON_VIEW(img->active_icon),img);
+}
+
+void
+img_rotate_slides_left( GtkWidget         * UNUSED(widget),
+						img_window_struct *img )
+{
+	img_rotate_selected_slides( img, TRUE );
+}
+
+void
+img_rotate_slides_right( GtkWidget         * UNUSED(widget),
+						 img_window_struct *img )
+{
+	img_rotate_selected_slides( img, FALSE );
+}
+
+static void
+img_rotate_selected_slides( img_window_struct *img,
+							gboolean           clockwise )
+{
+	GtkTreeModel *model;
+	GtkTreeIter   iter;
+	GList        *selected,
+				 *bak;
+	GdkPixbuf    *thumb;
+	slide_struct *info_slide;
+
+	/* Obtain the selected slideshow filename */
+	model = GTK_TREE_MODEL( img->thumbnail_model );
+	selected = gtk_icon_view_get_selected_items(
+					GTK_ICON_VIEW( img->active_icon ) );
+
+	if( selected == NULL)
+		return;
+
+	img_taint_project(img);
+	gtk_widget_show(img->progress_bar);
+
+	bak = selected;
+	while (selected)
+	{
+		ImgAngle angle;
+
+		gtk_tree_model_get_iter( model, &iter, selected->data );
+		gtk_tree_model_get( model, &iter, 1, &info_slide, -1 );
+
+		/* Avoid seg-fault when dealing with text/gradient slides */
+		if (info_slide->o_filename != NULL)
+		{
+			angle = ( info_slide->angle + ( clockwise ? 1 : -1 ) ) % 4;
+			img_rotate_flip_slide( info_slide, angle, info_slide->flipped, GTK_PROGRESS_BAR( img->progress_bar ) );
+
+			/* Display the rotated image in thumbnails iconview */
+			img_scale_image( info_slide->p_filename, img->video_ratio, 88, 0,
+							 img->distort_images, img->background_color,
+							 &thumb, NULL );
+			gtk_list_store_set( img->thumbnail_model, &iter, 0, thumb, -1 );
+		}
+		selected = selected->next;
+	}
+	gtk_widget_hide(img->progress_bar);
+	GList *node12;
+	for(node12 = bak;node12 != NULL;node12 = node12->next) {
+		gtk_tree_path_free(node12->data);
+	}
+	g_list_free(bak);
+
+	/* If no slide is selected currently, simply return */
+	if( ! img->current_slide )
+		return;
+
+	if (info_slide->o_filename != NULL)
+	{
+		cairo_surface_destroy( img->current_image );
+		img_scale_image( img->current_slide->p_filename, img->video_ratio,
+							 0, img->video_size[1], img->distort_images,
+							 img->background_color, NULL, &img->current_image );
+		
+		gtk_widget_queue_draw( img->image_area );
+	}
+}
+
+/* Rotate clockwise */
+static GdkPixbuf *img_rotate_pixbuf( GdkPixbuf      *original,
+									 GtkProgressBar *progress,
+									 ImgAngle        angle )
+{
+	GdkPixbuf     *new;
+	gint           w, h, r1, r2, channels, bps;
+	GdkColorspace  colorspace;
+	gboolean       alpha;
+	guchar        *pixels1, *pixels2;
+	gint           i, j;
+
+	/* Get data from source */
+	g_object_get( G_OBJECT( original ), "width", &w,
+										"height", &h,
+										"rowstride", &r1,
+										"n_channels", &channels,
+										"bits_per_sample", &bps,
+										"colorspace", &colorspace,
+										"has_alpha", &alpha,
+										"pixels", &pixels1,
+										NULL );
+
+	switch( angle )
+	{
+		case ANGLE_90:
+			/* Create new rotated image */
+			new = gdk_pixbuf_new( colorspace, alpha, bps, h, w );
+			g_object_get( G_OBJECT( new ), "rowstride", &r2,
+										   "pixels", &pixels2,
+										   NULL );
+			
+			/* Copy data, applying transormation along the way */
+			for( j = 0; j < h; j++ )
+			{
+				for( i = 0; i < w; i++ )
+				{
+					int source = i * channels + r1 * j;
+					int dest   = j * channels + r2 * ( w - i - 1 );
+					int n;
+					
+					for( n = 0; n < channels; n++ )
+						pixels2[dest + n] = pixels1[source + n];
+				}
+				
+				if( j % 100 )
+					continue;
+				
+				/* Update progress bar */
+				gtk_progress_bar_set_fraction( progress, (gdouble)( j + 1 ) / h );
+				while( gtk_events_pending() )
+					gtk_main_iteration();
+			}
+			break;
+
+		case ANGLE_180:
+			/* Create new rotated image */
+			new = gdk_pixbuf_new( colorspace, alpha, bps, w, h );
+			g_object_get( G_OBJECT( new ), "rowstride", &r2,
+										   "pixels", &pixels2,
+										   NULL );
+
+			/* Copy data, applying transormation along the way */
+			for( j = 0; j < h; j++ )
+			{
+				for( i = 0; i < w; i++ )
+				{
+					int source = i * channels + r1 * j;
+					int dest   = ( w - i - 1 ) * channels + r2 * ( h - j - 1 );
+					int n;
+
+					for( n = 0; n < channels; n++ )
+						pixels2[dest + n] = pixels1[source + n];
+				}
+
+				if( j % 100 )
+					continue;
+
+				/* Update progress bar */
+				gtk_progress_bar_set_fraction( progress, (gdouble)( j + 1 ) / h );
+				while( gtk_events_pending() )
+					gtk_main_iteration();
+			}
+			break;
+
+		case ANGLE_270:
+			/* Create new rotated image */
+			new = gdk_pixbuf_new( colorspace, alpha, bps, h, w );
+			g_object_get( G_OBJECT( new ), "rowstride", &r2,
+										   "pixels", &pixels2,
+										   NULL );
+
+			/* Copy data, applying transormation along the way */
+			for( j = 0; j < h; j++ )
+			{
+				for( i = 0; i < w; i++ )
+				{
+					int source = i * channels + r1 * j;
+					int dest   = ( h - j - 1 ) * channels + r2 * i;
+					int n;
+
+					for( n = 0; n < channels; n++ )
+						pixels2[dest + n] = pixels1[source + n];
+				}
+
+				if( j % 100 )
+					continue;
+
+				/* Update progress bar */
+				gtk_progress_bar_set_fraction( progress, (gdouble)( j + 1 ) / h );
+				while( gtk_events_pending() )
+					gtk_main_iteration();
+			}
+			break;
+		default:
+			g_message("tried to rotate image in img_rotate_pixbug by an illegal amount %d", angle);
+			/* fallthrough */
+		case ANGLE_0:
+			g_object_ref( G_OBJECT( original ) );
+			new = original;
+			break;
+
+	}
+
+	return( new );
+}
+
+void img_show_about_dialog (GtkMenuItem * UNUSED(item), img_window_struct *img_struct)
+{
+	static GtkWidget *about = NULL;
+	static gchar version[] = VERSION "-" REVISION;
+    const char *authors[] = {"\nOriginal Imagination developers:\nGiuseppe Torelli <colossus73@gmail.com>",
+								"Tadej Borovšak <tadeboro@gmail.com>",
+								"Symphorien Gibol <symphorien.gibol@gmail.com>",
+								NULL
+							};
+    
+	if (about == NULL)
+	{
+		about = gtk_about_dialog_new ();
+		gtk_window_set_position (GTK_WINDOW (about),GTK_WIN_POS_CENTER_ON_PARENT);
+		gtk_window_set_transient_for (GTK_WINDOW (about),GTK_WINDOW (img_struct->photeko_window));
+		gtk_window_set_destroy_with_parent (GTK_WINDOW (about),TRUE);
+		g_object_set (about,
+			"name", "Photeko",
+			"version", ( REVISION[0] == '\0' || strcmp(REVISION, "-1") == 0 ) ? VERSION : version,
+			"copyright","Copyright \xC2\xA9 2009-2019 Giuseppe Torelli",
+			"comments","A simple and lightweight slideshow maker.\nPhoteko is based on Imagination.",
+			"authors",authors,
+			"documenters",NULL,
+			"translator_credits",_("translator-credits"),
+			"logo_icon_name","photeko",
+			"website","http://imagination.sf.net",
+			"website_label","Imagination (original project)",
+			"license","Copyright \xC2\xA9 2009-2018 Giuseppe Torelli - Colossus <colossus73@gmail.com>\n\n"
+		    			"This is free software; you can redistribute it and/or\n"
+    					"modify it under the terms of the GNU Library General Public License as\n"
+    					"published by the Free Software Foundation; either version 2 of the\n"
+    					"License,or (at your option) any later version.\n"
+    					"\n"
+    					"This software is distributed in the hope that it will be useful,\n"
+    					"but WITHOUT ANY WARRANTY; without even the implied warranty of\n"
+    					"MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU\n"
+    					"Library General Public License for more details.\n"
+    					"\n"
+    					"You should have received a copy of the GNU Library General Public\n"
+    					"License along with the Gnome Library; see the file COPYING.LIB.  If not,\n"
+    					"write to the Free Software Foundation,Inc.,59 Temple Place - Suite 330,\n"
+    					"Boston,MA 02111-1307,USA.\n",
+		      NULL);
+	}
+	/* GtkAboutDialog is a plain window in GTK 4: no gtk_dialog_run() */
+	gtk_window_set_hide_on_close (GTK_WINDOW (about), TRUE);
+	gtk_window_present (GTK_WINDOW (about));
+}
+
+void img_go_fullscreen(GtkMenuItem * UNUSED(item), img_window_struct *img)
+{
+	/* Hide the cursor */
+	gtk_widget_set_cursor_from_name(img->photeko_window, "none");
+
+	gtk_widget_remove_accelerator (img->fullscreen, img->accel_group, GDK_KEY_F11, 0);
+
+	img_timeline_set_fullscreen( TRUE );
+	img_bars_set_visible( FALSE );
+	gtk_widget_hide (img->notebook);
+	gtk_widget_set_visible(gtk_widget_get_parent(img->statusbar), FALSE);
+	gtk_widget_hide (img->menubar);
+	gtk_widget_hide (img->toolbar);
+
+	/* keep the picture centred and whole; it is re-fitted once the window has its new size */
+	gtk_window_fullscreen(GTK_WINDOW(img->photeko_window));
+	img->window_is_fullscreen =TRUE;
+	img_autofit_on = TRUE;
+	g_timeout_add( 250, img_refit_later, img );
+
+	gtk_widget_queue_draw(img->image_area);
+}
+
+void img_start_stop_preview(GtkWidget *item, img_window_struct *img)
+{
+	GtkTreeIter iter, prev;
+	GtkTreePath *path = NULL;
+	slide_struct *entry;
+	GtkTreeModel *model;
+	GList *list = NULL;
+
+	/* If no images are present, abort */
+	if( img->slides_nr == 0 )
+		return;
+
+	if(img->export_is_running)
+		return;
+
+	/* Save the current selected slide to restore it when the preview is finished */
+	if (img->preview_is_running == FALSE)
+	{
+		gtk_tree_path_free(img->first_selected_path);
+		gtk_icon_view_get_cursor(GTK_ICON_VIEW( img->thumbnail_iconview ), &img->first_selected_path, NULL);
+	}
+	if (img->preview_is_running)
+	{
+		/* Pause: remember where the preview is, Play goes on from there */
+		gdouble pause_t = img_timeline_now();
+
+		img->loop_preview = img->music_preview = img->no_music = FALSE;
+		/* If there is a background music during
+		* the preview we want to stop it dont'we? */
+		if (img->fullscreen_music_preview && img->play_child_pid)
+		{
+			kill (img->play_child_pid, SIGINT);
+			/* Let's stop the next scheduled
+			* audio file to be played too */
+			if (img->audio_source_id > 0)
+			{
+				g_source_remove(img->audio_source_id);
+				img->audio_source_id = 0;
+			}
+			img->play_child_pid = 0;
+		}
+		/* Remove timeout function from main loop (none while the sound is prepared) */
+		if( img->source_id )
+			g_source_remove(img->source_id);
+		img->source_id = 0;
+		preview_gen++;
+
+		/* Clean resources used by preview and prepare application for
+		 * next preview. */
+		img_clean_after_preview(img);
+
+		/* Unselect the last selected item during the preview */
+		GList *list;
+		list = gtk_icon_view_get_selected_items(GTK_ICON_VIEW(img->thumbnail_iconview));
+
+		if (list)
+		{
+			gtk_icon_view_unselect_path (GTK_ICON_VIEW(img->thumbnail_iconview), (GtkTreePath*)list->data);
+			GList *node13;
+			for(node13 = list;node13 != NULL;node13 = node13->next) {
+				gtk_tree_path_free(node13->data);
+			}
+			g_list_free (list);
+		}
+
+		/*  Reselect the first selected slide before the preview if any */
+		if (img->first_selected_path)
+		{
+			gtk_icon_view_select_path (GTK_ICON_VIEW(img->thumbnail_iconview), img->first_selected_path);
+			gtk_icon_view_scroll_to_path(GTK_ICON_VIEW(img->thumbnail_iconview), img->first_selected_path, FALSE, 0.0, 0.0);
+		}
+		if (pause_t >= 0 && ! img->preview_is_running)
+			img_timeline_park(pause_t);
+	}
+	else
+	{
+		if (GTK_WIDGET(item) == img->fullscreen_music_preview)
+			img->music_preview = TRUE;
+
+		else if (GTK_WIDGET(item) == img->fullscreen_loop_preview)
+			img->loop_preview = TRUE;
+		else
+			img->no_music = TRUE;
+
+		/* Start the preview */
+		if( img->mode == 1 )
+		{
+			img->auto_switch = TRUE;
+			img_switch_mode( img, 0 );
+		}
+
+		model = GTK_TREE_MODEL( img->thumbnail_model );
+		list = gtk_icon_view_get_selected_items(
+					GTK_ICON_VIEW( img->thumbnail_iconview ) );
+		if( list )
+			gtk_icon_view_get_cursor( GTK_ICON_VIEW(img->thumbnail_iconview),
+									  &path, NULL);
+		if( list )
+		{
+			/* Start preview from this slide */
+			if( path )
+				gtk_tree_model_get_iter( model, &iter, path );
+			GList *node14;
+			for(node14 = list;node14 != NULL;node14 = node14->next) {
+				gtk_tree_path_free(node14->data);
+			}
+			g_list_free( list );
+		}
+		else
+		{
+			/* Start preview from the beginning */
+			if( ! gtk_tree_model_get_iter_first( model, &iter ) )
+				return;
+		}
+		img->cur_ss_iter = iter;
+		img_preview_choose_size( img );   /* frames at the size of the preview area */
+		img->preview_is_running = TRUE;   /* frames are rendered smaller from here on */
+		img_audio_jobs_begin();           /* the sound is prepared in a thread, see below */
+
+		/* Replace button and menu images */
+		img_swap_toolbar_images( img, FALSE );
+
+		/* Load the first image in the pixbuf */
+		gtk_tree_model_get( model, &iter, 1, &entry, -1);
+
+		if( ! entry->o_filename )
+			img_scale_gradient( entry->gradient, entry->g_start_point,
+								entry->g_stop_point, entry->g_start_color,
+								entry->g_stop_color, img_frame_w(img),
+								img_frame_h(img), NULL, &img->image2 );
+		else
+			img_scale_image( entry->p_filename, img->video_ratio,
+								0, img_frame_h(img), img->distort_images,
+								img->background_color, NULL, &img->image2 );
+	
+		/* Load first stop point */
+		img->point2 = (ImgStopPoint *)( entry->no_points ?
+										entry->points->data :
+										NULL );
+
+		img->current_slide = entry;
+		img->slide_t0 = img_slide_start_time( img, entry );
+		img->cur_point = NULL;
+		img->preview_seek = img_timeline_seek_for( img, entry );
+
+		/* If we started our preview from beginning, create empty pixbuf and
+		 * fill it with background color otherwise load image that is before
+		 * currently selected slide. */
+		if( path != NULL && gtk_tree_path_prev( path ) )
+		{
+			gtk_tree_model_get_iter( model, &prev, path );
+			gtk_tree_model_get( model, &prev, 1, &entry, -1 );
+			
+			if (img->music_preview)
+				img_preview_with_music(img, 255);
+
+			if( ! entry->o_filename )
+			{
+				img_scale_gradient( entry->gradient, entry->g_start_point,
+									entry->g_stop_point, entry->g_start_color,
+									entry->g_stop_color, img_frame_w(img),
+									img_frame_h(img), NULL, &img->image1 );
+			}
+			else
+				img_scale_image( entry->p_filename, img->video_ratio,
+									0, img_frame_h(img), img->distort_images,
+									img->background_color, NULL, &img->image1 );
+			
+			/* Load last stop point */
+			img->point1 = (ImgStopPoint *)( entry->no_points ?
+											g_list_last( entry->points )->data :
+											NULL );
+		}
+		else
+		{
+			cairo_t *cr;
+
+			if (img->music_preview)
+				img_preview_with_music(img, 0);
+
+			img->image1 = cairo_image_surface_create( CAIRO_FORMAT_RGB24,
+													  img_frame_w(img),
+													  img_frame_h(img) );
+			cr = cairo_create( img->image1 );
+			cairo_set_source_rgb( cr, img->background_color[0],
+									  img->background_color[1],
+									  img->background_color[2] );
+			cairo_paint( cr );
+			cairo_destroy( cr );
+		}
+		if( path )
+			gtk_tree_path_free( path );
+
+		/* Add transition timeout function */
+		img->preview_is_running = TRUE;
+		img->total_nr_frames = img->total_secs * img->preview_fps;
+		img->displayed_frame = 0;
+		img->next_slide_off = 0;
+		img_calc_next_slide_time_offset( img, img->preview_fps );
+
+		/* Started from a point inside the slide (timeline, or after a pause):
+		 * preview_seek counts from the start of the slide's transition. Inside
+		 * the transition it goes on from that frame; past it, the transition is
+		 * skipped and the still part is run through up to that point. Skipped
+		 * frames count as displayed, so the next slides keep their times. */
+		img->seek_frames = (gint)( img->preview_seek * img->preview_fps + 0.5 );
+		if( img->seek_frames > 0 )
+		{
+			if( (guint)img->seek_frames < img->slide_trans_frames )
+			{
+				img->slide_cur_frame = img->seek_frames;
+				img->displayed_frame = img->seek_frames;
+				img->seek_frames = 0;
+			}
+			else
+			{
+				img->slide_cur_frame = img->slide_trans_frames;
+				img->displayed_frame = img->slide_trans_frames;
+				img->seek_frames -= img->slide_trans_frames;
+			}
+		}
+
+		/* Create surfaces to be passed to transition renderer */
+		img->image_from = cairo_image_surface_create( CAIRO_FORMAT_RGB24,
+													  img_frame_w(img),
+													  img_frame_h(img) );
+		img->image_to = cairo_image_surface_create( CAIRO_FORMAT_RGB24,
+													img_frame_w(img),
+													img_frame_h(img) );
+		if (entry->gradient == 3)
+		{
+			cairo_t	*cr;
+			cr = cairo_create(img->image_from);
+			cairo_set_source_rgb(cr,	entry->g_start_color[0],
+										entry->g_start_color[1],
+										entry->g_start_color[2] );
+			cairo_paint( cr );
+			
+			cr = cairo_create(img->image_to);
+			cairo_set_source_rgb(cr,	entry->g_stop_color[0],
+										entry->g_stop_color[1],
+										entry->g_stop_color[2] );
+			cairo_paint( cr );
+		}													
+		img->exported_image = cairo_image_surface_create( CAIRO_FORMAT_RGB24,
+														  img_frame_w(img),
+														  img_frame_h(img) );
+//img_run_encoder(img);
+		/* The preview follows the clock: frames that cannot be drawn in time are skipped
+		 * and the preview waits if it is ahead. The sound starts a little after being launched. */
+		img->play_seek0 = img->displayed_frame + ( img->seek_frames > 0 ? img->seek_frames : 0 );
+		preview_gen++;
+		if( img_audio_jobs_end( (GSourceFunc)img_preview_sound_ready, GUINT_TO_POINTER( preview_gen ) ) )
+		{
+			/* the window stays free while ffmpeg mixes; the clock starts with the sound */
+			img->source_id = 0;
+			img->play_t0 = 0;
+			preview_waiting = img;
+			gtk_statusbar_push( GTK_STATUSBAR( img->statusbar ), img->context_id,
+								_("Preparing the sound of the preview...") );
+			return;
+		}
+		img_preview_go( img );
+	}
+	return;
+}
+
+/* Starts the clock and the frames of the preview */
+static void
+img_preview_go( img_window_struct *img )
+{
+	img->play_t0 = g_get_monotonic_time() + ( ( img->music_preview && img->play_child_pid ) ? 300000 : 0 );
+	img->source_id = g_timeout_add( 1000 / img->preview_fps,
+									(GSourceFunc)img_transition_timeout,
+									img );
+}
+
+/* The sound of the preview is ready (mixed in a thread) */
+static gboolean
+img_preview_sound_ready( gpointer gen )
+{
+	img_window_struct *img = preview_waiting;
+
+	if( ! img || GPOINTER_TO_UINT( gen ) != preview_gen || ! img->preview_is_running )
+		return( FALSE );   /* stopped meanwhile */
+	preview_waiting = NULL;
+	gtk_statusbar_pop( GTK_STATUSBAR( img->statusbar ), img->context_id );
+	if( img_audio_jobs_ok() )
+		img_audio_jobs_start_player( img );
+	else
+		img_message( img, TRUE, _("The sound of the preview could not be prepared; the preview plays without it.\n") );
+	img_preview_go( img );
+	return( FALSE );
+}
+
+void img_goto_first_slide(GtkWidget * UNUSED(button), img_window_struct *img)
+{
+	GtkTreeIter iter;
+	GtkTreePath *path;
+	GtkTreeModel *model;
+	gchar *slide = NULL;
+
+	model = GTK_TREE_MODEL( img->thumbnail_model );
+	if ( ! gtk_tree_model_get_iter_first(model,&iter))
+		return;
+
+	slide = g_strdup_printf("%d", 1);
+	gtk_entry_set_text(GTK_ENTRY(img->slide_number_entry), slide);
+	g_free(slide);
+	gtk_icon_view_unselect_all(GTK_ICON_VIEW (img->active_icon));
+	path = gtk_tree_path_new_from_indices(0,-1);
+	gtk_icon_view_set_cursor (GTK_ICON_VIEW (img->active_icon), path, NULL, FALSE);
+	gtk_icon_view_select_path (GTK_ICON_VIEW (img->active_icon), path);
+	gtk_icon_view_scroll_to_path (GTK_ICON_VIEW (img->active_icon), path, FALSE, 0, 0);
+	gtk_tree_path_free (path);
+}
+
+void img_goto_prev_slide(GtkWidget * UNUSED(button), img_window_struct *img)
+{
+	GtkTreePath *path;
+	GList *icons_selected = NULL;
+	gchar *slide = NULL;
+	gint slide_nr;
+
+	icons_selected = gtk_icon_view_get_selected_items(GTK_ICON_VIEW(img->active_icon) );
+	if( ! icons_selected )
+		return;
+
+	slide_nr = gtk_tree_path_get_indices(icons_selected->data)[0];
+
+	if (slide_nr == 0)
+		return;
+
+	slide = g_strdup_printf("%d", slide_nr);
+	gtk_entry_set_text(GTK_ENTRY(img->slide_number_entry), slide);
+	g_free(slide);
+	gtk_icon_view_unselect_all(GTK_ICON_VIEW (img->active_icon));
+	path = gtk_tree_path_new_from_indices(--slide_nr,-1);
+
+	gtk_icon_view_set_cursor (GTK_ICON_VIEW (img->active_icon), path, NULL, FALSE);
+	gtk_icon_view_select_path (GTK_ICON_VIEW (img->active_icon), path);
+	gtk_icon_view_scroll_to_path (GTK_ICON_VIEW (img->active_icon), path, FALSE, 0, 0);
+	gtk_tree_path_free (path);
+
+	GList *node15;
+	for(node15 = icons_selected;node15 != NULL;node15 = node15->next) {
+		gtk_tree_path_free(node15->data);
+	}
+	g_list_free (icons_selected);
+}
+
+void img_goto_next_slide(GtkWidget * UNUSED(button), img_window_struct *img)
+{
+	GtkTreePath *path;
+	GList *icons_selected = NULL;
+	gchar *slide = NULL;
+	gint slide_nr;
+
+	icons_selected = gtk_icon_view_get_selected_items(GTK_ICON_VIEW(img->active_icon) );
+	if( ! icons_selected )
+		return;
+
+	/* Now get previous iter :) */
+	slide_nr = gtk_tree_path_get_indices(icons_selected->data)[0];
+
+	if (slide_nr == (img->slides_nr-1) )
+		return;
+
+	gtk_icon_view_unselect_all(GTK_ICON_VIEW (img->active_icon));
+	path = gtk_tree_path_new_from_indices(++slide_nr, -1);
+
+	slide = g_strdup_printf("%d", slide_nr + 1);
+	gtk_entry_set_text(GTK_ENTRY(img->slide_number_entry), slide);
+	g_free(slide);
+	gtk_icon_view_set_cursor (GTK_ICON_VIEW (img->active_icon), path, NULL, FALSE);
+	gtk_icon_view_select_path (GTK_ICON_VIEW (img->active_icon), path);
+	gtk_icon_view_scroll_to_path (GTK_ICON_VIEW (img->active_icon), path, FALSE, 0, 0);
+	gtk_tree_path_free (path);
+
+	GList *node16;
+	for(node16 = icons_selected;node16 != NULL;node16 = node16->next) {
+		gtk_tree_path_free(node16->data);
+	}
+	g_list_free (icons_selected);
+}
+
+
+void img_goto_last_slide(GtkWidget * UNUSED(button), img_window_struct *img)
+{
+	GtkTreeIter iter;
+	GtkTreePath *path;
+	GtkTreeModel *model;
+	gchar *slide = NULL;
+
+	model = GTK_TREE_MODEL( img->thumbnail_model );
+	if ( ! gtk_tree_model_get_iter_first(model,&iter))
+		return;
+
+	slide = g_strdup_printf("%d", img->slides_nr);
+	gtk_entry_set_text(GTK_ENTRY(img->slide_number_entry), slide);
+	g_free(slide);
+	gtk_icon_view_unselect_all(GTK_ICON_VIEW (img->active_icon));
+	path = gtk_tree_path_new_from_indices(img->slides_nr - 1, -1);
+	gtk_icon_view_set_cursor (GTK_ICON_VIEW (img->active_icon), path, NULL, FALSE);
+	gtk_icon_view_select_path (GTK_ICON_VIEW (img->active_icon), path);
+	gtk_icon_view_scroll_to_path (GTK_ICON_VIEW (img->active_icon), path, FALSE, 0, 0);
+	gtk_tree_path_free (path);
+}
+
+gboolean img_on_drop_files (GtkDropTarget * UNUSED(target), const GValue *value,
+							gdouble UNUSED(x), gdouble UNUSED(y), img_window_struct *img)
+{
+	GSList *files, *l, *slides = NULL;
+	GtkWidget *dialog;
+
+	files = G_VALUE_HOLDS( value, GDK_TYPE_FILE_LIST ) ?
+			gdk_file_list_get_files( g_value_get_boxed( value ) ) : NULL;
+	if (files == NULL)
+	{
+		dialog = gtk_message_dialog_new(GTK_WINDOW(img->photeko_window),GTK_DIALOG_MODAL,GTK_MESSAGE_ERROR,GTK_BUTTONS_OK,_("Sorry, I could not perform the operation!"));
+		gtk_window_set_title(GTK_WINDOW(dialog),"Photeko");
+		gtk_dialog_run (GTK_DIALOG (dialog));
+		gtk_widget_destroy (GTK_WIDGET (dialog));
+		return FALSE;
+	}
+	for (l = files; l; l = l->next)
+	{
+		gchar *filename = g_file_get_path (G_FILE (l->data));
+
+		if (filename)
+			slides = g_slist_prepend(slides, filename);
+	}
+
+	img_add_slides(slides, img);
+	return TRUE;
+}
+
+/*
+ * img_on_draw_event:
+ * @widget: preview GtkDrawingArea
+ * @event: expose event info
+ * @img: global img_window_struct structure
+ *
+ * This function is responsible for all of the drawing on preview area, thus it
+ * should handle "edit mode" (when user is constructing slide show), "preview
+ * mode" (when user is previewing his work) and "export mode" (when export is in
+ * progress).
+ *
+ * This might be seen as an overkill for single function, but since all of the
+ * actual rendering is done by helper functions, this function just merely
+ * paints the results on screen.
+ *
+ * Return value: This function returns TRUE if the area has been painted, FALSE
+ * otherwise (this way the default expose function is only called when no slide
+ * is selected).
+ */
+void
+img_on_draw_event( GtkDrawingArea    * UNUSED(area),
+				   cairo_t           *cr,
+				   int                width,
+				   int                height,
+				   gpointer           data )
+{
+	img_window_struct *img = data;
+	GtkAllocation allocation = { 0, 0, width, height };
+
+	/* If we're previewing or exporting, only paint frame that is being
+	 * currently produced. */
+	if( img->preview_is_running || img->export_is_running > 2)
+	{
+		gdouble factor;
+
+		/* Do the drawing */
+		factor = (gdouble)allocation.width / cairo_image_surface_get_width( img->exported_image );
+		cairo_scale( cr, factor, factor );
+		cairo_set_source_surface( cr, img->exported_image, 0, 0 );
+		cairo_paint( cr );
+	}
+	else
+	{
+		if( ! img->current_image )
+			/* Nothing to draw */
+			return;
+
+		/* Do the drawing; what can be dragged tells where it is */
+		img_canvas_begin( allocation.width, allocation.height );
+		img_draw_image_on_surface( cr, allocation.width,
+								   img->current_image, &img->current_point, img );
+
+		/* Festive effect, then the template (news post, quote, title card...) */
+		if( img->current_slide )
+			img_festive_render( cr, allocation.width, allocation.height, img->current_slide, -1, 0 );
+		/* Title layers (templates, clip lower thirds) over this slide */
+		if( img->current_slide )
+			img_layers_render_edit( img, cr, allocation.width, allocation.height );
+
+		img_logos_draw( cr, allocation.width, allocation.height, -1 );
+
+		/* Render subtitle if present */
+		if( img->current_slide->subtitle )
+			img_render_subtitle( img,
+								 cr,
+								 img->image_area_zoom,
+								 img->current_slide->posX,
+								 img->current_slide->posY,
+								 img->current_slide->subtitle_angle,
+								 img->current_slide->alignment,
+								 img->current_point.zoom,
+								 img->current_point.offx,
+								 img->current_point.offy,
+								 FALSE,
+								 FALSE,
+								 1.0 );
+		/* the selected text or logo, its corners and the snapping guides */
+		img_canvas_end( cr );
+	}
+}
+
+/*
+ * img_draw_image_on_surface:
+ * @cr: cairo context
+ * @width: width of the surface that @cr draws on
+ * @surface: cairo surface to be drawn on @cr
+ * @point: stop point holding zoom and offsets
+ * @img: global img_window_struct
+ *
+ * This function takes care of scaling and moving of @surface to fit properly on
+ * cairo context passed in.
+ */
+void
+img_draw_image_on_surface( cairo_t           *cr,
+						   gint               width,
+						   cairo_surface_t   *surface,
+						   ImgStopPoint      *point,
+						   img_window_struct *img )
+{
+	gdouble  offxr, offyr;  /* Relative offsets */
+	gdouble  factor_c;      /* Scaling factor for cairo context */
+	gdouble  factor_o;      /* Scalng factor for offset mods */
+	gint     cw;            /* Width of the surface */
+
+	cw = cairo_image_surface_get_width( surface );
+	factor_c = (gdouble)width / cw * point->zoom;
+	factor_o = (gdouble)img->video_size[0] / cw * point->zoom;
+
+	offxr = point->offx / factor_o;
+	offyr = point->offy / factor_o;
+
+	/* Make sure that matrix modifications are only visible from this function
+	 * and they don't interfere with text drawing. */
+	cairo_save( cr );
+	cairo_scale( cr, factor_c, factor_c );
+	cairo_set_source_surface( cr, surface, offxr, offyr );
+	cairo_paint( cr );
+	cairo_restore( cr );
+}
+
+/* Frames the preview is behind the clock (negative: ahead) */
+static gint
+img_preview_lag( img_window_struct *img )
+{
+	gdouble el = ( g_get_monotonic_time() - img->play_t0 ) / 1000000.0;
+
+	return( img->play_seek0 + (gint)floor( el * img->preview_fps ) - img->displayed_frame );
+}
+
+static gboolean img_transition_timeout(img_window_struct *img)
+{
+	/* If we output all transition slides (or if there is no slides to output in
+	 * transition part), connect still preview phase. */
+	if( img->slide_cur_frame == img->slide_trans_frames )
+	{
+		/* the next picture loads while this slide plays */
+		img_prefetch_next_slide( img );
+		img->source_id = g_timeout_add( 1000 / img->preview_fps,
+										(GSourceFunc)img_still_timeout, img );
+
+		return FALSE;
+	}
+
+	/* Ahead of the clock: wait. Behind: drop frames */
+	{
+		gint lag = img_preview_lag( img );
+
+		if( lag < -2 && img->play_t0 > 0 )
+			return TRUE;
+		while( lag > 2 && img->slide_cur_frame < img->slide_trans_frames )
+		{
+			img->slide_cur_frame++;
+			img->displayed_frame++;
+			lag--;
+		}
+		if( img->slide_cur_frame >= img->slide_trans_frames )
+			return TRUE;
+	}
+
+	/* Render single frame */
+	if (img->current_slide->gradient == 3)
+	{
+		img->gradient_slide = TRUE;
+		memcpy(img->g_stop_color, img->current_slide->g_stop_color,  3 * sizeof(gdouble));
+	}
+	img_render_transition_frame( img );
+
+	/* Schedule our image redraw */
+	gtk_widget_queue_draw( img->image_area );
+
+	/* Increment counters */
+	img->slide_cur_frame++;
+	img->displayed_frame++;
+
+	return TRUE;
+}
+
+static gboolean img_still_timeout(img_window_struct *img)
+{
+	/* If there is next slide, connect transition preview, else finish
+	 * preview. */
+	if( img->slide_cur_frame == img->slide_nr_frames )
+	{
+		if( img_prepare_pixbufs( img) )
+		{
+			img_calc_next_slide_time_offset( img, img->preview_fps );
+			/* a clip starts decoding during its transition */
+			img_video_preopen( img, img->current_slide, img->preview_fps );
+			img->source_id = g_timeout_add( 1000 / img->preview_fps,
+										    (GSourceFunc)img_transition_timeout,
+											img );
+		
+		}
+		else
+		{
+			/* Clean resources used in preview and prepare application for
+			 * next preview. */
+			img_clean_after_preview( img );
+
+			/* If user chose continous preview start it again */
+			if (img->loop_preview)
+				img_start_stop_preview(NULL, img);
+		}
+
+		/* Indicate that we must start fresh with new slide */
+		img->cur_point = NULL;
+
+		return FALSE;
+	}
+
+	/* This is a dirty hack to prevent Photeko
+	keep painting the source image with the second
+	* color set in the empty slide fade gradient */
+	if (strcmp(gtk_entry_get_text(GTK_ENTRY(img->slide_number_entry)) , "2") == 0)
+		img->gradient_slide = FALSE;
+
+	/* Ahead of the clock: wait */
+	if( img->seek_frames <= 0 && img->play_t0 > 0 && img_preview_lag( img ) < -2 )
+		return( TRUE );
+
+	/* Preview started inside this slide: run through the first part without showing it */
+	img->skip_render = TRUE;
+	while( img->seek_frames > 0 && img->slide_cur_frame < img->slide_nr_frames - 1 )
+	{
+		img_render_still_frame( img, img->preview_fps );
+		img->still_counter++;
+		img->slide_cur_frame++;
+		img->displayed_frame++;
+		img->seek_frames--;
+	}
+	img->seek_frames = 0;
+
+	/* Behind the clock: advance the state of the frames that are dropped */
+	{
+		gint lag = img_preview_lag( img );
+
+		while( lag > 2 && img->slide_cur_frame < img->slide_nr_frames - 1 )
+		{
+			img_render_still_frame( img, img->preview_fps );
+			img->still_counter++;
+			img->slide_cur_frame++;
+			img->displayed_frame++;
+			lag--;
+		}
+	}
+	img->skip_render = FALSE;
+
+	/* Render frame */
+	img_render_still_frame( img, img->preview_fps );
+
+	/* Increment counters */
+	img->still_counter++;
+	img->slide_cur_frame++;
+	img->displayed_frame++;
+
+	/* Redraw */
+	gtk_widget_queue_draw( img->image_area );
+
+	return( TRUE );
+}
+
+static void img_swap_toolbar_images( img_window_struct *img,gboolean flag )
+{
+	GtkWidget *tmp_image;
+
+	if( flag )
+	{
+		tmp_image = gtk_image_new_from_icon_name ("media-playback-start", GTK_ICON_SIZE_LARGE_TOOLBAR);
+		gtk_widget_show(tmp_image);
+		gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(img->preview_button), tmp_image);
+		gtk_widget_set_tooltip_text(GTK_WIDGET(img->preview_button),_("Starts the preview without music"));
+	}
+	else
+	{
+		tmp_image = gtk_image_new_from_icon_name ("media-playback-pause", GTK_ICON_SIZE_LARGE_TOOLBAR);
+		gtk_widget_show(tmp_image);
+		gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(img->preview_button), tmp_image);
+		gtk_widget_set_tooltip_text(GTK_WIDGET(img->preview_button),_("Stops the preview"));
+	}
+}
+
+static void img_clean_after_preview(img_window_struct *img)
+{
+	img_video_close();
+	img_template_set_progress( -1 );
+	/* Switch to right mode */
+	if( img->auto_switch )
+	{
+		img_switch_mode( img, 1 );
+		img->auto_switch = FALSE;
+	}
+
+	/* Stop the music if the user chose preview with music */
+	if (img->fullscreen_music_preview && img->play_child_pid)
+		kill (img->play_child_pid, SIGINT);
+
+	/* Swap toolbar and menu icons */
+	img_swap_toolbar_images( img, TRUE );
+
+	/* Indicate that preview is not running */
+	img->preview_is_running = FALSE;
+	
+	/* Destroy images that were used */
+	cairo_surface_destroy( img->image1 );
+	cairo_surface_destroy( img->image2 );
+	cairo_surface_destroy( img->image_from );
+	cairo_surface_destroy( img->image_to );
+	cairo_surface_destroy( img->exported_image );
+	img->image1 = img->image2 = img->image_from = img->image_to = img->exported_image = NULL;
+
+	/* The slide list was followed without refreshing the editor: do it now */
+	img_iconview_selection_changed( GTK_ICON_VIEW( img->active_icon ? img->active_icon : img->thumbnail_iconview ), img );
+	gtk_widget_queue_draw( img->image_area );
+
+	return;
+}
+
+void img_choose_slideshow_filename(GtkWidget *widget, img_window_struct *img)
+{
+    GtkWidget *fc;
+    GtkFileChooserAction action = 0;
+    gint	 response;
+    gboolean	 append, open_replace, save;
+    gchar *filename = NULL;
+    GtkFileFilter *project_filter, *all_files_filter;
+
+
+    /* Determine what to do */
+    append = widget == img->import_project_menu;
+    open_replace = widget == img->open_menu || widget == GTK_WIDGET(img->open_button);
+    save = widget == img->save_as_menu || widget == img->save_menu || widget == GTK_WIDGET(img->save_button);
+    /* Determine the mode of the chooser. */
+    if (open_replace || append) {
+	action = GTK_FILE_CHOOSER_ACTION_OPEN;
+    } else if (save) {
+	action = GTK_FILE_CHOOSER_ACTION_SAVE;
+    } else {
+	img_message(img, FALSE, _("I do not know what to do with this slideshow filename."));
+	return;
+    }
+
+    /* close old slideshow if we import */
+    if (open_replace)
+    {
+		if (!img_can_discard_unsaved_project(img))
+			return;
+    }
+
+    /* If user wants to save empty slideshow, do nothing */
+    if( img->slides_nr == 0 && save )
+		return;
+
+    /* ask for a file name if the project has never been saved yet, if we save as or if we open a project */
+    if (img->project_filename == NULL || widget == img->save_as_menu || action == GTK_FILE_CHOOSER_ACTION_OPEN)
+    {
+	fc = gtk_file_chooser_dialog_new (action == GTK_FILE_CHOOSER_ACTION_OPEN ? _("Load an Photeko slideshow project") : 
+		_("Save an Photeko slideshow project"),
+		GTK_WINDOW (img->photeko_window),
+		action,
+		"_Cancel",
+		GTK_RESPONSE_CANCEL,
+		action == GTK_FILE_CHOOSER_ACTION_OPEN ?  "_Open" : "_Save",
+		GTK_RESPONSE_ACCEPT,NULL);
+
+	/* Filter .img files */
+	project_filter = gtk_file_filter_new ();
+	gtk_file_filter_set_name(project_filter, _("Photeko projects (*.photeko, *.img)"));
+	gtk_file_filter_add_pattern(project_filter, "*.photeko");
+	gtk_file_filter_add_pattern(project_filter, "*.img");
+	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(fc), project_filter);
+
+	/* All files filter */
+	all_files_filter = gtk_file_filter_new ();
+	gtk_file_filter_set_name(all_files_filter, _("All files"));
+	gtk_file_filter_add_pattern(all_files_filter, "*");
+	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(fc), all_files_filter);
+
+	/* if we are saving, propose a default filename */
+	if (action == GTK_FILE_CHOOSER_ACTION_SAVE)
+	{
+	    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER (fc), "unknown.photeko");
+	    /* Add the checkbox to save filenames only (a boolean "choice") */
+	    gtk_file_chooser_add_choice (GTK_FILE_CHOOSER(fc), "relative-names",
+			_("Don't include folder names in the filenames"), NULL, NULL);
+	    gtk_file_chooser_set_choice (GTK_FILE_CHOOSER(fc), "relative-names",
+			img->relative_filenames ? "true" : "false");
+	}
+	if (img->project_current_dir)
+	    gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(fc),img->project_current_dir);
+
+	gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER (fc),TRUE);
+	response = gtk_dialog_run (GTK_DIALOG (fc));
+	if (response == GTK_RESPONSE_ACCEPT)
+	{
+	    filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(fc));
+	    if( ! filename )
+	    {
+			gtk_widget_destroy(fc);
+			return;
+	    }
+
+	    if (action == GTK_FILE_CHOOSER_ACTION_SAVE &&
+			! g_str_has_suffix( filename, ".photeko" ) && ! g_str_has_suffix( filename, ".img" ) )
+		{
+			/* new projects get the Photeko extension (old .img files still open and save as .img) */
+			gchar *named = g_strconcat( filename, ".photeko", NULL );
+			g_free( filename );
+			filename = named;
+		}
+
+	    if (action == GTK_FILE_CHOOSER_ACTION_SAVE)
+			img->relative_filenames = ! g_strcmp0(
+				gtk_file_chooser_get_choice(GTK_FILE_CHOOSER(fc), "relative-names"), "true");
+	    
+	    if (img->project_current_dir)
+			g_free(img->project_current_dir);
+
+		img->project_current_dir = gtk_file_chooser_get_current_folder(GTK_FILE_CHOOSER(fc));
+	}
+	else if (response == GTK_RESPONSE_CANCEL || response == GTK_RESPONSE_DELETE_EVENT)
+	{
+	    gtk_widget_destroy(fc);
+	    return;
+	}
+	gtk_widget_destroy(fc);
+    }
+
+    if( ! filename )
+		filename = g_strdup( img->project_filename );
+
+    if (open_replace)
+		img_load_slideshow(img, filename);
+    else if (append) 
+		img_append_slides_from( img, filename );
+    else if (save)
+	{
+		img_save_slideshow( img, filename, img->relative_filenames );
+		img_undo_mark_saved( img );
+	}
+
+    img_refresh_window_title(img);
+
+    g_free( filename );
+}
+
+void img_close_slideshow(GtkWidget *widget, img_window_struct *img)
+{
+    /* When called from close_menu, ask for confirmation */
+    if (widget && widget == img->close_menu && !img_can_discard_unsaved_project(img))
+    {
+	return;
+    }
+	img->project_is_modified = FALSE;
+	img_free_allocated_memory(img);
+	img_media_clear();
+	img_logos_clear();
+	img_canvas_deselect();
+	img_refresh_window_title(img);
+	img_set_statusbar_message(img,0);
+	if( img->current_image )
+		cairo_surface_destroy( img->current_image );
+	img->current_image = NULL;
+	gtk_widget_queue_draw( img->image_area );
+	gtk_label_set_text(GTK_LABEL (img->total_time_data),"");
+
+	/* Reset slideshow properties */
+	img->distort_images = TRUE;
+	img->background_color[0] = 0;
+	img->background_color[1] = 0;
+	img->background_color[2] = 0;
+	img->final_transition.speed = NORMAL;
+	img->final_transition.render = NULL;
+
+	/* Disable the video tab */
+    img_disable_videotab (img);
+
+    gtk_entry_set_text(GTK_ENTRY(img->slide_number_entry), "");
+	img_timeline_reset(img);
+	img_undo_reset(img);
+}
+
+void img_move_audio_up( GtkButton * UNUSED(button), img_window_struct *img )
+{
+	GtkTreeSelection *sel;
+	GtkTreeModel     *model;
+	GtkTreeIter       iter1, iter2;
+
+	/* We need path, since there is no gtk_tree_model_iter_prev function!! */
+	GtkTreePath      *path;
+
+	/* First we need to get selected iter. This function won't work if
+	 * selection's mode is set to GTK_SELECTION_MULTIPLE!! */
+	sel = gtk_tree_view_get_selection( GTK_TREE_VIEW( img->music_file_treeview ) );
+	if( ! gtk_tree_selection_get_selected( sel, &model, &iter1 ) )
+		return;
+
+	/* Now get previous iter and swap two items if previous iter exists. */
+	path = gtk_tree_model_get_path( model, &iter1 );
+	if( gtk_tree_path_prev( path ) )
+	{
+		gtk_tree_model_get_iter( model, &iter2, path );
+		gtk_list_store_swap( GTK_LIST_STORE( model ), &iter1, &iter2 );
+		img_taint_project(img);
+	}
+	gtk_tree_path_free( path );
+}
+
+void img_move_audio_down( GtkButton * UNUSED(button), img_window_struct *img )
+{
+	GtkTreeSelection *sel;
+	GtkTreeModel     *model;
+	GtkTreeIter       iter1, iter2;
+
+	/* First we need to get selected iter. This function won't work if
+	 * selection's mode is set to GTK_SELECTION_MULTIPLE!! */
+	sel = gtk_tree_view_get_selection( GTK_TREE_VIEW( img->music_file_treeview ) );
+	if( ! gtk_tree_selection_get_selected( sel, &model, &iter1 ) )
+		return;
+
+	/* Get next iter and swap rows if iter exists. */
+	iter2 = iter1;
+	if( gtk_tree_model_iter_next( model, &iter2 ) ) {
+		gtk_list_store_swap( GTK_LIST_STORE( model ), &iter1, &iter2 );
+		img_taint_project(img);
+	}
+}
+
+/*
+ * img_ken_burns_zoom_changed:
+ * @range: GtkRange that will provide proper value for us
+ * @img: global img_window_strct structure
+ *
+ * This function modifies current zoom value and queues redraw of preview area.
+ *
+ * To keep image center in focus, we also do some calculation on offsets.
+ *
+ * IMPORTANT: This function is part of the Ken Burns effect and doesn't change
+ * preview area size!! If you're looking for function that does that,
+ * img_image_area_change_zoom is the thing to look at.
+ */
+void
+img_ken_burns_zoom_changed( GtkRange *range, img_window_struct *img )
+{
+	img_update_zoom_variables(img);
+
+	img_update_stop_point(NULL, img);
+	gtk_widget_queue_draw( img->image_area );
+}
+
+/*
+ * img_image_area_scroll:
+ * @widget: image area
+ * @event: event description
+ * @img: global img_window_struct structure
+ *
+ * This function catched mouse wheel event and changes
+ * the zoom of the stop point accordingly to the wheel
+ * scroll direction
+ *
+ * Return value: TRUE, indicating that we handled this event.
+ */
+gboolean img_image_area_scroll( GtkEventControllerScroll * UNUSED(controller),
+								gdouble UNUSED(dx),
+								gdouble dy,
+								img_window_struct	*img )
+{
+	gdouble zoom_value;
+
+	zoom_value = gtk_range_get_value( GTK_RANGE(img->ken_zoom) );
+
+	if( dy < 0 )
+		zoom_value += 0.1;
+	else if ( dy > 0 )
+		zoom_value -= 0.1;
+
+	gtk_range_set_value( GTK_RANGE(img->ken_zoom), zoom_value );
+
+	return (TRUE);
+}
+/*
+ * img_image_area_button_press:
+ * @widget: image area
+ * @event: event description
+ * @img: global img_window_struct structure
+ *
+ * This function stores initial coordinates of button press that we'll be
+ * needing for drag emulation.
+ *
+ * Return value: TRUE, indicating that we handled this event.
+ */
+void
+img_image_area_button_press( GtkGestureDrag    * UNUSED(gesture),
+							 gdouble            x,
+							 gdouble            y,
+							 img_window_struct *img )
+{
+	img->x = x;
+	img->y = y;
+	/* a text or a logo under the pointer: drag it */
+	if( img_canvas_press( img, x, y ) )
+		return;
+	if( img_template_drag_active() && img_template_target( img ) && img_template_target( img )->tpl_id > 0 )
+	{
+		img->bak_offx = img_template_target( img )->tpl_dx;
+		img->bak_offy = img_template_target( img )->tpl_dy;
+		return;
+	}
+	img->bak_offx = img->current_point.offx;
+	img->bak_offy = img->current_point.offy;
+}
+
+void
+img_image_area_button_release( GtkGestureDrag    * UNUSED(gesture),
+							   gdouble            UNUSED(offset_x),
+							   gdouble            UNUSED(offset_y),
+							   img_window_struct *img )
+{
+	if( img_canvas_release( img ) )
+		return;
+	if( img_template_drag_active() && img_template_target( img ) && img_template_target( img )->tpl_id > 0 )
+	{
+		img_taint_project( img );
+		return;
+	}
+	img_update_stop_point(NULL, img);
+}
+
+/*
+ * img_image_area_motion:
+ * @widget: image area
+ * @event: event description
+ * @img: global img_window_struct structure
+ *
+ * This function calculates offsets from stored button press coordinates and
+ * queue redraw of the preview area.
+ *
+ * Return value: TRUE if mouse button 1 has been pressed during drag, else
+ * FALSE.
+ */
+void
+img_image_area_motion( GtkGestureDrag    *gesture,
+					   gdouble            offset_x,
+					   gdouble            offset_y,
+					   img_window_struct *img )
+{
+	gdouble deltax,
+			deltay;
+
+	if( img_canvas_motion( img, offset_x, offset_y,
+						   gtk_event_controller_get_current_event_state( GTK_EVENT_CONTROLLER( gesture ) ) ) )
+		return;
+
+	if( img_template_drag_active() && img_template_target( img ) && img_template_target( img )->tpl_id > 0 )
+	{
+		gdouble w = MAX( 1, gtk_widget_get_width( img->image_area ) ),
+				h = MAX( 1, gtk_widget_get_height( img->image_area ) );
+
+		img_template_target( img )->tpl_dx = CLAMP( img->bak_offx + offset_x / w, -0.9, 0.9 );
+		img_template_target( img )->tpl_dy = CLAMP( img->bak_offy + offset_y / h, -0.9, 0.9 );
+		gtk_widget_queue_draw( img->image_area );
+		return;
+	}
+
+	/* offset_x/y are relative to the point where the drag started */
+	deltax = offset_x / img->image_area_zoom;
+	deltay = offset_y / img->image_area_zoom;
+
+	img->current_point.offx = CLAMP( deltax + img->bak_offx, img->maxoffx, 0 );
+	img->current_point.offy = CLAMP( deltay + img->bak_offy, img->maxoffy, 0 );
+
+	gtk_widget_queue_draw( img->image_area );
+}
+
+void img_text_pos_changed( GtkRange *range, img_window_struct *img)
+{
+	gdouble value;
+
+	if (range == GTK_RANGE(img->sub_posX))
+	{
+		value = gtk_range_get_value( range );
+		img->current_slide->posX = (gint)value;
+	}
+	else if (range == GTK_RANGE(img->sub_posY))
+	{
+		value = gtk_range_get_value( range );
+		img->current_slide->posY = (gint)value;
+	}
+	else
+	{
+		value = gtk_range_get_value( range );
+		img->current_slide->subtitle_angle = (gint)value;
+	}
+
+	gtk_widget_queue_draw(img->image_area);
+	img_taint_project(img);
+}
+
+/* Zoom callback functions */
+void
+img_zoom_in( GtkWidget         * UNUSED(item),
+			 img_window_struct *img )
+{
+	if( img->mode == 0 )
+		img_image_area_change_zoom( 0.1, FALSE, img );
+	else
+		img_overview_change_zoom( 0.1, FALSE, img );
+}
+
+void
+img_zoom_out( GtkWidget         * UNUSED(item),
+			  img_window_struct *img )
+{
+	if( img->mode == 0 )
+		img_image_area_change_zoom( - 0.1, FALSE, img );
+	else
+		img_overview_change_zoom( - 0.1, FALSE, img );
+}
+
+void
+img_zoom_reset( GtkWidget         * UNUSED(item),
+				img_window_struct *img )
+{
+	if( img->mode == 0 )
+		img_image_area_change_zoom( 0, TRUE, img );
+	else
+		img_overview_change_zoom( 0, TRUE, img );
+}
+
+/* The fit zoom needs the real size of the preview area. When a project is
+ * opened at start-up the window has not been laid out yet, so wait for it. */
+static gboolean
+img_zoom_fit_when_ready( gpointer data )
+{
+    static gint tries = 0;
+    img_window_struct *img = data;
+
+    if( gtk_widget_get_width( img->prev_root ) <= 1 && ++tries < 100 )
+        return G_SOURCE_CONTINUE;
+
+    tries = 0;
+    img_zoom_fit( NULL, img );
+    return G_SOURCE_REMOVE;
+}
+
+/* The preview keeps itself fitted to the window until the user zooms by hand */
+static gboolean img_autofit_on = TRUE;
+static gboolean img_in_fit = FALSE;
+
+static gboolean
+img_refit_later( gpointer data )
+{
+    img_window_struct *img = data;
+    img_zoom_fit( NULL, img );
+    return G_SOURCE_REMOVE;
+}
+
+static gboolean
+img_autofit_tick( GtkWidget *widget, GdkFrameClock *clock, gpointer data )
+{
+    static gint lw = 0, lh = 0;
+    img_window_struct *img = data;
+    gint w = gtk_widget_get_width( widget ), h = gtk_widget_get_height( widget );
+    (void)clock;
+
+    if( ( w != lw || h != lh ) && w > 1 && h > 1 )
+    {
+        lw = w; lh = h;
+        if( img_autofit_on && img->mode == 0 )
+            img_zoom_fit( NULL, img );
+    }
+    return G_SOURCE_CONTINUE;
+}
+
+void
+img_preview_autofit_setup( img_window_struct *img )
+{
+    gtk_widget_add_tick_callback( img->prev_root, img_autofit_tick, img, NULL );
+}
+
+void
+img_zoom_fit( GtkWidget         * UNUSED(item),
+              img_window_struct *img )
+{
+    gdouble step, level1, level2, avail_h;
+    GtkAllocation allocation = { 0, 0, 0, 0 };
+    
+    if( img->mode == 0 )
+    {
+        allocation.width  = gtk_widget_get_width( img->prev_root );
+        allocation.height = gtk_widget_get_height( img->prev_root );
+        if( allocation.width <= 1 || allocation.height <= 1 )
+        {
+            g_timeout_add( 50, img_zoom_fit_when_ready, img );
+            return;
+        }
+        /* we want to fit the frame into prev_root. Frame = video + 4 px */
+        /* leave room for the floating bars on top (and the same below, so the
+         * picture stays centred) */
+        avail_h = allocation.height > 420 ? allocation.height - 150 : allocation.height;
+        level1 = (float)( allocation.width - 24 ) / (img->video_size[0] + 4);
+        level2 = (float)avail_h / (img->video_size[1] + 4);
+        if (level1 < level2)
+            /* step is relative to zoom level 1 */
+            step = level1 - 1;
+        else
+            step = level2 - 1;
+
+        img_in_fit = TRUE;
+        img_image_area_change_zoom( 0, TRUE, img );
+        img_image_area_change_zoom( step, FALSE, img );
+        img_in_fit = FALSE;
+        img_autofit_on = TRUE;
+    }
+    else
+        img_overview_change_zoom( 0, TRUE, img );
+}
+
+/*
+ * img_image_area_change_zoom:
+ * @step: amount of zoom to be changed
+ * @reset: do we want to reset zoom level
+ * @img: global img_widget_struct structure
+ *
+ * This function will increase/decrease/reset zoom level. If @step is less than
+ * zero, preview area will zoom out, if @step is bigger that zero, image area
+ * will zoom in.
+ *
+ * If @reset is TRUE, @step value is ignored and zoom reset to 1.
+ *
+ * Zoom level of image area is in interval [0.1, 5], but this can be easily
+ * changed by adjusting bounds array values. If the zoom would be set outside of
+ * this interval, it is clamped in between those two values.
+ */
+static void
+img_image_area_change_zoom( gdouble            step,
+							gboolean           reset,
+							img_window_struct *img )
+{
+	static gdouble bounds[] = { 0.05, 5.0 };
+
+	if( ! img_in_fit )
+		img_autofit_on = FALSE;      /* the user took over the zoom */
+	if( reset )
+		img->image_area_zoom = 1;
+	else
+		img->image_area_zoom = CLAMP( img->image_area_zoom + step,
+									  bounds[0], bounds[1] );
+
+	/* Apply change */
+	img_image_area_update_size( img );
+}
+
+/* Sizes the preview area to the video size at the current zoom level. It has
+ * to be called whenever the video size changes. */
+void
+img_image_area_update_size( img_window_struct *img )
+{
+	if( img->image_area_zoom <= 0 )
+		img->image_area_zoom = 1;
+	gtk_widget_set_size_request( img->image_area,
+								 img->video_size[0] * img->image_area_zoom,
+								 img->video_size[1] * img->image_area_zoom );
+}
+
+static void
+img_overview_change_zoom( gdouble            step,
+						  gboolean           reset,
+						  img_window_struct *img )
+{
+	static gdouble  bounds[] = { 0.1, 3.0 };
+	GtkTreeModel   *model;
+
+	if( reset )
+		img->overview_zoom = 1;
+	else
+		img->overview_zoom = CLAMP( img->overview_zoom + step,
+									bounds[0], bounds[1] );
+
+	/* Apply change */
+	g_object_get( G_OBJECT( img->over_icon ), "model", &model, NULL );
+	g_object_set( G_OBJECT( img->over_icon ), "model", NULL, NULL );
+	g_object_set( img->over_cell, "zoom", img->overview_zoom, NULL );
+	g_object_set( G_OBJECT( img->over_icon ), "model", model, NULL );
+	g_object_unref( G_OBJECT( model ) );
+}
+
+/*
+ * img_fill_frame:
+ *
+ * One-click reframing. Zooms the photo (using a single stop point, so the
+ * existing zoom/drag/save/export machinery is reused) until it covers the
+ * whole video frame, centered. The user then drags the preview to choose which
+ * part of the photo stays visible.
+ */
+void
+img_fill_frame( GtkButton         * UNUSED(button),
+				img_window_struct *img )
+{
+	gint    w, h;
+	gdouble rf, ri, z;
+
+	if( img->current_slide == NULL || img->current_slide->p_filename == NULL ||
+		! gdk_pixbuf_get_file_info( img->current_slide->p_filename, &w, &h ) )
+		return;
+
+	rf = (gdouble)img->video_size[0] / img->video_size[1];
+	ri = (gdouble)w / h;
+	z = MAX( rf / ri, ri / rf );
+	z = CLAMP( z, 1.0, 30.0 );
+
+	/* Make sure there is a stop point to hold the framing. Keep the slide
+	 * duration the user already chose. */
+	if( img->current_slide->no_points == 0 )
+	{
+		gdouble d = MAX( 1, ceil( img->current_slide->duration ) );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( img->ken_duration ), MIN( d, 60 ) );
+		img_add_stop_point( NULL, img );
+	}
+
+	/* Start from the unzoomed picture, then zoom and centre */
+	gtk_range_set_value( GTK_RANGE( img->ken_zoom ), 1.0 );
+	gtk_range_set_value( GTK_RANGE( img->ken_zoom ), z );
+	img->current_point.offx = img->maxoffx / 2;
+	img->current_point.offy = img->maxoffy / 2;
+	img_update_stop_point( NULL, img );
+	gtk_widget_queue_draw( img->image_area );
+}
+
+void
+img_add_stop_point( GtkButton         * UNUSED(button),
+					img_window_struct *img )
+{
+	ImgStopPoint *point;
+	GList        *tmp;
+
+	if (img->current_slide == NULL)
+		return;
+
+	/* Create new point */
+	point = g_slice_new( ImgStopPoint );
+	*point = img->current_point;
+	point->time = gtk_spin_button_get_value_as_int(
+						GTK_SPIN_BUTTON( img->ken_duration ) );
+
+	/* Append it to the list */
+	tmp = img->current_slide->points;
+	tmp = g_list_append( tmp, point );
+	img->current_slide->points = tmp;
+	img->current_slide->cur_point = img->current_slide->no_points;
+	img->current_slide->no_points++;
+
+	/* Update display */
+	img_update_stop_display( img, FALSE );
+	img_ken_burns_update_sensitivity( img, TRUE,
+									  img->current_slide->no_points );
+
+	/* Sync timings */
+	img_sync_timings( img->current_slide, img );
+	
+	img_taint_project(img);
+}
+
+void
+img_update_stop_point( GtkSpinButton  * UNUSED(button),
+					   img_window_struct *img )
+{
+	ImgStopPoint *point;
+
+	if( img->current_slide == NULL || img->current_slide->points == NULL)
+		return;
+
+	/* Get selected point */
+	point = g_list_nth_data( img->current_slide->points,
+							 img->current_slide->cur_point );
+
+	/* Update data */
+	*point = img->current_point;
+	point->time = gtk_spin_button_get_value_as_int(	GTK_SPIN_BUTTON( img->ken_duration ) );
+	/* Update display */
+	img_update_stop_display( img, FALSE );
+
+	/* Sync timings */
+	img_sync_timings( img->current_slide, img );
+	
+	img_taint_project(img);
+}
+
+void
+img_delete_stop_point( GtkButton         * UNUSED(button),
+					   img_window_struct *img )
+{
+	GList *node;
+
+	if( img->current_slide == NULL )
+		return;
+
+	/* Get selected node and free it */
+	node = g_list_nth( img->current_slide->points,
+					   img->current_slide->cur_point );
+	g_slice_free( ImgStopPoint, node->data );
+	img->current_slide->points = 
+			g_list_delete_link( img->current_slide->points, node );
+
+	/* Update counters */
+	img->current_slide->no_points--;
+	img->current_slide->cur_point = MIN( img->current_slide->cur_point,
+										 img->current_slide->no_points - 1 );
+
+	/* Update display */
+	img_update_stop_display( img, TRUE );
+	img_ken_burns_update_sensitivity( img, TRUE,
+									  img->current_slide->no_points );
+
+	/* Sync timings */
+	img_sync_timings( img->current_slide, img );
+	
+	img_taint_project(img);
+}
+
+void
+img_update_stop_display( img_window_struct *img,
+						 gboolean           update_pos )
+{
+	gchar        *string;
+	gdouble      full;
+
+	/* Disable/enable slide duration */
+	/* The duration can always be edited; with motion points the point
+	 * times are rescaled to fit (see img_spinbutton_value_changed) */
+	gtk_widget_set_sensitive( img->duration, TRUE );
+
+	/* Set slide duration */
+	full = img_calc_slide_duration_points( img->current_slide->points,
+										   img->current_slide->no_points );
+
+	if( ! full )
+		full = img->current_slide->duration;
+	
+	g_signal_handlers_block_by_func( img->duration,
+									 img_spinbutton_value_changed, img );
+	
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( img->duration ), full );
+	
+	g_signal_handlers_unblock_by_func( img->duration,
+									 img_spinbutton_value_changed, img );
+									 
+	/* Set point count */
+	string = g_strdup_printf( "%d", img->current_slide->no_points );
+	gtk_label_set_text( GTK_LABEL( img->total_stop_points_label), string );
+	g_free( string );
+
+	if( img->current_slide->no_points )
+	{
+		ImgStopPoint *point;
+
+		/* Set current point */
+		string = g_strdup_printf( "%d", img->current_slide->cur_point + 1 );
+		gtk_entry_set_text( GTK_ENTRY( img->ken_entry ), string );
+		g_free( string );
+		
+		/* Set duration of this point */
+		point = (ImgStopPoint *)g_list_nth_data( img->current_slide->points,
+												 img->current_slide->cur_point );
+		
+		g_signal_handlers_block_by_func( img->ken_duration,
+									 img_update_stop_point, img );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( img->ken_duration ),
+								   point->time );
+		g_signal_handlers_unblock_by_func( img->ken_duration,
+									 img_update_stop_point, img );
+	
+		/* Set zoom value */
+		g_signal_handlers_block_by_func( img->ken_zoom,
+									img_ken_burns_zoom_changed, img );
+		gtk_range_set_value( GTK_RANGE( img->ken_zoom ), point->zoom );
+		g_signal_handlers_unblock_by_func( img->ken_zoom,
+									img_ken_burns_zoom_changed, img );
+		
+		img_update_zoom_variables(img);
+		
+		/* Do we need to refresh current stop point on screen */
+		if( update_pos )
+			img->current_point = *point;
+	}
+	else
+	{
+		/* If the slide has no ken burn effect use default one */
+		ImgStopPoint point = { 1, 0, 0, 1.0 };
+
+		gtk_entry_set_text( GTK_ENTRY( img->ken_entry ), "" );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( img->ken_duration ), 1 );
+		gtk_range_set_value( GTK_RANGE( img->ken_zoom ), 1.0 );
+		if( update_pos )
+			img->current_point = point;
+	}
+
+	/* Force update on preview area */
+	gtk_widget_queue_draw( img->image_area );
+}
+
+void
+img_update_subtitles_widgets( img_window_struct *img )
+{
+	gchar       	*string;
+	GdkColor     	color;
+	gdouble     	*f_colors;
+	GtkWidget		*tmp_image;
+	GdkPixbuf		*pattern_pix;
+
+	/* Block all handlers */
+	g_signal_handlers_block_by_func( img->slide_text_buffer,
+									 img_queue_subtitle_update, img );
+	g_signal_handlers_block_by_func( img->sub_font,
+									 img_text_font_set, img );
+	g_signal_handlers_block_by_func( img->sub_color,
+									 img_font_color_changed, img );
+    g_signal_handlers_block_by_func( img->sub_brdr_color,
+                                     img_font_brdr_color_changed, img );
+	g_signal_handlers_block_by_func( img->sub_bgcolor,
+                                     img_font_bg_color_changed, img );
+	g_signal_handlers_block_by_func( img->sub_border_color,
+                                     img_sub_border_color_changed, img );
+    g_signal_handlers_block_by_func( img->sub_border_width,
+                                     img_sub_border_width_changed, img );                                    
+	g_signal_handlers_block_by_func( img->sub_anim,
+									 img_text_anim_set, img );
+	g_signal_handlers_block_by_func( img->sub_anim_duration,
+									 img_combo_box_anim_speed_changed, img );
+	g_signal_handlers_block_by_func( img->sub_posX, img_text_pos_changed, img );
+	g_signal_handlers_block_by_func( img->sub_posY, img_text_pos_changed, img );
+	g_signal_handlers_block_by_func( img->sub_angle,
+									   img_text_pos_changed, img );
+	g_signal_handlers_block_by_func( img->border_top,
+									   img_subtitle_top_border_toggled, img );
+	g_signal_handlers_block_by_func( img->border_bottom,
+									   img_subtitle_bottom_border_toggled, img );
+	/* Update subtitle text area */
+	if (img->current_slide->subtitle)
+	{
+		if (strstr((const gchar*)img->current_slide->subtitle, "GTKTEXTBUFFERCONTENTS-0001"))
+		{
+			img_text_buffer_deserialize(img->slide_text_buffer,
+										img->current_slide->subtitle,
+										img->current_slide->subtitle_length);
+		}
+		else
+			g_object_set( G_OBJECT( img->slide_text_buffer ), "text", img->current_slide->subtitle, NULL );
+	}	
+
+	/* Update text pattern */
+	pattern_pix = NULL;
+	if (img->current_slide->pattern_filename)
+		pattern_pix = gdk_pixbuf_new_from_file_at_scale( img->current_slide->pattern_filename, 32, 32, TRUE, NULL);
+
+	if (pattern_pix)
+	{
+		tmp_image = gtk_image_new_from_pixbuf(pattern_pix);
+		g_object_unref(pattern_pix);
+	}
+	else
+	{
+		tmp_image = gtk_image_new_from_icon_name("image-x-generic");
+		gtk_image_set_pixel_size(GTK_IMAGE(tmp_image), 20);
+	}
+	gtk_widget_show(tmp_image);
+	gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(img->pattern_image), tmp_image);
+
+	/* Update font button */
+	string = pango_font_description_to_string(img->current_slide->font_desc);	
+	gtk_font_button_set_font_name(GTK_FONT_BUTTON(img->sub_font), string);
+	g_free(string);
+
+	/* Update color button */
+	f_colors = img->current_slide->font_color;
+	color.red   = (gint)( f_colors[0] * 0xffff );
+	color.green = (gint)( f_colors[1] * 0xffff );
+	color.blue  = (gint)( f_colors[2] * 0xffff );
+	gtk_color_button_set_color( GTK_COLOR_BUTTON( img->sub_color ), &color ); 
+	gtk_color_button_set_alpha( GTK_COLOR_BUTTON( img->sub_color ),
+								(gint)(f_colors[3] * 0xffff ) );
+
+    /* Update border color button */
+    f_colors = img->current_slide->font_brdr_color;
+    color.red   = (gint)( f_colors[0] * 0xffff );
+    color.green = (gint)( f_colors[1] * 0xffff );
+    color.blue  = (gint)( f_colors[2] * 0xffff );
+    gtk_color_button_set_color( GTK_COLOR_BUTTON( img->sub_brdr_color ), &color ); 
+    gtk_color_button_set_alpha( GTK_COLOR_BUTTON( img->sub_brdr_color ),
+                                (gint)(f_colors[3] * 0xffff ) );
+                                
+    /* Update background color button */
+    f_colors = img->current_slide->font_bg_color;
+    color.red   = (gint)( f_colors[0] * 0xffff );
+    color.green = (gint)( f_colors[1] * 0xffff );
+    color.blue  = (gint)( f_colors[2] * 0xffff );
+    gtk_color_button_set_color( GTK_COLOR_BUTTON( img->sub_bgcolor ), &color ); 
+    gtk_color_button_set_alpha( GTK_COLOR_BUTTON( img->sub_bgcolor ),
+                                (gint)(f_colors[3] * 0xffff ) );
+                                
+     /* Update border color button */
+    f_colors = img->current_slide->border_color;
+    color.red   = (gint)( f_colors[0] * 0xffff );
+    color.green = (gint)( f_colors[1] * 0xffff );
+    color.blue  = (gint)( f_colors[2] * 0xffff );
+    gtk_color_button_set_color( GTK_COLOR_BUTTON( img->sub_border_color ), &color ); 
+
+	/* Update toggle buttons top/bottom borders */
+	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(img->border_top), img->current_slide->top_border);
+	gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(img->border_bottom), img->current_slide->bottom_border);
+
+	/* Update spinbutton border with*/
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( img->sub_border_width ), img->current_slide->border_width );
+	
+	/* Update animation */
+	gtk_combo_box_set_active( GTK_COMBO_BOX( img->sub_anim ),
+							  img->current_slide->anim_id );
+
+	/* Update duration */
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( img->sub_anim_duration ),
+							  img->current_slide->anim_duration );
+
+	/* Update position */
+	gtk_range_set_value( GTK_RANGE(img->sub_posX), (gdouble) img->current_slide->posX);
+	gtk_range_set_value( GTK_RANGE(img->sub_posY), (gdouble) img->current_slide->posY);
+	gtk_range_set_value( GTK_RANGE(img->sub_angle), (gdouble) img->current_slide->subtitle_angle);
+
+	/* Unblock all handlers */
+	g_signal_handlers_unblock_by_func( img->slide_text_buffer,
+									   img_queue_subtitle_update, img );
+	g_signal_handlers_unblock_by_func( img->sub_font,
+									   img_text_font_set, img );
+	g_signal_handlers_unblock_by_func( img->sub_color,
+									   img_font_color_changed, img );
+    g_signal_handlers_unblock_by_func( img->sub_brdr_color,
+                                       img_font_brdr_color_changed, img );
+	g_signal_handlers_unblock_by_func( img->sub_bgcolor,
+                                       img_font_bg_color_changed, img );
+	g_signal_handlers_unblock_by_func( img->sub_border_color,
+                                       img_sub_border_color_changed, img );                                       
+	g_signal_handlers_unblock_by_func( img->sub_border_width,
+                                     img_sub_border_width_changed, img );  
+	g_signal_handlers_unblock_by_func( img->sub_anim,
+									   img_text_anim_set, img );
+	g_signal_handlers_unblock_by_func( img->sub_anim_duration,
+									   img_combo_box_anim_speed_changed, img );
+	g_signal_handlers_unblock_by_func( img->sub_posX,
+									   img_text_pos_changed, img );
+	g_signal_handlers_unblock_by_func( img->sub_posY,
+									   img_text_pos_changed, img );
+	g_signal_handlers_unblock_by_func( img->sub_angle,
+									   img_text_pos_changed, img );
+	g_signal_handlers_unblock_by_func( img->border_top,
+									   img_subtitle_top_border_toggled, img );
+	g_signal_handlers_unblock_by_func( img->border_bottom,
+									   img_subtitle_bottom_border_toggled, img );								   								   
+}
+
+void
+img_goto_prev_point( GtkButton         * UNUSED(button),
+					 img_window_struct *img )
+{
+	if( img->current_slide && img->current_slide->no_points )
+	{
+		img->current_slide->cur_point =
+				CLAMP( img->current_slide->cur_point - 1,
+					   0, img->current_slide->no_points - 1 );
+
+		img_update_stop_display( img, TRUE );
+	}
+}
+
+void
+img_goto_next_point( GtkButton         * UNUSED(button),
+					 img_window_struct *img )
+{
+	if( img->current_slide && img->current_slide->no_points )
+	{
+		img->current_slide->cur_point =
+				CLAMP( img->current_slide->cur_point + 1,
+					   0, img->current_slide->no_points - 1 );
+
+		img_update_stop_display( img, TRUE );
+	}
+}
+
+void
+img_goto_point ( GtkEntry          *entry,
+				 img_window_struct *img )
+{
+	const gchar *string;
+	gint         number;
+
+	string = gtk_entry_get_text( entry );
+	number = (gint)strtol( string, NULL, 10 );
+
+	if( img->current_slide && img->current_slide->no_points )
+	{
+		img->current_slide->cur_point =
+				CLAMP( number - 1, 0, img->current_slide->no_points - 1 );
+
+		img_update_stop_display( img, TRUE );
+	}
+}
+
+
+void
+img_calc_current_ken_point( ImgStopPoint *res,
+							ImgStopPoint *from,
+							ImgStopPoint *to,
+							gdouble       progress,
+							gint          mode )
+{
+	gdouble fracx = 0; /* Factor for x offset */
+	gdouble fracy = 0; /* Factor for y offset */
+	gdouble fracz = 0; /* Factor for zoom */
+
+	switch( mode )
+	{
+		case( 0 ): /* Linear mode */
+			fracx = progress;
+			fracy = progress;
+			fracz = progress;
+			break;
+
+		case( 1 ): /* Acceleration mode */
+			break;
+
+		case( 2 ): /* Deceleration mode */
+			break;
+	}
+
+	res->offx = from->offx * ( 1 - fracx ) + to->offx * fracx;
+	res->offy = from->offy * ( 1 - fracy ) + to->offy * fracy;
+	res->zoom = from->zoom * ( 1 - fracz ) + to->zoom * fracz;
+}
+
+void img_clipboard_cut_copy_operation(img_window_struct *img, ImgClipboardMode mode)
+{
+	GdkClipboard *img_clipboard;
+	GdkContentProvider *provider;
+	GBytes *marker;
+	GList *selected = NULL;
+
+	selected = gtk_icon_view_get_selected_items(GTK_ICON_VIEW(img->active_icon));
+	if (selected == NULL)
+		return;
+
+	/* Let's delete the GList if the user chooses Cut/Copy again instead of Paste */
+	if (img->selected_paths)
+	{
+		GList *node17;
+		for(node17 = img->selected_paths;node17 != NULL;node17 = node17->next) {
+			gtk_tree_path_free(node17->data);
+		}
+		g_list_free (img->selected_paths);
+	}
+	img->selected_paths = selected;
+	img->clipboard_mode = mode;
+
+	/* The selected slides stay in img->selected_paths; the clipboard only
+	 * carries a private marker so that Paste knows whether our content is
+	 * still the current one. */
+	img_clipboard = gdk_display_get_clipboard (gdk_display_get_default ());
+	marker = g_bytes_new_static ("photeko", 7);
+	provider = gdk_content_provider_new_for_bytes (IMG_INFO_LIST_MIME, marker);
+	g_bytes_unref (marker);
+	gdk_clipboard_set_content (img_clipboard, provider);
+	g_object_unref (provider);
+}
+
+gboolean img_clipboard_has_slides (void)
+{
+	GdkClipboard *clipboard = gdk_display_get_clipboard (gdk_display_get_default ());
+
+	return gdk_content_formats_contain_mime_type (gdk_clipboard_get_formats (clipboard),
+												  IMG_INFO_LIST_MIME);
+}
+
+void
+img_add_empty_slide( GtkMenuItem       *item,
+					 img_window_struct *img )
+{
+	/* This structure retains values across invocations */
+	ImgEmptySlide slide = { { 0, 0, 0 },         /* Start color */
+								   { 1, 1, 1 },         /* Stop color */
+								   { 0, 0 },            /* Start point (l) */
+								   { -1, 0 },           /* Stop point (l) */
+								   { 0, 0 },            /* Start point (r) */
+								   { 0, 0 },            /* Stop point (r) */
+								   0,                   /* Drag */
+								   0,                   /* Gradient type */
+								   NULL,                /* Color button */
+								   NULL,                /* Preview area */
+							{ NULL, NULL, NULL, NULL }, /* Radio buttons */
+								   NULL,				/* Cairo context */
+								   1.0,					/* Fade alpha value */
+								   0
+								 }; 
+
+	GList *where_to_insert = NULL;
+	GtkWidget *dialog,
+			  *vbox,
+			  *frame,
+			  *table,
+			  *radio1,
+			  *radio2,
+			  *radio3,
+			  *radio4,
+			  *color1,
+			  *color2,
+			  *preview,
+			  *hbox;
+	GdkColor   color;
+	gint       i, w, h, pos;
+
+	w = img->video_size[0] / 2;
+	h = img->video_size[1] / 2;
+
+	if (GTK_WIDGET(item) == img->edit_empty_slide)
+	{
+		/* Let's copy the existing empty slide
+		 * values in the empty slide struct so
+		 * the preview dialog area shows the settings
+		 * user applied when creating the empty one */
+		slide.gradient = img->current_slide->gradient;
+		slide.c_start[0] = img->current_slide->g_start_color[0];
+		slide.c_start[1] = img->current_slide->g_start_color[1];
+		slide.c_start[2] = img->current_slide->g_start_color[2];
+		
+		slide.c_stop[0] = img->current_slide->g_stop_color[0];
+		slide.c_stop[1] = img->current_slide->g_stop_color[1];
+		slide.c_stop[2] = img->current_slide->g_stop_color[2];
+		
+		if (slide.gradient < 2) /* solid and linear */
+		{
+			slide.pl_start[0] = img->current_slide->g_start_point[0] * w;
+			slide.pl_start[1] = img->current_slide->g_start_point[1] * h;
+			slide.pl_stop[0]  = img->current_slide->g_stop_point[0] * w;
+			slide.pl_stop[1]  = img->current_slide->g_stop_point[1] * h;
+		}
+		else /* radial */
+		{
+			slide.pr_start[0] = img->current_slide->g_start_point[0] * w;
+			slide.pr_start[1] = img->current_slide->g_start_point[1] * h;
+			slide.pr_stop[0]  = img->current_slide->g_stop_point[0] * w;
+			slide.pr_stop[1]  = img->current_slide->g_stop_point[1] * h;
+		}
+	}
+	dialog = gtk_dialog_new_with_buttons(
+					GTK_WIDGET(item) == img->edit_empty_slide ? _("Edit empty slide") : _("Create empty slide"),
+					GTK_WINDOW( img->photeko_window ),
+					GTK_DIALOG_MODAL,
+					"_Cancel", GTK_RESPONSE_CANCEL,
+					"_OK", GTK_RESPONSE_ACCEPT,
+					NULL );
+
+	vbox = gtk_dialog_get_content_area( GTK_DIALOG( dialog ) );
+	
+	frame = gtk_frame_new( _("Empty slide options:") );
+	gtk_box_pack_start( GTK_BOX( vbox ), frame, TRUE, TRUE, 5 );
+	gtk_container_set_border_width( GTK_CONTAINER( frame ), 5 );
+
+	hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+	gtk_container_add( GTK_CONTAINER( frame ), hbox );
+
+	table = gtk_table_new( 6, 2, TRUE );
+	gtk_box_pack_start( GTK_BOX( hbox ), table, FALSE, FALSE, 10 );
+
+	radio1 = gtk_radio_button_new_with_mnemonic( NULL, _("_Solid color") );
+	gtk_table_attach( GTK_TABLE( table ), radio1, 0, 2, 0, 1,
+					  GTK_FILL, GTK_FILL, 0, 0 );
+	slide.radio[0] = radio1;
+
+	radio2 = gtk_radio_button_new_with_mnemonic_from_widget(
+				GTK_RADIO_BUTTON( radio1 ), _("_Linear gradient") );
+	gtk_table_attach( GTK_TABLE( table ), radio2, 0, 2, 1, 2,
+					  GTK_FILL, GTK_FILL, 0, 0 );
+	slide.radio[1] = radio2;
+
+	radio3 = gtk_radio_button_new_with_mnemonic_from_widget(
+				GTK_RADIO_BUTTON( radio1 ), _("_Radial gradient") );
+	gtk_table_attach( GTK_TABLE( table ), radio3, 0, 2, 2, 3,
+					  GTK_FILL, GTK_FILL, 0, 0 );
+	slide.radio[2] = radio3;
+	
+	radio4 = gtk_radio_button_new_with_mnemonic_from_widget(
+				GTK_RADIO_BUTTON( radio1 ), _("_Fade gradient") );
+	gtk_table_attach( GTK_TABLE( table ), radio4, 0, 2, 3, 4,
+					  GTK_FILL, GTK_FILL, 0, 0 );
+	slide.radio[3] = radio4;
+
+	gtk_toggle_button_set_active(
+			GTK_TOGGLE_BUTTON( slide.radio[slide.gradient] ), TRUE );
+
+	for( i = 0; i < 4; i++ )
+		g_signal_connect( G_OBJECT( slide.radio[i] ), "toggled",
+						  G_CALLBACK( img_gradient_toggled ), &slide );
+
+	color.red   = (gint)( slide.c_start[0] * 0xffff );
+	color.green = (gint)( slide.c_start[1] * 0xffff );
+	color.blue  = (gint)( slide.c_start[2] * 0xffff );
+	color1 = gtk_color_button_new_with_color( &color );
+	gtk_table_attach( GTK_TABLE( table ), color1, 0, 1, 4, 5,
+					  GTK_FILL, GTK_FILL, 0, 0 );
+	g_signal_connect( G_OBJECT( color1 ), "color-set",
+					  G_CALLBACK( img_gradient_color_set ), &slide );
+
+	color.red   = (gint)( slide.c_stop[0] * 0xffff );
+	color.green = (gint)( slide.c_stop[1] * 0xffff );
+	color.blue  = (gint)( slide.c_stop[2] * 0xffff );
+	color2 = gtk_color_button_new_with_color( &color );
+	gtk_table_attach( GTK_TABLE( table ), color2, 1, 2, 4, 5,
+					  GTK_FILL, GTK_FILL, 0, 0 );
+	gtk_widget_set_sensitive( color2, (gboolean)slide.gradient );
+	g_signal_connect( G_OBJECT( color2 ), "color-set",
+					  G_CALLBACK( img_gradient_color_set ), &slide );
+
+	preview = gtk_drawing_area_new();
+	gtk_widget_set_size_request( preview, w, h );
+	gtk_widget_set_hexpand( preview, TRUE );
+	gtk_drawing_area_set_draw_func( GTK_DRAWING_AREA( preview ),
+									img_gradient_draw, &slide, NULL );
+	{
+		GtkGesture *drag = gtk_gesture_drag_new();
+
+		gtk_gesture_single_set_button( GTK_GESTURE_SINGLE( drag ), GDK_BUTTON_PRIMARY );
+		g_signal_connect( drag, "drag-begin",  G_CALLBACK( img_gradient_press ),   &slide );
+		g_signal_connect( drag, "drag-update", G_CALLBACK( img_gradient_move ),    &slide );
+		g_signal_connect( drag, "drag-end",    G_CALLBACK( img_gradient_release ), &slide );
+		gtk_widget_add_controller( preview, GTK_EVENT_CONTROLLER( drag ) );
+	}
+
+	/* Show all */
+	gtk_widget_show_all( dialog );
+
+	/* Fill internal structure */
+	slide.color2 = color2;
+	slide.preview = preview;
+	if( slide.pl_stop[0] < 0 )
+	{
+		slide.pl_stop[0] = (gdouble)w;
+		slide.pl_stop[1] = (gdouble)h;
+		slide.pr_start[0] = w * 0.5;
+		slide.pr_start[1] = h * 0.5;
+	}
+
+	if( gtk_dialog_run( GTK_DIALOG( dialog ) ) == GTK_RESPONSE_ACCEPT )
+	{
+		GtkTreeIter   iter;
+		slide_struct *slide_info;
+		GdkPixbuf    *thumb, *pix;
+		GtkTreeModel *model;
+		gchar		 *path;
+
+		if (GTK_WIDGET(item) == img->edit_empty_slide)
+			slide_info = img->current_slide;
+		else
+			slide_info = img_create_new_slide();
+
+		if (slide.gradient == 3)
+			path = "10:0";
+		else
+			path = "0";
+
+		/* Set the transition type to Misc Cross Fade or to None */
+		g_signal_handlers_block_by_func(img->transition_type, (gpointer)img_combo_box_transition_type_changed, img);
+		{
+			GtkTreeIter   iter;
+			GtkTreeModel *model;
+
+			model = gtk_combo_box_get_model( GTK_COMBO_BOX( img->transition_type ) );
+			gtk_tree_model_get_iter_from_string( model, &iter, path );
+			gtk_combo_box_set_active_iter(GTK_COMBO_BOX(img->transition_type), &iter );
+		}
+		g_signal_handlers_unblock_by_func(img->transition_type, (gpointer)img_combo_box_transition_type_changed, img);
+
+		if( slide_info )
+		{
+			gdouble p_start[2],
+					p_stop[2];
+
+			/* Convert gradient points into relative offsets (this enables us to
+			 * scale gradient on any surface size) */
+			if( slide.gradient == 0 || slide.gradient == 1 || slide.gradient == 3 ) /* Solid, linear and fade */
+			{
+				p_start[0] = slide.pl_start[0] / w;
+				p_start[1] = slide.pl_start[1] / h;
+				p_stop[0] = slide.pl_stop[0] / w;
+				p_stop[1] = slide.pl_stop[1] / h;
+			}
+			else /* Radial gradient */
+			{
+				p_start[0] = slide.pr_start[0] / w;
+				p_start[1] = slide.pr_start[1] / h;
+				p_stop[0]  = slide.pr_stop[0]  / w;
+				p_stop[1]  = slide.pr_stop[1]  / h;
+			}
+
+			/* Update slide info */
+			img_set_slide_gradient_info( slide_info, slide.gradient,
+										 slide.c_start, slide.c_stop,
+										 p_start, p_stop );
+
+			/* Create thumbnail */
+			img_scale_gradient( slide.gradient, p_start, p_stop,
+								slide.c_start, slide.c_stop,
+								88, 49,
+								&thumb, NULL );
+
+			/* If a slide is selected, add the empty slide after it */
+			where_to_insert	= gtk_icon_view_get_selected_items(GTK_ICON_VIEW(img->active_icon));
+			if (where_to_insert)
+			{
+				pos = gtk_tree_path_get_indices(where_to_insert->data)[0]+1;
+				/* Add empty slide */
+				if (GTK_WIDGET(item) != img->edit_empty_slide)
+				{
+					pix = img_set_fade_gradient(img, slide.gradient, slide_info);
+					gtk_list_store_insert_with_values(img->thumbnail_model, &iter,
+													pos,
+													0, thumb,
+													1, slide_info,
+													2, pix,
+													3, FALSE,
+													-1 );
+				}
+				else
+				{
+					/* Edit empty slide */
+					pix = img_set_fade_gradient(img, slide.gradient, slide_info);
+					model =	GTK_TREE_MODEL( img->thumbnail_model );
+					gtk_tree_model_get_iter(model, &iter, where_to_insert->data);
+					gtk_list_store_set(img->thumbnail_model, &iter,
+													0, thumb,
+													1, slide_info,
+													2, pix,
+													3, slide_info->subtitle ? TRUE : FALSE,
+													-1 );
+					/* Update gradient in image area */
+					img_scale_gradient( slide.gradient,
+								slide_info->g_start_point,
+								slide_info->g_stop_point,
+								slide_info->g_start_color,
+								slide_info->g_stop_color,
+								img->video_size[0],
+								img->video_size[1],
+								NULL,
+								&img->current_image );
+				}
+				GList *node18;
+				for(node18 = where_to_insert;node18 != NULL;node18 = node18->next) {
+					gtk_tree_path_free(node18->data);
+				}
+				g_list_free (where_to_insert);
+			}
+			else
+			{
+				/* Add empty slide */
+				if (GTK_WIDGET(item) != img->edit_empty_slide)
+				{
+					pix = img_set_fade_gradient(img, slide.gradient, slide_info);
+					gtk_list_store_append( img->thumbnail_model, &iter );
+					gtk_list_store_set(img->thumbnail_model, &iter, 0, thumb, 1, slide_info, 2, pix, 3, FALSE, -1 );
+				}
+			}
+				
+			if (GTK_WIDGET(item) != img->edit_empty_slide)
+			{
+				img->slides_nr++;
+				img_set_total_slideshow_duration( img );
+				img_select_nth_slide( img, img->slides_nr );
+			}
+			g_object_unref( G_OBJECT( thumb ) );
+		}
+	img_taint_project(img);
+	gtk_widget_queue_draw(img->image_area);
+	}
+	gtk_widget_destroy( dialog );
+}
+
+static void
+img_gradient_toggled( GtkToggleButton *button,
+					  ImgEmptySlide   *slide )
+{
+	GtkWidget *widget = GTK_WIDGET( button );
+	gint       i;
+
+	if( ! gtk_toggle_button_get_active( button ) )
+		return;
+
+	for( i = 0; widget != slide->radio[i]; i++ )
+		;
+
+	slide->gradient = i;
+
+	gtk_widget_set_sensitive( slide->color2, (gboolean)i );
+
+	if (i == 3)
+	{
+		if (slide->source > 0)
+			g_source_remove(slide->source);
+		slide->source = g_timeout_add( 2000 * 0.01, (GSourceFunc)img_fade_gradient_decrease_alpha, slide );
+	}
+	gtk_widget_queue_draw( slide->preview );
+}
+
+static gboolean
+img_fade_gradient_decrease_alpha(ImgEmptySlide *slide)
+{
+	if (slide->gradient != 3)
+		return FALSE;
+
+	slide->alpha -= 0.01;
+	
+	if (slide->alpha <= 0)
+	{
+		slide->alpha = 1.0;
+		slide->source = 0;
+		return FALSE;
+	}
+	gtk_widget_queue_draw(slide->preview);
+	return TRUE;
+}
+
+static void
+img_gradient_color_set( GtkColorButton *button,
+						ImgEmptySlide  *slide )
+{
+	GdkColor  color;
+	gdouble  *my_color;
+
+	gtk_color_button_get_color( button, &color );
+
+	if( (GtkWidget *)button == slide->color2 )
+		my_color = slide->c_stop;
+	else
+		my_color = slide->c_start;
+
+	my_color[0] = (gdouble)color.red   / 0xffff;
+	my_color[1] = (gdouble)color.green / 0xffff;
+	my_color[2] = (gdouble)color.blue  / 0xffff;
+
+	gtk_widget_queue_draw( slide->preview );
+}
+
+static void
+img_gradient_draw( GtkDrawingArea * UNUSED(area),
+				   cairo_t        *cr,
+				   int             UNUSED(width),
+				   int             UNUSED(height),
+				   gpointer        data )
+{
+	ImgEmptySlide   *slide = data;
+	cairo_pattern_t *pattern;
+	gdouble          radius, diffx, diffy;
+
+	switch( slide->gradient )
+	{
+		case 0:
+			cairo_set_source_rgb( cr, slide->c_start[0],
+									  slide->c_start[1],
+									  slide->c_start[2] );
+			cairo_paint( cr );
+			break;
+
+		case 1:
+			pattern = cairo_pattern_create_linear( slide->pl_start[0],
+												   slide->pl_start[1],
+												   slide->pl_stop[0],
+												   slide->pl_stop[1] );
+			cairo_pattern_add_color_stop_rgb( pattern, 0,
+											  slide->c_start[0],
+											  slide->c_start[1],
+											  slide->c_start[2] );
+			cairo_pattern_add_color_stop_rgb( pattern, 1,
+											  slide->c_stop[0],
+											  slide->c_stop[1],
+											  slide->c_stop[2] );
+			cairo_set_source( cr, pattern );
+			cairo_paint( cr );
+			cairo_pattern_destroy( pattern );
+
+			/* Paint indicators */
+			cairo_rectangle( cr, slide->pl_start[0] - 7,
+								 slide->pl_start[1] - 7,
+								 8, 8 );
+			cairo_rectangle( cr, slide->pl_stop[0] - 7,
+								 slide->pl_stop[1] - 7,
+								 8, 8 );
+			cairo_set_source_rgb( cr, 0, 0, 0 );
+			cairo_stroke_preserve( cr );
+			cairo_set_source_rgb( cr, 1, 1, 1 );
+			cairo_fill( cr );
+			break;
+
+		case 2:
+			diffx = ABS( slide->pr_start[0] - slide->pr_stop[0] );
+			diffy = ABS( slide->pr_start[1] - slide->pr_stop[1] );
+			radius = sqrt( pow( diffx, 2 ) + pow( diffy, 2 ) );
+			pattern = cairo_pattern_create_radial( slide->pr_start[0],
+												   slide->pr_start[1],
+												   0,
+												   slide->pr_start[0],
+												   slide->pr_start[1],
+												   radius );
+			cairo_pattern_add_color_stop_rgb( pattern, 0,
+											  slide->c_start[0],
+											  slide->c_start[1],
+											  slide->c_start[2] );
+			cairo_pattern_add_color_stop_rgb( pattern, 1,
+											  slide->c_stop[0],
+											  slide->c_stop[1],
+											  slide->c_stop[2] );
+			cairo_set_source( cr, pattern );
+			cairo_paint( cr );
+			cairo_pattern_destroy( pattern );
+
+			/* Paint indicators */
+			cairo_rectangle( cr, slide->pr_start[0] - 7,
+								 slide->pr_start[1] - 7,
+								 8, 8 );
+			cairo_rectangle( cr, slide->pr_stop[0] - 7,
+								 slide->pr_stop[1] - 7,
+								 8, 8 );
+			cairo_set_source_rgb( cr, 0, 0, 0 );
+			cairo_stroke_preserve( cr );
+			cairo_set_source_rgb( cr, 1, 1, 1 );
+			cairo_fill( cr );
+			break;
+
+		case 3:
+		cairo_set_source_rgb(cr,	slide->c_stop[0],
+									slide->c_stop[1],
+									slide->c_stop[2] );
+		cairo_paint( cr );
+	
+		cairo_set_source_rgb(cr, 	slide->c_start[0],
+									slide->c_start[1],
+									slide->c_start[2] ); 
+		cairo_paint_with_alpha(cr, slide->alpha);
+		if (slide->source == 0)
+			slide->source = g_timeout_add( 2000 * 0.01, (GSourceFunc)img_fade_gradient_decrease_alpha, slide );
+		break;
+	}
+}
+
+static void
+img_gradient_press( GtkGestureDrag * UNUSED(gesture),
+					gdouble         x,
+					gdouble         y,
+					ImgEmptySlide  *slide )
+{
+	switch( slide->gradient )
+	{
+		case 1:
+			if( x < ( slide->pl_start[0] + 8 ) &&
+				x > ( slide->pl_start[0] - 8 ) &&
+				y < ( slide->pl_start[1] + 8 ) &&
+				y > ( slide->pl_start[1] - 8 ) )
+			{
+				slide->drag = 1;
+			}
+			else if( x < ( slide->pl_stop[0] + 8 ) &&
+					 x > ( slide->pl_stop[0] - 8 ) &&
+					 y < ( slide->pl_stop[1] + 8 ) &&
+					 y > ( slide->pl_stop[1] - 8 ) )
+			{
+				slide->drag = 2;
+			}
+			break;
+
+		case 2:
+			if( x < ( slide->pr_start[0] + 8 ) &&
+				x > ( slide->pr_start[0] - 8 ) &&
+				y < ( slide->pr_start[1] + 8 ) &&
+				y > ( slide->pr_start[1] - 8 ) )
+			{
+				slide->drag = 1;
+			}
+			else if( x < ( slide->pr_stop[0] + 8 ) &&
+					 x > ( slide->pr_stop[0] - 8 ) &&
+					 y < ( slide->pr_stop[1] + 8 ) &&
+					 y > ( slide->pr_stop[1] - 8 ) )
+			{
+				slide->drag = 2;
+			}
+			break;
+	}
+}
+
+static void
+img_gradient_release( GtkGestureDrag * UNUSED(gesture),
+					  gdouble         UNUSED(offset_x),
+					  gdouble         UNUSED(offset_y),
+					  ImgEmptySlide  *slide )
+{
+	slide->drag = 0;
+}
+
+static void
+img_gradient_move( GtkGestureDrag *gesture,
+				   gdouble         offset_x,
+				   gdouble         offset_y,
+				   ImgEmptySlide  *slide )
+{
+	gdouble sx, sy, x, y;
+	gint    w, h;
+
+	if( ! slide->drag )
+		return;
+
+	gtk_gesture_drag_get_start_point( gesture, &sx, &sy );
+	x = sx + offset_x;
+	y = sy + offset_y;
+	w = gtk_widget_get_width( slide->preview );
+	h = gtk_widget_get_height( slide->preview );
+
+	switch( slide->gradient )
+	{
+		case 1:
+			if( slide->drag == 1 )
+			{
+				slide->pl_start[0] = CLAMP( x, 0, w );
+				slide->pl_start[1] = CLAMP( y, 0, h );
+			}
+			else
+			{
+				slide->pl_stop[0] = CLAMP( x, 0, w );
+				slide->pl_stop[1] = CLAMP( y, 0, h );
+			}
+			break;
+
+		case 2:
+			if( slide->drag == 1 )
+			{
+				slide->pr_start[0] = CLAMP( x, 0, w );
+				slide->pr_start[1] = CLAMP( y, 0, h );
+			}
+			else
+			{
+				slide->pr_stop[0] = CLAMP( x, 0, w );
+				slide->pr_stop[1] = CLAMP( y, 0, h );
+			}
+			break;
+	}
+	gtk_widget_queue_draw( slide->preview );
+}
+
+gboolean
+img_save_window_settings( img_window_struct *img )
+{
+	GKeyFile *kf;
+	gchar    *group = "Interface settings";
+	gchar    *rc_file, *rc_path, *contents;
+	int       w, h, g, f; /* Width, height, gutter, flags */
+	gboolean  max;
+
+	gtk_window_get_size( GTK_WINDOW( img->photeko_window ), &w, &h );
+	g = gtk_paned_get_position( GTK_PANED( img->paned ) );
+	f = 0;
+	max = gtk_window_is_maximized( GTK_WINDOW( img->photeko_window ) );
+
+	/* If window is maximized, store sizes that are a bit smaller than full
+	 * screen, else making window non-fullscreen will have no effect. */
+	if( max )
+	{
+		w -= 100;
+		h -= 100;
+	}
+
+	kf = g_key_file_new();
+	g_key_file_set_integer( kf, group, "width",   w );
+	g_key_file_set_integer( kf, group, "height",  h );
+	g_key_file_set_integer( kf, group, "gutter",  g );
+	g_key_file_set_integer( kf, group, "mode",    img->mode );
+	g_key_file_set_double(  kf, group, "zoom_p",  img->image_area_zoom );
+	g_key_file_set_double(  kf, group, "zoom_o",  img->overview_zoom );
+	g_key_file_set_boolean( kf, group, "max",     max );
+	g_key_file_set_integer( kf, group, "preview", img->preview_fps );
+
+	rc_path = g_build_filename( g_get_home_dir(), ".config",
+								"photeko", NULL );
+	rc_file = g_build_filename( rc_path, "photekorc", NULL );
+	contents = g_key_file_to_data( kf, NULL, NULL );
+	g_key_file_free( kf );
+
+	g_mkdir_with_parents( rc_path, S_IRWXU );
+	g_file_set_contents( rc_file, contents, -1, NULL );
+
+	g_free( contents );
+	g_free( rc_file );
+	g_free( rc_path );
+
+	return( FALSE );
+}
+
+gboolean
+img_load_window_settings( img_window_struct *img )
+{
+	GKeyFile *kf;
+	gchar    *group = "Interface settings";
+	gchar    *rc_file;
+	int       w, h, g, m; /* Width, height, gutter, mode */
+	gboolean  max;
+
+	rc_file = g_build_filename( g_get_home_dir(), ".config",
+								"photeko", "photekorc", NULL );
+	if( ! g_file_test( rc_file, G_FILE_TEST_EXISTS ) )
+	{
+		/* First run after the rename: reuse the Imagination settings */
+		g_free( rc_file );
+		rc_file = g_build_filename( g_get_home_dir(), ".config",
+									"imagination", "imaginationrc", NULL );
+		if( ! g_file_test( rc_file, G_FILE_TEST_EXISTS ) )
+		{
+			g_free( rc_file );
+			return( FALSE );
+		}
+	}
+
+	kf = g_key_file_new();
+	g_key_file_load_from_file( kf, rc_file, G_KEY_FILE_NONE, NULL );
+
+	w                    = g_key_file_get_integer( kf, group, "width",   NULL );
+	h                    = g_key_file_get_integer( kf, group, "height",  NULL );
+	g                    = g_key_file_get_integer( kf, group, "gutter",  NULL );
+	m                    = g_key_file_get_integer( kf, group, "mode",    NULL );
+	img->image_area_zoom = g_key_file_get_double(  kf, group, "zoom_p",  NULL );
+	img->overview_zoom   = g_key_file_get_double(  kf, group, "zoom_o",  NULL );
+	max                  = g_key_file_get_boolean( kf, group, "max",     NULL );
+
+	/* New addition to environment settings */
+	img->preview_fps     = g_key_file_get_integer( kf, group, "preview", NULL );
+	if( ! img->preview_fps )
+		img->preview_fps = PREVIEW_FPS_DEFAULT;
+
+	g_key_file_free( kf );
+
+	/* Update mode */
+	img->mode = - 1;
+	
+	img_switch_mode( img, m );
+	if (m == 0)
+		gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (img->menu_preview_mode), TRUE);
+	else
+		gtk_check_menu_item_set_active (GTK_CHECK_MENU_ITEM (img->menu_overview_mode), TRUE);
+	/* Update window size and gutter position */
+	gtk_window_set_default_size( GTK_WINDOW( img->photeko_window ), w, h );
+	gtk_paned_set_position( GTK_PANED( img->paned ), g );
+	if( max )
+		gtk_window_maximize( GTK_WINDOW( img->photeko_window ) );
+
+	/* Update zoom display */
+	img_image_area_update_size( img );
+	g_object_set( img->over_cell, "zoom", img->overview_zoom, NULL );
+
+	return( TRUE );
+}
+
+void
+img_set_window_default_settings( img_window_struct *img )
+{
+	img->image_area_zoom = 1.0;
+	img->overview_zoom = 1.0;
+	img->preview_fps = PREVIEW_FPS_DEFAULT;
+
+	/* Update mode */
+	img->mode = - 1;
+	img_switch_mode( img, 0 );
+
+	/* Update window size and gutter position */
+	gtk_window_set_default_size( GTK_WINDOW( img->photeko_window ),
+								 1280, 780 );
+	gtk_paned_set_position( GTK_PANED( img->paned ), 840 );
+}
+
+static void img_reset_rotation_flip( slide_struct *slide) {
+    gchar *filename = g_strdup( slide->o_filename );
+    img_slide_set_p_filename(slide, filename);
+    slide->angle = 0;
+    slide->flipped = FALSE;
+}
+
+void
+img_rotate_flip_slide( slide_struct   *slide,
+				  ImgAngle        angle,
+				  gboolean        flipped,
+				  GtkProgressBar *progress )
+{
+	/* If this slide is gradient, do nothing */
+	if( ! slide->o_filename )
+		return;
+
+	/* The blur belongs to the picture as it was: turn it off before rotating */
+	img_blur_undo( slide );
+
+	/* If the angle is ANGLE_0 and the image is not flipped, then simply
+	 * copy original filename into rotated filename. */
+	if( (!angle) && (!flipped) )
+	{
+	    img_reset_rotation_flip(slide);
+	    return;
+	}
+	GdkPixbuf *image;
+	gint       handle;
+	gboolean   ok;
+	GError    *error = NULL;
+
+	// load file
+	image = gdk_pixbuf_new_from_file( slide->o_filename, &error );
+	if (!image) {
+		g_message( "%s.", error->message );
+		g_error_free( error );
+		img_reset_rotation_flip(slide);
+		return;
+	}
+
+	GdkPixbuf *processed = NULL;
+
+	// do the rotation, flipping
+	if (angle) {
+	    if( progress )
+		    processed = img_rotate_pixbuf( image, progress, angle );
+	    else
+		    processed = gdk_pixbuf_rotate_simple( image, angle * 90 );
+	    g_object_unref(image);
+	    image = processed;
+	}
+	if (flipped) {
+	    processed = gdk_pixbuf_flip(image, TRUE);
+	    g_object_unref(image);
+	}
+
+	// save result
+	gchar *filename;
+	handle = g_file_open_tmp( "img-XXXXXX.jpg", &filename, NULL );
+	close( handle );
+	ok = gdk_pixbuf_save( processed, filename, "jpeg", &error, NULL );
+	g_object_unref( processed );
+	if( !ok )
+	{
+		g_message( "%s.", error->message );
+		g_error_free( error );
+		g_free( filename );
+		img_reset_rotation_flip(slide);
+		return;
+	}
+	/* Delete any temporary image that is present from previous rotation */
+	img_slide_set_p_filename(slide, filename);
+	slide->angle = angle;
+	slide->flipped = flipped;
+}
+
+void
+img_notebook_switch_page (GtkNotebook       * UNUSED(notebook),
+                          gpointer           UNUSED(opaque),
+                          guint              page_num,
+                          img_window_struct *img)
+{
+    /* When message page is viewed, set it back to black */
+    if (page_num == (unsigned)img->message_page)
+    {
+        PangoAttrList *   pango_list = pango_attr_list_new();
+        PangoAttribute *  pango_attr = pango_attr_weight_new (PANGO_WEIGHT_NORMAL);
+        pango_attr_list_insert(pango_list, pango_attr);
+        gtk_label_set_attributes(GTK_LABEL(img->message_label), pango_list);
+        pango_attr_list_unref (pango_list);
+    }
+}
+
+void img_align_text_horizontally_vertically(GtkMenuItem *item, img_window_struct *img)
+{
+	cairo_t	*cr;
+	cairo_surface_t *surface;
+
+	gboolean centerX = FALSE, centerY = FALSE;
+
+	/* The subtitle is measured on an off-screen surface the size of the
+	 * preview area (the widget is repainted by queue_draw below). */
+	surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32,
+					MAX(1, gtk_widget_get_width(img->image_area)),
+					MAX(1, gtk_widget_get_height(img->image_area)));
+	cr = cairo_create(surface);
+	
+	if (GTK_WIDGET(item) == img->x_justify)
+	{
+		centerX = TRUE;
+		centerY = FALSE;
+	}
+	else if (GTK_WIDGET(item) == img->y_justify)
+	{
+		centerX = FALSE;
+		centerY = TRUE;
+	}
+	else
+	{	
+		img->current_slide->subtitle_angle = 0;
+		gtk_range_set_value( GTK_RANGE(img->sub_angle), 0);
+	}
+
+	img_render_subtitle( img,
+								 cr,
+								 img->image_area_zoom,
+								 img->current_slide->posX,
+								 img->current_slide->posY,
+								 img->current_slide->subtitle_angle,
+								 img->current_slide->alignment,
+								 img->current_point.zoom,
+								 img->current_point.offx,
+								 img->current_point.offy,
+								 centerX,
+								 centerY,
+								 1.0 );
+	
+	gtk_widget_queue_draw(img->image_area);
+
+	cairo_destroy(cr);
+	cairo_surface_destroy(surface);
+	
+	img_taint_project(img);
+}
+
+void
+img_pattern_clicked(GtkMenuItem * UNUSED(item),
+					img_window_struct *img)
+{
+	GtkWidget		*fc;
+	GtkWidget		*tmp_image;
+	gchar			*filename;
+	gint			response;
+	GtkFileFilter	*png_filter;
+	GError			*error = NULL;
+	GdkPixbuf		*pattern_pix;
+
+	fc = gtk_file_chooser_dialog_new (_("Please choose a PNG file"),
+							GTK_WINDOW (img->photeko_window),
+							GTK_FILE_CHOOSER_ACTION_OPEN,
+							"_Cancel",
+							GTK_RESPONSE_CANCEL,
+							"_Open",
+							GTK_RESPONSE_ACCEPT,
+							NULL);
+
+	/*if (img->project_current_dir)
+		gtk_file_chooser_set_current_folder(GTK_FILE_CHOOSER(fc),img->project_current_dir);*/
+
+	/* Image files filter */
+	png_filter = gtk_file_filter_new ();
+	gtk_file_filter_set_name(png_filter,_("PNG files"));
+	gtk_file_filter_add_pattern( png_filter, "*.png" );
+	gtk_file_filter_add_pattern( png_filter, "*.PNG" );
+	gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(fc),png_filter);
+
+	/* Delete pattern button (GTK 4 file choosers have no extra widget, so it
+	 * is a regular dialog button with its own response id). */
+	gtk_dialog_add_button (GTK_DIALOG (fc), _("Delete current pattern"), IMG_RESPONSE_DELETE_PATTERN);
+
+	response = gtk_dialog_run (GTK_DIALOG (fc));
+	if (response == IMG_RESPONSE_DELETE_PATTERN)
+	{
+		img_delete_subtitle_pattern (NULL, img);
+		gtk_widget_destroy (fc);
+		return;
+	}
+	if (response == GTK_RESPONSE_ACCEPT)
+	{
+		filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(fc));
+		if( ! filename )
+		{
+			gtk_widget_destroy(fc);
+			return;
+		}
+		if ( (img->current_slide)->pattern_filename)
+			g_free( ( img->current_slide )->pattern_filename);
+
+		(img->current_slide)->pattern_filename = g_strdup(filename);
+		pattern_pix = gdk_pixbuf_new_from_file_at_scale( filename, 32, 32, TRUE, &error);
+		g_free(filename);
+		if (! pattern_pix)
+		{
+			img_message(img, TRUE, error->message);
+			g_error_free(error);
+			gtk_widget_destroy(fc);
+			return;
+		}
+		/* Swap the current image button
+		 * with the loaded one */
+		tmp_image = gtk_image_new_from_pixbuf(pattern_pix);
+		gtk_widget_show(tmp_image);
+		gtk_tool_button_set_icon_widget(GTK_TOOL_BUTTON(img->pattern_image), tmp_image);
+	
+		gtk_widget_set_sensitive(img->sub_color, FALSE);
+
+		if (pattern_pix)
+			g_object_unref(pattern_pix); 
+	}
+	if (GTK_IS_WIDGET(fc))
+		gtk_widget_destroy(fc);
+}
+
+void img_subtitle_top_border_toggled (GtkToggleButton *button, img_window_struct *img)
+{
+	img_update_sub_properties( img, NULL, -1, -1, NULL, NULL, NULL, NULL, NULL, 
+							gtk_toggle_button_get_active(button),
+							img->current_slide->bottom_border, -1, -1);
+	
+	gtk_widget_queue_draw(img->image_area);
+	img_taint_project(img);
+}
+
+void img_subtitle_bottom_border_toggled (GtkToggleButton *button, img_window_struct *img)
+{
+	img_update_sub_properties( img, NULL, -1, -1, NULL, NULL, NULL, NULL, NULL, 
+								img->current_slide->top_border,
+								gtk_toggle_button_get_active(button), -1, -1);
+	
+	gtk_widget_queue_draw(img->image_area);
+	img_taint_project(img);
+}
+
+/* Sets the still duration of any slide (selected or not). Slides with motion
+ * get their stop point times stretched to whole seconds, as before. */
+void
+img_slide_apply_duration( img_window_struct *img, slide_struct *info_slide, gdouble duration )
+{
+	img_set_slide_still_info( info_slide, duration, img );
+	if( info_slide->no_points > 0 )
+	{
+		/* Slide with motion: stretch/shrink the stop point times so
+		 * their total matches the new duration (whole seconds). */
+		GList *l;
+		gint   n = info_slide->no_points, i, sum = 0, target, old = 0;
+		gdouble f;
+
+		old = img_calc_slide_duration_points( info_slide->points, n );
+		target = MAX( n, (gint)( duration + 0.5 ) );
+		f = old > 0 ? (gdouble)target / old : 1.0;
+		for( l = info_slide->points, i = 0; l && i < n; l = l->next, i++ )
+		{
+			ImgStopPoint *pt = l->data;
+			gint t = (gint)( pt->time * f + 0.5 );
+			if( t < 1 ) t = 1;
+			if( i == n - 1 )
+				t = MAX( 1, target - sum );
+			pt->time = t;
+			sum += t;
+		}
+		info_slide->duration = sum;
+	}
+	if( ! img->total_dur_id )
+		img->total_dur_id = g_idle_add( (GSourceFunc)img_set_total_slideshow_duration, img );
+	img_taint_project( img );
+}
+
+void img_spinbutton_value_changed (GtkSpinButton *spinbutton, img_window_struct *img)
+{
+	gdouble duration = 0;
+	GList *selected, *bak;
+	GtkTreeIter iter;
+	GtkTreeModel *model;
+	slide_struct *info_slide;
+
+	model = GTK_TREE_MODEL( img->thumbnail_model );
+	selected = gtk_icon_view_get_selected_items(GTK_ICON_VIEW(img->active_icon));
+	if (selected == NULL)
+		return;
+
+	duration = gtk_spin_button_get_value(spinbutton);
+	bak = selected;
+	while (selected)
+	{
+		gtk_tree_model_get_iter(model, &iter,selected->data);
+		gtk_tree_model_get(model, &iter,1,&info_slide,-1);
+		img_slide_apply_duration( img, info_slide, duration );
+		selected = selected->next;
+		img_taint_project(img);
+	}
+
+	GList *node19;
+	for(node19 = bak;node19 != NULL;node19 = node19->next) {
+		gtk_tree_path_free(node19->data);
+	}
+	g_list_free(bak);
+
+	/* Sync timings */
+	img_sync_timings( img->current_slide, img );
+	if( img->current_slide && img->current_slide->no_points > 0 )
+		img_update_stop_display( img, FALSE );
+	if( img->current_slide && img->current_slide->video_path )
+		img_video_ui_update( img );
+	img_taint_project(img);
+}
+
+void img_fadeout_duration_changed (GtkSpinButton *spinbutton, img_window_struct *img)
+{
+	img->audio_fadeout = gtk_spin_button_get_value(spinbutton);
+	img_taint_project(img);
+}
+
+void img_set_slide_text_align(GtkButton *button, img_window_struct *img)
+{
+	gint alignment = 0;
+
+	if (GTK_WIDGET(button) == img->left_justify)
+		alignment = PANGO_ALIGN_LEFT;
+	else if (GTK_WIDGET(button) == img->fill_justify)
+		alignment = PANGO_ALIGN_CENTER;
+	else if (GTK_WIDGET(button) == img->right_justify)
+		alignment = PANGO_ALIGN_RIGHT;
+
+	img->current_slide->alignment = alignment;
+	gtk_widget_queue_draw(img->image_area);
+	img_taint_project(img);
+}
+
+void img_subtitle_style_changed(GtkButton *button, img_window_struct *img)
+{
+	gboolean 	selection;
+	GtkTextIter start, end;
+	GtkTextTag 	*tag;
+	gchar *string;
+
+	selection = gtk_text_buffer_get_selection_bounds(img->slide_text_buffer, &start, &end);
+	if (selection == 0)
+		return;
+
+	img_taint_project(img);
+
+	/* Which button did the user press? */
+	if (GTK_WIDGET(button) == img->bold_style)
+		string = "bold";
+	else if (GTK_WIDGET(button) == img->italic_style)
+		string = "italic";
+	else if (GTK_WIDGET(button) == img->underline_style)
+		string = "underline";
+	else {
+		g_assert(GTK_WIDGET(button) == img->clear_formatting);
+		gtk_text_buffer_remove_all_tags(img->slide_text_buffer, &start, &end);
+		img_store_rtf_buffer_content(img);
+
+		gtk_widget_queue_draw(img->image_area);
+		return;
+	}
+	tag = gtk_text_tag_table_lookup(img->tag_table, string);
+
+	/* Was the style already applied? */
+	if (gtk_text_iter_starts_tag( &start, tag))
+		gtk_text_buffer_remove_tag(img->slide_text_buffer, tag, &start, &end);
+	else
+		gtk_text_buffer_apply_tag(img->slide_text_buffer, tag, &start, &end);
+
+	img_store_rtf_buffer_content(img);
+
+	gtk_widget_queue_draw(img->image_area);
+}
+
+void img_flip_horizontally(GtkMenuItem * UNUSED(item), img_window_struct *img)
+{
+	GtkTreeModel *model;
+	GtkTreeIter   iter;
+	GList        *selected,
+				 *bak;
+	GdkPixbuf    *thumb;
+	slide_struct *info_slide;
+
+	/* Obtain the selected slideshow filename */
+	model = GTK_TREE_MODEL( img->thumbnail_model );
+	selected = gtk_icon_view_get_selected_items(GTK_ICON_VIEW( img->active_icon ) );
+
+	if( selected == NULL)
+		return;
+	img_taint_project(img);
+
+	bak = selected;
+	while (selected)
+	{
+		gtk_tree_model_get_iter( model, &iter, selected->data );
+		gtk_tree_model_get( model, &iter, 1, &info_slide, -1 );
+
+		/* Avoid seg-fault when dealing with text/gradient slides */
+		if (info_slide->o_filename != NULL)
+		{
+			img_rotate_flip_slide(info_slide, info_slide->angle, !(info_slide->flipped), NULL);
+
+			/* Display the flipped image in thumbnails iconview */
+			img_scale_image( info_slide->p_filename, img->video_ratio, 88, 0,
+							 img->distort_images, img->background_color,
+							 &thumb, NULL );
+			gtk_list_store_set( img->thumbnail_model, &iter, 0, thumb, -1 );
+		}
+		selected = selected->next;
+	}
+	GList *node20;
+	for(node20 = bak;node20 != NULL;node20 = node20->next) {
+		gtk_tree_path_free(node20->data);
+	}
+	g_list_free(bak);
+
+	/* If no slide is selected currently, simply return */
+	if( ! img->current_slide )
+		return;
+
+	if (info_slide->o_filename != NULL)
+	{
+		cairo_surface_destroy( img->current_image );
+		img_scale_image( img->current_slide->p_filename, img->video_ratio,
+							 0, img->video_size[1], img->distort_images,
+							 img->background_color, NULL, &img->current_image );
+		
+		gtk_widget_queue_draw( img->image_area );
+	}
+}
+
+
+/* ---- Sorting the slides by the date the photos were taken ------------------ */
+
+static guint32 exif_u32( const guchar *p, gboolean le )
+{
+	return le ? ( p[0] | p[1] << 8 | p[2] << 16 | (guint32)p[3] << 24 )
+			  : ( (guint32)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3] );
+}
+
+static guint16 exif_u16( const guchar *p, gboolean le )
+{
+	return le ? ( p[0] | p[1] << 8 ) : ( p[0] << 8 | p[1] );
+}
+
+/* Looks for @tag (ASCII) in the IFD at @off of the TIFF block @t (@n bytes).
+ * Returns a newly allocated string, or NULL. @sub gets the Exif sub-IFD offset. */
+static gchar *exif_ifd_string( const guchar *t, gsize n, guint32 off, gboolean le,
+							   guint16 tag, guint32 *sub )
+{
+	guint16 cnt, i;
+	gchar  *found = NULL;
+
+	if( off + 2 > n )
+		return NULL;
+	cnt = exif_u16( t + off, le );
+	for( i = 0; i < cnt; i++ )
+	{
+		const guchar *e = t + off + 2 + 12 * i;
+		guint16 tg, type;
+		guint32 len, vo;
+
+		if( (gsize)( e - t ) + 12 > n )
+			break;
+		tg = exif_u16( e, le );
+		type = exif_u16( e + 2, le );
+		len = exif_u32( e + 4, le );
+		if( tg == 0x8769 && sub )
+			*sub = exif_u32( e + 8, le );
+		if( tg == tag && type == 2 && len >= 19 && ! found )
+		{
+			vo = exif_u32( e + 8, le );
+			if( vo + 19 <= n )
+				found = g_strndup( (const gchar *)t + vo, 19 );
+		}
+	}
+	return found;
+}
+
+/* "YYYY:MM:DD HH:MM:SS" taken from the JPEG EXIF data (DateTimeOriginal, or
+ * DateTime), or NULL when the file has none. */
+static gchar *img_exif_date( const gchar *file )
+{
+	FILE   *f = g_fopen( file, "rb" );
+	guchar  buf[65536 + 4];
+	gsize   n;
+	gchar  *res = NULL;
+	gsize   i = 2;
+
+	if( ! f )
+		return NULL;
+	n = fread( buf, 1, sizeof buf, f );
+	fclose( f );
+	if( n < 4 || buf[0] != 0xFF || buf[1] != 0xD8 )
+		return NULL;
+	while( i + 4 < n && buf[i] == 0xFF )
+	{
+		guint mk = buf[i + 1], len = buf[i + 2] << 8 | buf[i + 3];
+
+		if( mk == 0xE1 && i + 10 < n && ! memcmp( buf + i + 4, "Exif\0\0", 6 ) )
+		{
+			const guchar *t = buf + i + 10;
+			gsize    tn = MIN( (gsize)len - 8, n - ( i + 10 ) );
+			gboolean le;
+			guint32  sub = 0;
+
+			if( tn < 8 )
+				break;
+			le = t[0] == 'I';
+			res = NULL;
+			{
+				gchar *dt = exif_ifd_string( t, tn, exif_u32( t + 4, le ), le, 0x0132, &sub );
+				if( sub )
+					res = exif_ifd_string( t, tn, sub, le, 0x9003, NULL );
+				if( ! res )
+					res = dt;
+				else
+					g_free( dt );
+			}
+			break;
+		}
+		if( mk == 0xDA )
+			break;
+		i += 2 + len;
+	}
+	return res;
+}
+
+typedef struct { gint pos; gchar *key; } SortItem;
+
+static gint sort_item_cmp( gconstpointer a, gconstpointer b )
+{
+	const SortItem *x = a, *y = b;
+	gint c = g_strcmp0( x->key, y->key );
+	return c ? c : x->pos - y->pos;   /* stable */
+}
+
+/* Reorders the slides by the date each photo was taken (from the camera data;
+ * the date of the file when there is none). Text slides keep their place
+ * relative to the photo before them. */
+void img_sort_slides_by_date( GtkWidget * UNUSED(item), img_window_struct *img )
+{
+	GtkTreeModel *model = GTK_TREE_MODEL( img->thumbnail_model );
+	GtkTreeIter   it;
+	GArray       *items;
+	gint         *order, i, n = 0, no_exif = 0;
+	gboolean      changed = FALSE;
+	gchar        *last = g_strdup( "" );
+
+	if( img->preview_is_running || img->export_is_running || img->slides_nr < 2 )
+		return;
+	items = g_array_new( FALSE, TRUE, sizeof( SortItem ) );
+	if( gtk_tree_model_get_iter_first( model, &it ) )
+		do
+		{
+			slide_struct *s = NULL;
+			SortItem      si;
+
+			gtk_tree_model_get( model, &it, 1, &s, -1 );
+			si.pos = n++;
+			si.key = NULL;
+			if( s && s->o_filename )
+			{
+				gchar *d = img_exif_date( s->o_filename );
+
+				if( ! d )
+				{
+					GStatBuf st;
+
+					no_exif++;
+					if( g_stat( s->o_filename, &st ) == 0 )
+					{
+						GDateTime *dt = g_date_time_new_from_unix_local( st.st_mtime );
+						d = g_date_time_format( dt, "%Y:%m:%d %H:%M:%S" );
+						g_date_time_unref( dt );
+					}
+				}
+				if( d )
+				{
+					/* same second: keep the file name order (burst photos) */
+					si.key = g_strconcat( d, "|", s->o_filename, NULL );
+					g_free( d );
+				}
+			}
+			if( ! si.key )
+				si.key = g_strconcat( *last ? last : "0000", "|~", NULL );   /* right after the slide before */
+			g_free( last );
+			last = g_strdup( si.key );
+			g_array_append_val( items, si );
+		}
+		while( gtk_tree_model_iter_next( model, &it ) );
+	g_free( last );
+
+	g_array_sort( items, sort_item_cmp );
+	order = g_new( gint, n );
+	for( i = 0; i < n; i++ )
+	{
+		SortItem *si = &g_array_index( items, SortItem, i );
+		order[i] = si->pos;
+		if( si->pos != i )
+			changed = TRUE;
+		g_free( si->key );
+	}
+	g_array_free( items, TRUE );
+
+	if( changed )
+	{
+		gtk_list_store_reorder( img->thumbnail_model, order );
+		/* the last pseudo-slide takes the transition of the new first slide */
+		if( img->bye_bye_transition && gtk_tree_model_get_iter_first( model, &it ) )
+		{
+			slide_struct *first = NULL;
+			gtk_tree_model_get( model, &it, 1, &first, -1 );
+			if( first )
+			{
+				img->final_transition.render = first->render;
+				img->final_transition.speed = first->speed;
+			}
+		}
+		img_set_total_slideshow_duration( img );
+		img_taint_project( img );
+		img_timeline_refresh();
+	}
+	g_free( order );
+
+	if( ! changed )
+		img_message( img, FALSE, _("The slides were already in the order the photos were taken.\n") );
+	else if( no_exif )
+		img_message( img, FALSE, _("Slides sorted by date. %d photo(s) have no camera date: the date of the file was used.\n"), no_exif );
+	else
+		img_message( img, FALSE, _("Slides sorted by the date the photos were taken.\n") );
+	gtk_statusbar_push( GTK_STATUSBAR( img->statusbar ), img->context_id,
+						changed ? _("Slides sorted by date") : _("The slides were already in date order") );
+}
