@@ -25,7 +25,7 @@ done
 gpg --list-secret-keys "$DEBEMAIL" >/dev/null 2>&1 || { echo "Nenhuma chave GPG para $DEBEMAIL"; exit 1; }
 
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
-VER="$(sed -n '1s/^photeko (\([^~]*\)~.*/\1/p' "$SRC/debian/changelog")"
+VER="$(sed -n '1s/^photeko (\([^~)]*\).*/\1/p' "$SRC/debian/changelog")"
 OUT="$(mktemp -d /tmp/photeko-ppa.XXXXXX)"
 echo "Versão $VER, séries: $SERIES  (arquivos em $OUT)"
 
