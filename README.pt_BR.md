@@ -6,7 +6,7 @@
 (`LANGUAGE=pt_BR photeko` ou `LANGUAGE=en photeko` para escolher na hora). Nesta lista os nomes dos botões aparecem em inglês, como no código.
 
 Photeko é um **editor de vídeo e criador de slideshows** leve, em **GTK 4** (corta e organiza clipes numa timeline no estilo do Kdenlive e junta fotos, música, títulos, logos e transições), para o Ubuntu 26.04
-e distribuições atuais. É baseado no **Imagination 3.6**, de Giuseppe Torelli e colaboradores,
+e distribuições atuais. É desenvolvido por **Marcelo Pires** ([@marcelopires31](https://github.com/marcelopires31)) e baseado no **Imagination 3.6**, de Giuseppe Torelli e colaboradores,
 distribuído sob a GNU GPL (veja `COPYING`). Os avisos de direitos autorais originais foram mantidos.
 
 ## Interface
@@ -134,3 +134,13 @@ carregar as miniaturas. A causa mais comum é não ter rodado `sudo make install
   arrastar para mover/aparar/trocar de trilha, Delete para apagar, Navalha para cortar. Projetos antigos são convertidos ao abrir.
 - **Prévia sem travar:** som da prévia preparado em segundo plano (e reaproveitado se nada mudou), próxima foto carregada
   antecipadamente, clipes decodificados em uma thread e o editor não é mais redesenhado a cada slide durante a reprodução.
+
+## Créditos
+
+- **Photeko** — © 2026 Marcelo Pires ([@marcelopires31](https://github.com/marcelopires31)): versão em GTK 4 e todas as
+  novidades (edição na linha do tempo, clipes de vídeo, títulos em camadas e templates, logos e edição direta na prévia,
+  transições cinematográficas, pacotes de efeitos, predefinições de exportação, painel de mídia e o pacote para Ubuntu).
+- **Imagination** — © 2009–2019 Giuseppe Torelli e colaboradores ([imagination.sf.net](http://imagination.sf.net)),
+  o criador de slideshows em que o Photeko se baseia.
+
+Software livre sob a **GNU GPL** (versão 2 ou posterior). Veja `AUTHORS`, `COPYING` e `ChangeLog`.

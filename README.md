@@ -5,7 +5,8 @@ Cut and trim video clips on a Kdenlive-style timeline, mix them with photos, mus
 logos and transitions, and export a video ready for YouTube, Instagram, TikTok, WhatsApp,
 classes or the family.
 
-Photeko is based on **Imagination 3.6** by Giuseppe Torelli and contributors, and is distributed
+Photeko is developed by **Marcelo Pires** ([@marcelopires31](https://github.com/marcelopires31)).
+It is based on **Imagination 3.6** by Giuseppe Torelli and contributors, and is distributed
 under the GNU GPL (see [`COPYING`](COPYING)). The original copyright notices are kept.
 
 *Em português:* [README.pt_BR.md](README.pt_BR.md) · [Manual do usuário](MANUAL.pt_BR.md)
@@ -99,6 +100,13 @@ The most common cause is not having run `sudo make install`.
 - The current icon is provisional.
 
 ## Credits and licence
+**Photeko** — © 2026 Marcelo Pires ([@marcelopires31](https://github.com/marcelopires31)): the GTK 4 port
+and all the new features (timeline editing, video clips, title layers and templates, logos and direct
+editing in the preview, cinematic transitions, effect packs, export presets, the media panel and the
+Ubuntu packaging).
+
+**Imagination** — © 2009–2019 Giuseppe Torelli and contributors ([imagination.sf.net](http://imagination.sf.net)),
+the slideshow maker Photeko is based on.
+
 Photeko is free software under the **GNU General Public License** (version 2 or later).
-It is derived from [Imagination](http://imagination.sf.net), © 2009–2019 Giuseppe Torelli and
-contributors. See [`AUTHORS`](AUTHORS) and [`ChangeLog`](ChangeLog).
+See [`AUTHORS`](AUTHORS) and [`ChangeLog`](ChangeLog).

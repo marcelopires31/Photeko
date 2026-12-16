@@ -3390,3 +3390,15 @@ msgstr "<b>Logos</b>"
 
 #~ msgid "Export the slideshow as:"
 #~ msgstr "Exportar como:"
+
+#: src/callbacks.c:1041
+msgid ""
+"A lightweight video editor and slideshow maker.\n"
+"Photeko is developed by Marcelo Pires and is based on Imagination."
+msgstr ""
+"Um editor de vídeo e criador de slideshows leve.\n"
+"O Photeko é desenvolvido por Marcelo Pires e baseado no Imagination."
+
+#: src/callbacks.c:1047
+msgid "Photeko on GitHub"
+msgstr "Photeko no GitHub"

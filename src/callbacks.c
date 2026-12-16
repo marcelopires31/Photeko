@@ -1021,7 +1021,8 @@ void img_show_about_dialog (GtkMenuItem * UNUSED(item), img_window_struct *img_s
 {
 	static GtkWidget *about = NULL;
 	static gchar version[] = VERSION "-" REVISION;
-    const char *authors[] = {"\nOriginal Imagination developers:\nGiuseppe Torelli <colossus73@gmail.com>",
+    const char *authors[] = {"Photeko:\nMarcelo Pires https://github.com/marcelopires31",
+								"\nOriginal Imagination developers:\nGiuseppe Torelli <colossus73@gmail.com>",
 								"Tadej Borovšak <tadeboro@gmail.com>",
 								"Symphorien Gibol <symphorien.gibol@gmail.com>",
 								NULL
@@ -1036,15 +1037,17 @@ void img_show_about_dialog (GtkMenuItem * UNUSED(item), img_window_struct *img_s
 		g_object_set (about,
 			"name", "Photeko",
 			"version", ( REVISION[0] == '\0' || strcmp(REVISION, "-1") == 0 ) ? VERSION : version,
-			"copyright","Copyright \xC2\xA9 2009-2019 Giuseppe Torelli",
-			"comments","A simple and lightweight slideshow maker.\nPhoteko is based on Imagination.",
+			"copyright","Copyright \xC2\xA9 2026 Marcelo Pires\nCopyright \xC2\xA9 2009-2019 Giuseppe Torelli and the Imagination developers",
+			"comments",_("A lightweight video editor and slideshow maker.\nPhoteko is developed by Marcelo Pires and is based on Imagination."),
 			"authors",authors,
 			"documenters",NULL,
 			"translator_credits",_("translator-credits"),
 			"logo_icon_name","photeko",
-			"website","http://imagination.sf.net",
-			"website_label","Imagination (original project)",
-			"license","Copyright \xC2\xA9 2009-2018 Giuseppe Torelli - Colossus <colossus73@gmail.com>\n\n"
+			"website","https://github.com/marcelopires31/Photeko",
+			"website_label",_("Photeko on GitHub"),
+			"license","Photeko: Copyright \xC2\xA9 2026 Marcelo Pires\n"
+						"Imagination: Copyright \xC2\xA9 2009-2019 Giuseppe Torelli - Colossus <colossus73@gmail.com>\n"
+						"Imagination website: http://imagination.sf.net\n\n"
 		    			"This is free software; you can redistribute it and/or\n"
     					"modify it under the terms of the GNU Library General Public License as\n"
     					"published by the Free Software Foundation; either version 2 of the\n"

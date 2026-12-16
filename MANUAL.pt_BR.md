@@ -277,4 +277,6 @@ Alguns atalhos acima vêm do Imagination e ainda não foram todos testados no Ph
 
 ## 15. Créditos
 
-O Photeko é baseado no **Imagination 3.6**, de Giuseppe Torelli e colaboradores, sob a GNU GPL (arquivo `COPYING`).
+O Photeko é desenvolvido por **Marcelo Pires** (https://github.com/marcelopires31): a versão em GTK 4 e as novidades
+(linha do tempo, clipes, títulos em camadas, logos, transições cinematográficas, pacotes de efeitos e exportação) são
+dele. O Photeko é baseado no **Imagination 3.6**, de Giuseppe Torelli e colaboradores, sob a GNU GPL (arquivo `COPYING`).
