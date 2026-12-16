@@ -22,7 +22,6 @@
 #define __PHOTEKO_H__
 
 #include <stdlib.h>
-#include <gdk/gdkkeysyms.h>
 #include <gtk/gtk.h>
 #include <cairo.h>
 #include "gtk4-compat.h"
