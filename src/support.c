@@ -25,6 +25,20 @@
 #include "video.h"
 #include "template.h"
 #include <glib/gstdio.h>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
+#include <signal.h>
+
+/* The sound player stops if Photeko closes (even if it crashes) */
+static void
+child_die_with_parent( gpointer d )
+{
+	(void)d;
+#ifdef __linux__
+	prctl( PR_SET_PDEATHSIG, SIGTERM );
+#endif
+}
 
 extern gchar *img_get_audio_filetype(gchar *);
 static gboolean img_plugin_is_loaded(img_window_struct *, GModule *);
@@ -1726,7 +1740,7 @@ img_audio_jobs_start_player( img_window_struct *img )
 	ret = g_spawn_async_with_pipes( NULL, aj_player, NULL,
 									G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD |
 									G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
-									NULL, NULL, &img->play_child_pid, NULL, NULL, NULL, NULL );
+									child_die_with_parent, NULL, &img->play_child_pid, NULL, NULL, NULL, NULL );
 	g_strfreev( aj_player );
 	aj_player = NULL;
 	return( ret );
@@ -1837,7 +1851,7 @@ void img_preview_with_music(img_window_struct *img, gint offset)
 									G_SPAWN_DO_NOT_REAP_CHILD |
 									G_SPAWN_STDOUT_TO_DEV_NULL |
 									G_SPAWN_STDERR_TO_DEV_NULL,
-									NULL, NULL, &img->play_child_pid, NULL, NULL, NULL, NULL );
+									child_die_with_parent, NULL, &img->play_child_pid, NULL, NULL, NULL, NULL );
 
 	/* Free argument vector */
 	g_strfreev( argv );
@@ -1882,7 +1896,7 @@ void img_play_next_audio_during_preview (GPid UNUSED(pid), gint UNUSED(status), 
 									G_SPAWN_DO_NOT_REAP_CHILD |
 									G_SPAWN_STDOUT_TO_DEV_NULL |
 									G_SPAWN_STDERR_TO_DEV_NULL,
-									NULL, NULL, &img->play_child_pid, NULL, NULL, NULL, NULL );
+									child_die_with_parent, NULL, &img->play_child_pid, NULL, NULL, NULL, NULL );
 	
 	model = gtk_tree_view_get_model( GTK_TREE_VIEW( img->music_file_treeview ) );
 	

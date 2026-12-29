@@ -1810,6 +1810,16 @@ static void img_swap_toolbar_images( img_window_struct *img,gboolean flag )
 	}
 }
 
+/* Edits that change the slides' motion or timing are not made while the
+ * preview plays: it holds pointers to the stop points and counts frames from
+ * the lengths. Pausing keeps the place, so Play goes on from there. */
+void
+img_preview_pause_for_edit( img_window_struct *img )
+{
+	if( img->preview_is_running )
+		img_start_stop_preview( NULL, img );
+}
+
 static void img_clean_after_preview(img_window_struct *img)
 {
 	img_video_close();
@@ -2466,6 +2476,7 @@ img_add_stop_point( GtkButton         * UNUSED(button),
 
 	if (img->current_slide == NULL)
 		return;
+	img_preview_pause_for_edit( img );
 
 	/* Create new point */
 	point = g_slice_new( ImgStopPoint );
@@ -2495,6 +2506,7 @@ void
 img_update_stop_point( GtkSpinButton  * UNUSED(button),
 					   img_window_struct *img )
 {
+	img_preview_pause_for_edit( img );
 	ImgStopPoint *point;
 
 	if( img->current_slide == NULL || img->current_slide->points == NULL)
@@ -2520,6 +2532,7 @@ void
 img_delete_stop_point( GtkButton         * UNUSED(button),
 					   img_window_struct *img )
 {
+	img_preview_pause_for_edit( img );
 	GList *node;
 
 	if( img->current_slide == NULL )
@@ -3897,6 +3910,7 @@ void img_spinbutton_value_changed (GtkSpinButton *spinbutton, img_window_struct 
 		return;
 
 	duration = gtk_spin_button_get_value(spinbutton);
+	img_preview_pause_for_edit( img );
 	bak = selected;
 	while (selected)
 	{
@@ -3906,6 +3920,9 @@ void img_spinbutton_value_changed (GtkSpinButton *spinbutton, img_window_struct 
 		selected = selected->next;
 		img_taint_project(img);
 	}
+	/* pausing the preview refreshed the field with the old length */
+	if( gtk_spin_button_get_value( spinbutton ) != duration )
+		gtk_spin_button_set_value( spinbutton, duration );
 
 	GList *node19;
 	for(node19 = bak;node19 != NULL;node19 = node19->next) {

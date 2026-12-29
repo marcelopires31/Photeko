@@ -1,4 +1,6 @@
 Photeko 1.0 (derived from Imagination 3.6)
+  * Fix: applying Zoom in/out (or any quick motion) while the preview played closed Photeko: the preview kept pointers to the slide's stop points, which the preset freed. Edits that change motion or timing (quick motion, stop points, slide length, clip trim and effects, split) now pause the preview first; Play goes on from the same place.
+  * The preview's sound player (ffplay) now ends with Photeko (PR_SET_PDEATHSIG), so music no longer keeps playing after a crash.
   * Fit the photos to the music (Audio tab button and Slide menu): every photo gets the same length so the video ends with the last song; clips and transitions keep theirs and title layers keep their place inside their slide.
   * Music parts and clip sound cut inside the file get a 12 ms fade when they have none, so cuts do not click.
   * Export only the marked zone (I/O): frames outside it are not written, the export ends at its end and the sound inputs start at the zone (-ss/-t).

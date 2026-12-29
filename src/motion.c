@@ -148,6 +148,7 @@ preset_clicked( GtkButton *b, img_window_struct *img )
 
 	if( ! img->current_slide )
 		return;
+	img_preview_pause_for_edit( img );
 	if( ! all )
 	{
 		/* Every selected slide, or the current one */

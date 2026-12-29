@@ -1697,6 +1697,19 @@ vp_trim_changed( GtkSpinButton *sp, img_window_struct *img )
 	slide_struct *s = img->current_slide;
 	gdouble       a, b;
 
+	if( ! vp_updating && img->preview_is_running )
+	{
+		/* pausing refreshes the panel: keep what was just typed */
+		a = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_start ) );
+		b = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_end ) );
+		img_preview_pause_for_edit( img );
+		vp_updating = TRUE;
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_start ), a );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_end ), b );
+		vp_updating = FALSE;
+		s = img->current_slide;
+	}
+
 	if( vp_updating || ! s || ! s->video_path )
 		return;
 	a = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_start ) );
@@ -1869,6 +1882,30 @@ vp_fx_changed( GtkWidget *w, img_window_struct *img )
 	gdouble       src;
 	gboolean      rev0, boom0;
 
+	if( ! vp_updating && img->preview_is_running )
+	{
+		/* pausing refreshes the panel: keep what was just changed */
+		gdouble  sp = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_speed ) );
+		gdouble  h0 = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_hold0 ) );
+		gdouble  h1 = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_hold1 ) );
+		gdouble  lo = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_loops ) );
+		gboolean pi = gtk_check_button_get_active( GTK_CHECK_BUTTON( vp_pitch ) );
+		gboolean rv = gtk_check_button_get_active( GTK_CHECK_BUTTON( vp_rev ) );
+		gboolean bm = gtk_check_button_get_active( GTK_CHECK_BUTTON( vp_boom ) );
+
+		img_preview_pause_for_edit( img );
+		vp_updating = TRUE;
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_speed ), sp );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_hold0 ), h0 );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_hold1 ), h1 );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_loops ), lo );
+		gtk_check_button_set_active( GTK_CHECK_BUTTON( vp_pitch ), pi );
+		gtk_check_button_set_active( GTK_CHECK_BUTTON( vp_rev ), rv );
+		gtk_check_button_set_active( GTK_CHECK_BUTTON( vp_boom ), bm );
+		vp_updating = FALSE;
+		s = img->current_slide;
+	}
+
 	(void)w;
 	if( vp_updating || ! s || ! s->video_path )
 		return;
@@ -1912,9 +1949,12 @@ vp_speed_preset( GtkButton *b, img_window_struct *img )
 static void
 vp_split_clicked( GtkButton *b, img_window_struct *img )
 {
+	gdouble t = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_split ) );
+
 	(void)b;
+	img_preview_pause_for_edit( img );
 	if( img->current_slide )
-		img_video_split_at( img, img->current_slide, gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_split ) ) );
+		img_video_split_at( img, img->current_slide, t );
 }
 
 static gboolean
