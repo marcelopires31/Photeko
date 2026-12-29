@@ -73,4 +73,29 @@ gboolean img_video_split_at( img_window_struct *img, slide_struct *s, gdouble t 
 /* Timeline trims of a clip (slip / roll); @poster rebuilds the thumbnail */
 void img_video_set_trim( img_window_struct *img, slide_struct *s, gdouble start, gdouble dur, gboolean poster );
 
+/* ---- clip effects: speed, freeze, repeat, reverse, boomerang ---------- */
+
+/* Speed (1 = normal) and number of passes (repeats x 2 for a boomerang) */
+gdouble  img_video_speed( const slide_struct *s );
+gint     img_video_passes( const slide_struct *s );
+/* TRUE if any effect is on */
+gboolean img_video_has_fx( const slide_struct *s );
+/* Seconds of the file that play (from video_start), worked out from the
+ * slide's duration on the timeline */
+gdouble  img_video_src_len( const slide_struct *s );
+/* Length on the timeline when @src seconds of the file play */
+gdouble  img_video_out_len( const slide_struct *s, gdouble src );
+/* Longest the slide can be when the part starts @start seconds into the file */
+gdouble  img_video_max_out( const slide_struct *s, gdouble start );
+/* Start into the file after the slide's front edge moved by @dt seconds on the
+ * timeline (front trims of roll, ripple and zones) */
+gdouble  img_video_front_start( const slide_struct *s, gdouble start0, gdouble dt );
+/* Short label for the timeline ("2×", "50% · reverse"...), NULL when none. Caller frees. */
+gchar   *img_video_fx_label( const slide_struct *s );
+
+/* Reversed copies of clips (cached, made in the background). Export waits
+ * for them; the preview plays forward until the copy is ready. */
+void     img_video_rev_request( img_window_struct *img, slide_struct *s );
+void     img_video_rev_prepare_all( img_window_struct *img );
+
 #endif

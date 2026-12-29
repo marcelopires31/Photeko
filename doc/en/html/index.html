@@ -52,6 +52,7 @@ footer{color:var(--soft);font-size:13.5px;text-align:center;padding:24px}
 <li><a href="#3-slides-photos-and-clips">3. Slides, photos and clips</a><ul>
 <li><a href="#project-media">Project media</a></li>
 <li><a href="#video-clips">Video clips</a></li>
+<li><a href="#clip-speed-and-effects">Clip speed and effects</a></li>
 </ul>
 </li>
 <li><a href="#4-transition-tab">4. Transition tab</a><ul>
@@ -186,6 +187,26 @@ templates. In the <em>Video clip</em> section (Text tab):
 - <strong>Start / End:</strong> trim the clip. <strong>Split at (s)</strong> + <strong>Split</strong> cuts the clip into two slides, and you can put photos in between.
 - <strong>Use the clip's own sound</strong>, with <strong>Clip volume</strong> and <strong>Music (%)</strong>, the volume of the background music while the clip
   plays (0 = music muted, 100 = not lowered). The clip's sound plays in the preview and in the exported video.</p>
+<h3 id="clip-speed-and-effects">Clip speed and effects</h3>
+<p>In the same section, <strong>Speed and effects</strong> changes the clip's pace. The part of the file (Start and End) stays the same:
+the clip gets longer or shorter on the timeline, and what comes after it follows by itself.</p>
+<ul>
+<li><strong>Speed (%):</strong> 100 = as recorded, 50 = slow motion, 200 = twice as fast (from 10 to 400). The <strong>¼× ½× 1× 2× 4×</strong> buttons
+  pick the most used speeds.</li>
+<li><strong>Keep the pitch of voices</strong> (on): voices keep their normal tone at any speed. Off, the sound follows the speed, like a
+  tape: slower sounds deeper and faster sounds higher.</li>
+<li><strong>Freeze at start (s)</strong> and <strong>Freeze at end (s):</strong> the first or the last frame holds still for that long, in silence.
+  To freeze in the middle of a clip, split it there and freeze the end of the first part.</li>
+<li><strong>Play (times):</strong> repeats the part, one right after the other (up to 20).</li>
+<li><strong>Play backwards:</strong> the clip plays in reverse, its sound too. Photeko prepares a reversed copy in the background
+  (in <code>~/.cache/photeko/reversed</code>); until it is ready, the preview plays forward. Export waits for the copy.</li>
+<li><strong>Boomerang (forward, then back):</strong> plays the part forward and then backwards, like the boomerang of phone cameras.
+  Combine it with <em>Play (times)</em> to repeat the back and forth.</li>
+<li>On the timeline the clip shows a tag with the effect (for example <em>50%</em>, <em>2×</em>, <em>Reverse</em>, <em>Boomerang · 2×</em>, <em>Freeze</em>).</li>
+<li><strong>Split</strong> works on fast, slow or reversed clips. Clips that repeat or play as a boomerang can't be split: set <em>Play</em> to
+  1 time and turn off <em>Boomerang</em> first.</li>
+<li>Everything applies to the preview and the exported video, is saved in the project and can be undone with Ctrl+Z.</li>
+</ul>
 <h2 id="4-transition-tab">4. Transition tab</h2>
 <figure>
 <img src="images/transitions.png" alt="The transition picker, with the Modern and Cinematic families at the top." loading="lazy">

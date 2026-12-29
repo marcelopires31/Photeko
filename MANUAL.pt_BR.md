@@ -86,6 +86,29 @@ templates. Na seção *Clipe de vídeo* (aba Texto):
 - **Usar o som do próprio clipe**, com **Volume do clipe** e **Música (%)**, que é o volume da música de fundo enquanto o clipe toca
   (0 = música muda, 100 = sem abaixar). O som dos clipes toca na prévia e no vídeo exportado.
 
+### Velocidade e efeitos do clipe
+
+Na mesma seção, **Velocidade e efeitos** muda o ritmo do clipe. O trecho do arquivo (Início e Fim) continua o mesmo: o
+clipe fica mais longo ou mais curto na linha do tempo, e o que vem depois se ajusta sozinho.
+
+- **Velocidade (%):** 100 = como foi gravado, 50 = câmera lenta, 200 = duas vezes mais rápido (de 10 a 400). Os botões
+  **¼× ½× 1× 2× 4×** escolhem as velocidades mais usadas.
+- **Manter o tom das vozes** (ligado): as vozes continuam com o tom normal em qualquer velocidade. Desligado, o som acompanha
+  a velocidade, como uma fita: mais lento fica mais grave e mais rápido, mais agudo.
+- **Congelar no início (s)** e **Congelar no fim (s):** o primeiro ou o último quadro fica parado por esse tempo, em silêncio.
+  Para congelar no meio do clipe, divida-o nesse ponto e congele o fim da primeira parte.
+- **Tocar (vezes):** repete o trecho, uma vez seguida da outra (até 20).
+- **De trás para frente:** o clipe toca ao contrário, com o som também invertido. O Photeko prepara uma cópia invertida em
+  segundo plano (em `~/.cache/photeko/reversed`); até ela ficar pronta, a prévia toca para frente. A exportação espera a
+  cópia ficar pronta.
+- **Bumerangue (vai e volta):** toca o trecho para frente e depois de trás para frente, como o bumerangue das câmeras de
+  celular. Junte com *Tocar (vezes)* para repetir o vai e volta.
+- Na linha do tempo, o clipe mostra uma etiqueta com o efeito (por exemplo *50%*, *2×*, *Invertido*, *Bumerangue · 2×*,
+  *Congelado*).
+- **Dividir** funciona em clipes acelerados, lentos ou invertidos. Clipes que se repetem ou em bumerangue não podem ser
+  divididos: ponha *Tocar* em 1 vez e desligue o *Bumerangue* antes.
+- Tudo vale para a prévia e para o vídeo exportado, é salvo no projeto e pode ser desfeito com Ctrl+Z.
+
 ## 4. Aba Transição
 
 - Escolha a transição na grade (miniaturas por família; **Aleatória** sorteia uma). As famílias *Modern* e *Cinematic* são as mais indicadas.

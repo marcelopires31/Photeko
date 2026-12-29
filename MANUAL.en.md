@@ -89,6 +89,27 @@ templates. In the *Video clip* section (Text tab):
 - **Use the clip's own sound**, with **Clip volume** and **Music (%)**, the volume of the background music while the clip
   plays (0 = music muted, 100 = not lowered). The clip's sound plays in the preview and in the exported video.
 
+### Clip speed and effects
+
+In the same section, **Speed and effects** changes the clip's pace. The part of the file (Start and End) stays the same:
+the clip gets longer or shorter on the timeline, and what comes after it follows by itself.
+
+- **Speed (%):** 100 = as recorded, 50 = slow motion, 200 = twice as fast (from 10 to 400). The **¼× ½× 1× 2× 4×** buttons
+  pick the most used speeds.
+- **Keep the pitch of voices** (on): voices keep their normal tone at any speed. Off, the sound follows the speed, like a
+  tape: slower sounds deeper and faster sounds higher.
+- **Freeze at start (s)** and **Freeze at end (s):** the first or the last frame holds still for that long, in silence.
+  To freeze in the middle of a clip, split it there and freeze the end of the first part.
+- **Play (times):** repeats the part, one right after the other (up to 20).
+- **Play backwards:** the clip plays in reverse, its sound too. Photeko prepares a reversed copy in the background
+  (in `~/.cache/photeko/reversed`); until it is ready, the preview plays forward. Export waits for the copy.
+- **Boomerang (forward, then back):** plays the part forward and then backwards, like the boomerang of phone cameras.
+  Combine it with *Play (times)* to repeat the back and forth.
+- On the timeline the clip shows a tag with the effect (for example *50%*, *2×*, *Reverse*, *Boomerang · 2×*, *Freeze*).
+- **Split** works on fast, slow or reversed clips. Clips that repeat or play as a boomerang can't be split: set *Play* to
+  1 time and turn off *Boomerang* first.
+- Everything applies to the preview and the exported video, is saved in the project and can be undone with Ctrl+Z.
+
 ## 4. Transition tab
 
 - Choose the transition in the grid (thumbnails by family; **Random** picks one). The *Modern* and *Cinematic* families

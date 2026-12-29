@@ -3402,3 +3402,127 @@ msgstr ""
 #: src/callbacks.c:1047
 msgid "Photeko on GitHub"
 msgstr "Photeko no GitHub"
+
+#: src/video.c
+msgid "Boomerang"
+msgstr "Bumerangue"
+
+#: src/video.c
+msgid "Reverse"
+msgstr "Invertido"
+
+#: src/video.c
+msgid "Freeze"
+msgstr "Congelado"
+
+#: src/video.c
+msgid "Reversed copy of the clip ready: %s\n"
+msgstr "Cópia invertida do clipe pronta: %s\n"
+
+#: src/video.c
+msgid "Could not reverse the clip %s\n"
+msgstr "Não foi possível inverter o clipe %s\n"
+
+#: src/video.c
+msgid "Preparing the reversed copy of the clip %s...\n"
+msgstr "Preparando a cópia invertida do clipe %s...\n"
+
+#: src/video.c
+msgid ""
+"A clip that repeats or plays as a boomerang can't be split. Set Play to 1 "
+"time and turn off Boomerang first.\n"
+msgstr ""
+"Um clipe que se repete ou toca como bumerangue não pode ser dividido. Ponha "
+"Tocar em 1 vez e desligue o Bumerangue antes.\n"
+
+#: src/video.c
+msgid "The cut falls on a frozen frame: cut where the clip moves.\n"
+msgstr "O corte cai num quadro congelado: corte onde o clipe se move.\n"
+
+#: src/video.c
+msgid "<b>Speed and effects</b>"
+msgstr "<b>Velocidade e efeitos</b>"
+
+#: src/video.c
+msgid ""
+"100 = as recorded, 50 = slow motion (half speed), 200 = twice as fast. The "
+"clip gets longer or shorter on the timeline."
+msgstr ""
+"100 = como foi gravado, 50 = câmera lenta (metade da velocidade), 200 = duas"
+" vezes mais rápido. O clipe fica mais longo ou mais curto na linha do tempo."
+
+#: src/video.c
+msgid "Speed (%):"
+msgstr "Velocidade (%):"
+
+#: src/video.c
+msgid "Keep the pitch of voices"
+msgstr "Manter o tom das vozes"
+
+#: src/video.c
+msgid ""
+"On: voices keep their tone when the speed changes. Off: slower sounds deeper"
+" and faster sounds higher, like an old tape."
+msgstr ""
+"Ligado: as vozes mantêm o tom quando a velocidade muda. Desligado: mais "
+"lento soa mais grave e mais rápido soa mais agudo, como uma fita antiga."
+
+#: src/video.c
+msgid "Holds the first frame still for these seconds before the clip moves"
+msgstr ""
+"Deixa o primeiro quadro parado por estes segundos antes de o clipe começar a"
+" se mover"
+
+#: src/video.c
+msgid "Freeze at start (s):"
+msgstr "Congelar no início (s):"
+
+#: src/video.c
+msgid ""
+"Holds the last frame still for these seconds. To freeze in the middle, split"
+" the clip there first."
+msgstr ""
+"Deixa o último quadro parado por estes segundos. Para congelar no meio, "
+"divida o clipe nesse ponto antes."
+
+#: src/video.c
+msgid "Freeze at end (s):"
+msgstr "Congelar no fim (s):"
+
+#: src/video.c
+msgid "Plays the part of the clip again and again, one right after the other"
+msgstr "Toca o trecho do clipe de novo, uma vez seguida da outra"
+
+#: src/video.c
+msgid "Play (times):"
+msgstr "Tocar (vezes):"
+
+#: src/video.c
+msgid "Play backwards"
+msgstr "De trás para frente"
+
+#: src/video.c
+msgid ""
+"Photeko prepares a reversed copy in the background; until it is ready the "
+"preview plays forward"
+msgstr ""
+"O Photeko prepara uma cópia invertida em segundo plano; até ela ficar "
+"pronta, a prévia toca para frente"
+
+#: src/video.c
+msgid "Boomerang (forward, then back)"
+msgstr "Bumerangue (vai e volta)"
+
+#: src/video.c
+msgid ""
+"Plays the part forward and then backwards, like the boomerang of phone "
+"cameras. Combine it with Play (times) to repeat."
+msgstr ""
+"Toca o trecho para frente e depois de trás para frente, como o bumerangue "
+"das câmeras de celular. Junte com Tocar (vezes) para repetir."
+
+#: src/video.c
+msgid ""
+"Plays the sound recorded with the clip, in the preview and in the exported "
+"video"
+msgstr "Toca o som gravado com o clipe, na prévia e no vídeo exportado"

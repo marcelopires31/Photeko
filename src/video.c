@@ -172,7 +172,494 @@ img_video_slide_setup( slide_struct *slide, const gchar *path )
 gchar *
 img_video_poster_for_slide( slide_struct *slide )
 {
-	return( ensure_poster( slide->video_path, slide->video_start, slide->video_model ) );
+	gdouble t0 = slide->video_start;
+
+	/* backwards: the first frame on screen is the end of the part */
+	if( slide->video_reverse && slide->duration > 0 )
+		t0 = MAX( slide->video_start, slide->video_start + img_video_src_len( slide ) - 0.05 );
+	return( ensure_poster( slide->video_path, t0, slide->video_model ) );
+}
+
+/* ---- clip effects: speed, freeze, repeat, reverse, boomerang ------------ */
+
+#define MIN_CLIP 0.5
+
+gdouble
+img_video_speed( const slide_struct *s )
+{
+	return( s && s->video_speed > 0.001 ? s->video_speed : 1.0 );
+}
+
+gint
+img_video_passes( const slide_struct *s )
+{
+	return( MAX( 1, s->video_loops ) * ( s->video_boom ? 2 : 1 ) );
+}
+
+gboolean
+img_video_has_fx( const slide_struct *s )
+{
+	return( s && s->video_path &&
+			( fabs( img_video_speed( s ) - 1.0 ) > 0.001 || s->video_hold0 > 0.001 || s->video_hold1 > 0.001 ||
+			  s->video_loops > 1 || s->video_reverse || s->video_boom ) );
+}
+
+gdouble
+img_video_src_len( const slide_struct *s )
+{
+	gdouble play = s->duration - s->video_hold0 - s->video_hold1;
+
+	return( MAX( 0.1, play * img_video_speed( s ) / img_video_passes( s ) ) );
+}
+
+gdouble
+img_video_out_len( const slide_struct *s, gdouble src )
+{
+	return( s->video_hold0 + s->video_hold1 + src * img_video_passes( s ) / img_video_speed( s ) );
+}
+
+gdouble
+img_video_max_out( const slide_struct *s, gdouble start )
+{
+	return( img_video_out_len( s, MAX( MIN_CLIP, s->video_len - start ) ) );
+}
+
+gdouble
+img_video_front_start( const slide_struct *s, gdouble start0, gdouble dt )
+{
+	/* Only a clip that plays forward, once, starts later in the file when its
+	 * front is cut; otherwise the front of the slide is the end of the part */
+	if( s->video_reverse || img_video_passes( s ) > 1 )
+		return( start0 );
+	return( MAX( 0, start0 + dt * img_video_speed( s ) ) );
+}
+
+gchar *
+img_video_fx_label( const slide_struct *s )
+{
+	GString *g;
+	gdouble  v = img_video_speed( s );
+
+	if( ! img_video_has_fx( s ) )
+		return( NULL );
+	g = g_string_new( NULL );
+	if( fabs( v - 1.0 ) > 0.001 )
+	{
+		if( v < 1 )
+			g_string_append_printf( g, "%d%%", (gint)floor( v * 100 + 0.5 ) );
+		else
+			g_string_append_printf( g, "%g×", floor( v * 100 + 0.5 ) / 100 );
+	}
+	if( s->video_boom )
+		g_string_append_printf( g, "%s%s", g->len ? " · " : "", _("Boomerang") );
+	else if( s->video_reverse )
+		g_string_append_printf( g, "%s%s", g->len ? " · " : "", _("Reverse") );
+	if( s->video_loops > 1 )
+		g_string_append_printf( g, "%s%d×", g->len ? " · " : "", s->video_loops );
+	if( s->video_hold0 > 0.001 || s->video_hold1 > 0.001 )
+		g_string_append_printf( g, "%s%s", g->len ? " · " : "", _("Freeze") );
+	return( g_string_free( g, FALSE ) );
+}
+
+/* --- reversed copies --- */
+
+static gchar *
+rev_name( const slide_struct *s )
+{
+	GStatBuf st;
+	gchar   *key, *md5, *dir, *file, *full;
+
+	memset( &st, 0, sizeof( st ) );
+	g_stat( s->video_path, &st );
+	key = g_strdup_printf( "rev|%s|%.3f|%.3f|%ld|%d", s->video_path, s->video_start, img_video_src_len( s ),
+						   (long)st.st_mtime, s->video_has_audio );
+	md5 = g_compute_checksum_for_string( G_CHECKSUM_MD5, key, -1 );
+	dir = g_build_filename( g_get_user_cache_dir(), "photeko", "reversed", NULL );
+	g_mkdir_with_parents( dir, 0755 );
+	file = g_strdup_printf( "%s.mkv", md5 );
+	full = g_build_filename( dir, file, NULL );
+	g_free( key ); g_free( md5 ); g_free( dir ); g_free( file );
+	return( full );
+}
+
+typedef struct
+{
+	gchar   *path, *out;
+	gdouble  start, len;
+	gboolean audio;
+	img_window_struct *img;
+} RevJob;
+
+static GHashTable *rev_running = NULL;    /* output file -> TRUE while it is being made */
+static GMutex      rev_mx;
+
+static gboolean
+run_ffmpeg( GPtrArray *a )
+{
+	gint     status = -1;
+	gboolean ok;
+
+	g_ptr_array_add( a, NULL );
+	ok = g_spawn_sync( NULL, (gchar **)a->pdata, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
+					   NULL, NULL, NULL, NULL, &status, NULL );
+	return( ok && g_spawn_check_wait_status( status, NULL ) );
+}
+
+static GPtrArray *
+ff_args( void )
+{
+	GPtrArray *a = g_ptr_array_new_with_free_func( g_free );
+
+	g_ptr_array_add( a, g_strdup( "ffmpeg" ) );
+	g_ptr_array_add( a, g_strdup( "-v" ) );
+	g_ptr_array_add( a, g_strdup( "error" ) );
+	g_ptr_array_add( a, g_strdup( "-nostdin" ) );
+	g_ptr_array_add( a, g_strdup( "-y" ) );
+	return( a );
+}
+
+/* Reverses the part in pieces of 2 s (ffmpeg's reverse filter keeps every frame
+ * of its input in memory), then joins the pieces from the last to the first. */
+static gboolean
+rev_make( const gchar *path, gdouble start, gdouble len, gboolean audio, const gchar *out )
+{
+	const gdouble C = 2.0;
+	gint     n = MAX( 1, (gint)ceil( len / C - 0.001 ) ), i;
+	gchar   *tmpdir = g_dir_make_tmp( "photeko-rev-XXXXXX", NULL );
+	gchar   *part = g_strconcat( out, ".part.mkv", NULL );
+	GString *list = g_string_new( NULL );
+	gboolean ok = tmpdir != NULL;
+
+	for( i = 0; ok && i < n; i++ )
+	{
+		gdouble    a = start + len - ( i + 1 ) * C, l = C;
+		gchar      b1[32], b2[32], *name = g_strdup_printf( "%s/p%04d.mkv", tmpdir, i );
+		GPtrArray *ar = ff_args();
+
+		if( a < start )
+		{
+			l = C - ( start - a );
+			a = start;
+		}
+		g_ptr_array_add( ar, g_strdup( "-ss" ) );
+		g_ptr_array_add( ar, g_strdup( g_ascii_formatd( b1, sizeof( b1 ), "%.3f", a ) ) );
+		g_ptr_array_add( ar, g_strdup( "-t" ) );
+		g_ptr_array_add( ar, g_strdup( g_ascii_formatd( b2, sizeof( b2 ), "%.3f", l ) ) );
+		g_ptr_array_add( ar, g_strdup( "-i" ) );
+		g_ptr_array_add( ar, g_strdup( path ) );
+		g_ptr_array_add( ar, g_strdup( "-vf" ) );
+		g_ptr_array_add( ar, g_strdup( "reverse,format=yuv420p" ) );
+		g_ptr_array_add( ar, g_strdup( "-c:v" ) );
+		g_ptr_array_add( ar, g_strdup( "libx264" ) );
+		g_ptr_array_add( ar, g_strdup( "-preset" ) );
+		g_ptr_array_add( ar, g_strdup( "veryfast" ) );
+		g_ptr_array_add( ar, g_strdup( "-crf" ) );
+		g_ptr_array_add( ar, g_strdup( "16" ) );
+		if( audio )
+		{
+			g_ptr_array_add( ar, g_strdup( "-af" ) );
+			g_ptr_array_add( ar, g_strdup( "areverse" ) );
+			g_ptr_array_add( ar, g_strdup( "-c:a" ) );
+			g_ptr_array_add( ar, g_strdup( "pcm_s16le" ) );
+			g_ptr_array_add( ar, g_strdup( "-ar" ) );
+			g_ptr_array_add( ar, g_strdup( "48000" ) );
+			g_ptr_array_add( ar, g_strdup( "-ac" ) );
+			g_ptr_array_add( ar, g_strdup( "2" ) );
+		}
+		else
+			g_ptr_array_add( ar, g_strdup( "-an" ) );
+		g_ptr_array_add( ar, g_strdup( name ) );
+		ok = run_ffmpeg( ar );
+		g_ptr_array_free( ar, TRUE );
+		g_string_append_printf( list, "file '%s'\n", name );
+		g_free( name );
+	}
+	if( ok )
+	{
+		gchar     *lf = g_build_filename( tmpdir, "list.txt", NULL );
+		GPtrArray *ar = ff_args();
+
+		ok = g_file_set_contents( lf, list->str, -1, NULL );
+		g_ptr_array_add( ar, g_strdup( "-f" ) );
+		g_ptr_array_add( ar, g_strdup( "concat" ) );
+		g_ptr_array_add( ar, g_strdup( "-safe" ) );
+		g_ptr_array_add( ar, g_strdup( "0" ) );
+		g_ptr_array_add( ar, g_strdup( "-i" ) );
+		g_ptr_array_add( ar, g_strdup( lf ) );
+		g_ptr_array_add( ar, g_strdup( "-c" ) );
+		g_ptr_array_add( ar, g_strdup( "copy" ) );
+		g_ptr_array_add( ar, g_strdup( part ) );
+		ok = ok && run_ffmpeg( ar ) && g_rename( part, out ) == 0;
+		g_ptr_array_free( ar, TRUE );
+		g_free( lf );
+	}
+	/* tidy up the pieces */
+	if( tmpdir )
+	{
+		GDir *d = g_dir_open( tmpdir, 0, NULL );
+		const gchar *f;
+
+		while( d && ( f = g_dir_read_name( d ) ) )
+		{
+			gchar *full = g_build_filename( tmpdir, f, NULL );
+			g_unlink( full );
+			g_free( full );
+		}
+		if( d )
+			g_dir_close( d );
+		g_rmdir( tmpdir );
+	}
+	g_unlink( part );
+	g_free( part );
+	g_free( tmpdir );
+	g_string_free( list, TRUE );
+	return( ok );
+}
+
+static gboolean
+rev_done_idle( gpointer d )
+{
+	RevJob *j = d;
+
+	if( g_file_test( j->out, G_FILE_TEST_EXISTS ) )
+		img_message( j->img, FALSE, _("Reversed copy of the clip ready: %s\n"), j->path );
+	else
+		img_message( j->img, TRUE, _("Could not reverse the clip %s\n"), j->path );
+	if( j->img->image_area )
+		gtk_widget_queue_draw( j->img->image_area );
+	g_free( j->path ); g_free( j->out );
+	g_free( j );
+	return( G_SOURCE_REMOVE );
+}
+
+static gpointer
+rev_thread( gpointer d )
+{
+	RevJob *j = d;
+
+	rev_make( j->path, j->start, j->len, j->audio, j->out );
+	g_mutex_lock( &rev_mx );
+	g_hash_table_remove( rev_running, j->out );
+	g_mutex_unlock( &rev_mx );
+	g_idle_add( rev_done_idle, j );
+	return( NULL );
+}
+
+static gboolean
+rev_needed( const slide_struct *s )
+{
+	return( s && s->video_path && ( s->video_reverse || s->video_boom ) );
+}
+
+/* Starts making the reversed copy in the background; nothing if it exists */
+void
+img_video_rev_request( img_window_struct *img, slide_struct *s )
+{
+	gchar  *out;
+	RevJob *j;
+
+	if( ! rev_needed( s ) )
+		return;
+	out = rev_name( s );
+	if( g_file_test( out, G_FILE_TEST_EXISTS ) )
+	{
+		g_free( out );
+		return;
+	}
+	g_mutex_lock( &rev_mx );
+	if( ! rev_running )
+		rev_running = g_hash_table_new_full( g_str_hash, g_str_equal, g_free, NULL );
+	if( g_hash_table_contains( rev_running, out ) )
+	{
+		g_mutex_unlock( &rev_mx );
+		g_free( out );
+		return;
+	}
+	g_hash_table_add( rev_running, g_strdup( out ) );
+	g_mutex_unlock( &rev_mx );
+
+	j = g_new0( RevJob, 1 );
+	j->path = g_strdup( s->video_path );
+	j->out = out;
+	j->start = s->video_start;
+	j->len = img_video_src_len( s );
+	j->audio = s->video_has_audio;
+	j->img = img;
+	img_set_statusbar_message( img, 0 );
+	img_message( img, FALSE, _("Preparing the reversed copy of the clip %s...\n"), s->video_path );
+	g_thread_unref( g_thread_new( "photeko-reverse", rev_thread, j ) );
+}
+
+/* Reversed copy of @s if it is ready (caller frees), NULL otherwise */
+static gchar *
+rev_ready( const slide_struct *s )
+{
+	gchar *out;
+
+	if( ! rev_needed( s ) )
+		return( NULL );
+	out = rev_name( s );
+	if( g_file_test( out, G_FILE_TEST_EXISTS ) )
+		return( out );
+	g_free( out );
+	return( NULL );
+}
+
+/* Makes every missing reversed copy now (export, sound of the preview) */
+void
+img_video_rev_prepare_all( img_window_struct *img )
+{
+	GtkTreeModel *model = GTK_TREE_MODEL( img->thumbnail_model );
+	GtkTreeIter   it;
+
+	if( ! gtk_tree_model_get_iter_first( model, &it ) )
+		return;
+	do
+	{
+		slide_struct *s;
+		gchar        *out;
+
+		gtk_tree_model_get( model, &it, 1, &s, -1 );
+		if( ! rev_needed( s ) )
+			continue;
+		out = rev_name( s );
+		if( ! g_file_test( out, G_FILE_TEST_EXISTS ) )
+		{
+			gboolean busy;
+
+			/* a copy already being made in the background: wait for it */
+			do
+			{
+				g_mutex_lock( &rev_mx );
+				busy = rev_running && g_hash_table_contains( rev_running, out );
+				g_mutex_unlock( &rev_mx );
+				if( busy )
+					g_usleep( 100000 );
+			}
+			while( busy );
+			if( ! g_file_test( out, G_FILE_TEST_EXISTS ) )
+			{
+				img_message( img, FALSE, _("Preparing the reversed copy of the clip %s...\n"), s->video_path );
+				if( ! rev_make( s->video_path, s->video_start, img_video_src_len( s ), s->video_has_audio, out ) )
+					img_message( img, TRUE, _("Could not reverse the clip %s\n"), s->video_path );
+			}
+		}
+		g_free( out );
+	}
+	while( gtk_tree_model_iter_next( model, &it ) );
+}
+
+/* --- the ffmpeg graph of a clip with effects ---
+ * Adds the inputs of @s to @args (their numbers start at *@nin, which is moved
+ * on) and the filters to @g, ending in the label [@out]. @video picks the
+ * picture or the sound; @pre is applied to each input's picture first (scale). */
+static void
+clip_graph( const slide_struct *s, GPtrArray *args, gint *nin, GString *g, gboolean video,
+			const gchar *pre, const gchar *out )
+{
+	gint     P = img_video_passes( s ), k, fin = -1, rin = -1, nf = 0, nr = 0, cf = 0, cr = 0;
+	gdouble  src = img_video_src_len( s ), v = img_video_speed( s );
+	gchar   *rev = rev_ready( s );
+	gboolean dir[64];
+	gchar    b1[32], b2[32];
+	const gchar *tag = video ? "v" : "a";
+
+	P = MIN( P, 64 );
+	for( k = 0; k < P; k++ )
+	{
+		dir[k] = s->video_reverse ^ ( s->video_boom && ( k & 1 ) );
+		/* no reversed copy yet: the preview plays it forward meanwhile */
+		if( dir[k] && ! rev )
+			dir[k] = FALSE;
+		if( dir[k] ) nr++; else nf++;
+	}
+	if( nf )
+	{
+		fin = (*nin)++;
+		g_ptr_array_add( args, g_strdup( "-ss" ) );
+		g_ptr_array_add( args, g_strdup( g_ascii_formatd( b1, sizeof( b1 ), "%.3f", s->video_start ) ) );
+		g_ptr_array_add( args, g_strdup( "-t" ) );
+		g_ptr_array_add( args, g_strdup( g_ascii_formatd( b2, sizeof( b2 ), "%.3f", src ) ) );
+		g_ptr_array_add( args, g_strdup( "-i" ) );
+		g_ptr_array_add( args, g_strdup( s->video_path ) );
+	}
+	if( nr )
+	{
+		rin = (*nin)++;
+		g_ptr_array_add( args, g_strdup( "-i" ) );
+		g_ptr_array_add( args, g_strdup( rev ) );
+	}
+	/* each input, prepared and split into the passes that use it */
+	for( k = 0; k < 2; k++ )
+	{
+		gint idx = k == 0 ? fin : rin, cnt = k == 0 ? nf : nr, i;
+
+		if( idx < 0 )
+			continue;
+		if( video )
+			g_string_append_printf( g, "[%d:v]setpts=PTS-STARTPTS%s%s", idx, pre ? "," : "", pre ? pre : "" );
+		else
+			g_string_append_printf( g, "[%d:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo", idx );
+		if( cnt > 1 )
+		{
+			g_string_append_printf( g, ",%ssplit=%d", video ? "" : "a", cnt );
+			for( i = 0; i < cnt; i++ )
+				g_string_append_printf( g, "[%s%s%c%d]", out, tag, k == 0 ? 'f' : 'r', i );
+			g_string_append( g, ";" );
+		}
+		else
+			g_string_append_printf( g, "[%s%s%c0];", out, tag, k == 0 ? 'f' : 'r' );
+	}
+	/* the passes in order */
+	for( k = 0; k < P; k++ )
+		g_string_append_printf( g, "[%s%s%c%d]", out, tag, dir[k] ? 'r' : 'f', dir[k] ? cr++ : cf++ );
+	if( P > 1 )
+		g_string_append_printf( g, "concat=n=%d:v=%d:a=%d", P, video ? 1 : 0, video ? 0 : 1 );
+	else
+		g_string_append( g, video ? "null" : "anull" );   /* one pass: nothing to join */
+	if( video )
+	{
+		g_string_append_printf( g, ",setpts=(PTS-STARTPTS)/%s", g_ascii_formatd( b1, sizeof( b1 ), "%.5f", v ) );
+		g_string_append_printf( g, "[%s]", out );
+	}
+	else
+	{
+		if( fabs( v - 1.0 ) > 0.001 )
+		{
+			if( s->video_raw_pitch )
+				g_string_append_printf( g, ",asetrate=%d,aresample=48000", (gint)floor( 48000 * v + 0.5 ) );
+			else
+			{
+				gdouble r = v;
+
+				while( r < 0.5 - 1e-6 ) { g_string_append( g, ",atempo=0.5" ); r /= 0.5; }
+				while( r > 2.0 + 1e-6 ) { g_string_append( g, ",atempo=2.0" ); r /= 2.0; }
+				g_string_append_printf( g, ",atempo=%s", g_ascii_formatd( b1, sizeof( b1 ), "%.5f", r ) );
+			}
+		}
+		/* silence while the picture is frozen */
+		if( s->video_hold0 > 0.001 )
+		{
+			gint ms = (gint)floor( s->video_hold0 * 1000 + 0.5 );
+			/* adelay only moves the timestamps in recent ffmpeg: number the
+			 * samples again so the silence really is at the start */
+			g_string_append_printf( g, ",adelay=%d|%d,asetpts=N/SR/TB", ms, ms );
+		}
+		g_string_append_printf( g, ",apad[%s]", out );
+	}
+	g_free( rev );
+}
+
+/* Freezing frames: after fps= so the copies have the right rate */
+static void
+hold_filter( const slide_struct *s, GString *g )
+{
+	gchar b1[32], b2[32];
+
+	if( s->video_hold0 > 0.001 || s->video_hold1 > 0.001 )
+		g_string_append_printf( g, ",tpad=start_mode=clone:start_duration=%s:stop_mode=clone:stop_duration=%s",
+								g_ascii_formatd( b1, sizeof( b1 ), "%.3f", s->video_hold0 ),
+								g_ascii_formatd( b2, sizeof( b2 ), "%.3f", s->video_hold1 + 0.6 ) );
 }
 
 /* ---- composing the picture --------------------------------------------- */
@@ -489,26 +976,73 @@ decoder_open_for( slide_struct *s, gint W, gint H, gdouble rate )
 	g_ascii_formatd( fps, sizeof( fps ), "%.5f", rate );
 	g_snprintf( vf, sizeof( vf ), "fps=%s,scale=%d:%d:flags=bilinear", fps, dec.bw, dec.bh );
 
-	argv[n++] = "ffmpeg";  argv[n++] = "-v"; argv[n++] = "quiet"; argv[n++] = "-nostdin";
-	argv[n++] = "-ss";     argv[n++] = ss;
-	argv[n++] = "-i";      argv[n++] = s->video_path;
-	argv[n++] = "-t";      argv[n++] = tt;
-	argv[n++] = "-an";
-	argv[n++] = "-vf";     argv[n++] = vf;
-	argv[n++] = "-f";      argv[n++] = "rawvideo";
-	argv[n++] = "-pix_fmt"; argv[n++] = "bgra";
-	argv[n++] = "pipe:1";
-	argv[n] = NULL;
-
-	if( ! g_spawn_async_with_pipes( NULL, argv, NULL,
-									G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD,
-									NULL, NULL, &dec.pid, NULL, &out, NULL, &err ) )
+	if( img_video_has_fx( s ) )
 	{
-		if( err )
-			g_error_free( err );
-		dec.pid = 0;
-		dec.fd = -1;
-		return( FALSE );
+		/* speed, freeze, repeat, reverse: one graph (see clip_graph) */
+		GPtrArray *a = g_ptr_array_new_with_free_func( g_free );
+		GString   *g = g_string_new( NULL );
+		gchar     *pre = g_strdup_printf( "scale=%d:%d:flags=bilinear,setsar=1", dec.bw, dec.bh );
+		gint       nin = 0;
+		gboolean   ok;
+
+		g_ptr_array_add( a, g_strdup( "ffmpeg" ) );
+		g_ptr_array_add( a, g_strdup( "-v" ) );
+		g_ptr_array_add( a, g_strdup( "quiet" ) );
+		g_ptr_array_add( a, g_strdup( "-nostdin" ) );
+		clip_graph( s, a, &nin, g, TRUE, pre, "cv" );
+		g_string_append_printf( g, ";[cv]fps=%s", fps );
+		hold_filter( s, g );
+		g_string_append( g, "[vo]" );
+		if( g_getenv( "PHOTEKO_DEBUG" ) ) g_printerr( "CLIPV %s\n", g->str );
+		g_ptr_array_add( a, g_strdup( "-filter_complex" ) );
+		g_ptr_array_add( a, g_string_free( g, FALSE ) );
+		g_ptr_array_add( a, g_strdup( "-map" ) );
+		g_ptr_array_add( a, g_strdup( "[vo]" ) );
+		g_ptr_array_add( a, g_strdup( "-t" ) );
+		g_ptr_array_add( a, g_strdup( tt ) );
+		g_ptr_array_add( a, g_strdup( "-f" ) );
+		g_ptr_array_add( a, g_strdup( "rawvideo" ) );
+		g_ptr_array_add( a, g_strdup( "-pix_fmt" ) );
+		g_ptr_array_add( a, g_strdup( "bgra" ) );
+		g_ptr_array_add( a, g_strdup( "pipe:1" ) );
+		g_ptr_array_add( a, NULL );
+		ok = g_spawn_async_with_pipes( NULL, (gchar **)a->pdata, NULL,
+									   G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD,
+									   NULL, NULL, &dec.pid, NULL, &out, NULL, &err );
+		g_ptr_array_free( a, TRUE );
+		g_free( pre );
+		if( ! ok )
+		{
+			if( err )
+				g_error_free( err );
+			dec.pid = 0;
+			dec.fd = -1;
+			return( FALSE );
+		}
+	}
+	else
+	{
+		argv[n++] = "ffmpeg";  argv[n++] = "-v"; argv[n++] = "quiet"; argv[n++] = "-nostdin";
+		argv[n++] = "-ss";     argv[n++] = ss;
+		argv[n++] = "-i";      argv[n++] = s->video_path;
+		argv[n++] = "-t";      argv[n++] = tt;
+		argv[n++] = "-an";
+		argv[n++] = "-vf";     argv[n++] = vf;
+		argv[n++] = "-f";      argv[n++] = "rawvideo";
+		argv[n++] = "-pix_fmt"; argv[n++] = "bgra";
+		argv[n++] = "pipe:1";
+		argv[n] = NULL;
+
+		if( ! g_spawn_async_with_pipes( NULL, argv, NULL,
+										G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD,
+										NULL, NULL, &dec.pid, NULL, &out, NULL, &err ) )
+		{
+			if( err )
+				g_error_free( err );
+			dec.pid = 0;
+			dec.fd = -1;
+			return( FALSE );
+		}
 	}
 	dec.fd = out;
 	dec.slide = s;
@@ -719,7 +1253,7 @@ img_video_build_audio( img_window_struct *img, gchar **duck )
 	GPtrArray    *args = g_ptr_array_new();
 	GString      *graph = g_string_new( NULL ), *labels = g_string_new( NULL ), *dk = g_string_new( NULL );
 	gdouble       off = 0;
-	gint          n = 0;
+	gint          n = 0, nin = 0;
 	gchar        *wav = NULL;
 
 	*duck = NULL;
@@ -751,8 +1285,19 @@ img_video_build_audio( img_window_struct *img, gchar **duck )
 				gchar b[32], b2[32];
 				gint  ms = (gint)( start * 1000 );
 
-				/* only the part of the file that is used: much faster on long videos */
+				if( img_video_has_fx( s ) )
 				{
+					/* speed, freeze, repeat, reverse (see clip_graph) */
+					gchar lab[16];
+
+					g_snprintf( lab, sizeof( lab ), "cx%d", n );
+					clip_graph( s, args, &nin, graph, FALSE, NULL, lab );
+					g_string_append_printf( graph, ";[%s]atrim=duration=%s,asetpts=PTS-STARTPTS", lab,
+											g_ascii_formatd( b2, sizeof( b2 ), "%.3f", s->duration ) );
+				}
+				else
+				{
+					/* only the part of the file that is used: much faster on long videos */
 					gchar t0[32], t1[32];
 					g_ascii_formatd( t0, sizeof( t0 ), "%.3f", s->video_start );
 					g_ascii_formatd( t1, sizeof( t1 ), "%.3f", s->duration + 0.5 );
@@ -760,14 +1305,14 @@ img_video_build_audio( img_window_struct *img, gchar **duck )
 					g_ptr_array_add( args, g_strdup( t0 ) );
 					g_ptr_array_add( args, g_strdup( "-t" ) );
 					g_ptr_array_add( args, g_strdup( t1 ) );
-				}
-				g_ptr_array_add( args, g_strdup( "-i" ) );
-				g_ptr_array_add( args, g_strdup( s->video_path ) );
-				{
+					g_ptr_array_add( args, g_strdup( "-i" ) );
+					g_ptr_array_add( args, g_strdup( s->video_path ) );
 					g_string_append_printf( graph,
 						"[%d:a]atrim=duration=%s,asetpts=PTS-STARTPTS,aresample=48000,"
 						"aformat=channel_layouts=stereo",
-						n, g_ascii_formatd( b2, sizeof( b2 ), "%.3f", s->duration ) );
+						nin++, g_ascii_formatd( b2, sizeof( b2 ), "%.3f", s->duration ) );
+				}
+				{
 					img_audio_fx_filters( graph, s->video_fx, s->video_norm );
 					if( s->video_fx & FX_MUTE )
 						g_string_append( graph, ",volume=0" );
@@ -936,6 +1481,7 @@ img_video_add_files( img_window_struct *img, GSList *files )
 static GtkWidget *vp_music;
 static GtkWidget *vp_section, *vp_model, *vp_keep, *vp_vol, *vp_l1, *vp_l2, *vp_mark;
 static GtkWidget *vp_start, *vp_end, *vp_split, *vp_split_btn, *vp_info_unused;
+static GtkWidget *vp_speed, *vp_pitch, *vp_hold0, *vp_hold1, *vp_loops, *vp_rev, *vp_boom;
 static gboolean   vp_updating = FALSE;
 
 static void
@@ -969,7 +1515,7 @@ vp_model_changed( GtkComboBox *c, img_window_struct *img )
 	if( vp_updating || ! s || ! s->video_path || m < 0 )
 		return;
 	s->video_model = m;
-	poster = ensure_poster( s->video_path, s->video_start, m );
+	poster = ensure_poster( s->video_path, s->video_reverse ? MAX( s->video_start, s->video_start + img_video_src_len( s ) - 0.05 ) : s->video_start, m );
 	if( poster )
 	{
 		g_free( s->o_filename ); g_free( s->p_filename );
@@ -1038,8 +1584,6 @@ vp_text_changed( GtkEditable *e, img_window_struct *img )
 
 /* ---- trim and split ------------------------------------------------------ */
 
-#define MIN_CLIP 0.5
-
 static gboolean
 vp_find_iter( img_window_struct *img, slide_struct *s, GtkTreeIter *it )
 {
@@ -1061,7 +1605,9 @@ vp_find_iter( img_window_struct *img, slide_struct *s, GtkTreeIter *it )
 static void
 vp_set_poster( img_window_struct *img, slide_struct *s )
 {
-	gchar       *poster = ensure_poster( s->video_path, s->video_start, s->video_model );
+	/* the first frame on screen: the end of the part when it plays backwards */
+	gdouble      t0 = s->video_reverse ? MAX( s->video_start, s->video_start + img_video_src_len( s ) - 0.05 ) : s->video_start;
+	gchar       *poster = ensure_poster( s->video_path, t0, s->video_model );
 	GtkTreeIter  it;
 	GdkPixbuf   *thumb = NULL;
 
@@ -1085,7 +1631,7 @@ vp_set_poster( img_window_struct *img, slide_struct *s )
 static void
 vp_ranges( slide_struct *s )
 {
-	gdouble end = s->video_start + s->duration;
+	gdouble end = s->video_start + img_video_src_len( s );
 
 	gtk_spin_button_set_range( GTK_SPIN_BUTTON( vp_start ), 0, MAX( 0, s->video_len - MIN_CLIP ) );
 	gtk_spin_button_set_range( GTK_SPIN_BUTTON( vp_end ), MIN_CLIP, MAX( MIN_CLIP, s->video_len ) );
@@ -1093,7 +1639,9 @@ vp_ranges( slide_struct *s )
 	gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_end ), MIN( end, s->video_len ) );
 	gtk_spin_button_set_range( GTK_SPIN_BUTTON( vp_split ), MIN_CLIP, MAX( MIN_CLIP, s->duration - MIN_CLIP ) );
 	gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_split ), CLAMP( s->duration / 2, MIN_CLIP, MAX( MIN_CLIP, s->duration - MIN_CLIP ) ) );
-	gtk_widget_set_sensitive( vp_split_btn, s->duration >= 2 * MIN_CLIP );
+	/* a part that repeats has no single place to cut */
+	gtk_widget_set_sensitive( vp_split_btn, s->duration >= 2 * MIN_CLIP && img_video_passes( s ) == 1 );
+	gtk_widget_set_sensitive( vp_split, img_video_passes( s ) == 1 );
 }
 
 static void
@@ -1127,9 +1675,10 @@ vp_trim_changed( GtkSpinButton *sp, img_window_struct *img )
 		s->video_start = a;
 		vp_set_poster( img, s );
 	}
-	s->duration = floor( ( b - a ) * 10 + 0.5 ) / 10;
+	s->duration = floor( img_video_out_len( s, b - a ) * 100 + 0.5 ) / 100;
 	if( s->duration < MIN_CLIP )
 		s->duration = MIN_CLIP;
+	img_video_rev_request( img, s );
 	vp_updating = TRUE;
 	vp_ranges( s );
 	vp_updating = FALSE;
@@ -1150,10 +1699,38 @@ img_video_split_at( img_window_struct *img, slide_struct *s, gdouble t )
 		return( FALSE );
 	if( t < MIN_CLIP || s->duration - t < MIN_CLIP )
 		return( FALSE );
+	/* a repeating part has no single place to cut; nor does a frozen frame */
+	if( img_video_passes( s ) > 1 )
+	{
+		img_message( img, TRUE, _("A clip that repeats or plays as a boomerang can't be split. Set Play to 1 time and turn off Boomerang first.\n") );
+		return( FALSE );
+	}
+	if( t <= s->video_hold0 + 0.1 || t >= s->duration - s->video_hold1 - 0.1 )
+	{
+		img_message( img, TRUE, _("The cut falls on a frozen frame: cut where the clip moves.\n") );
+		return( FALSE );
+	}
 
 	n = img_create_new_slide();
 	n->video_path = g_strdup( s->video_path );
-	n->video_start = s->video_start + t;
+	{
+		/* seconds of the file before the cut */
+		gdouble off = ( t - s->video_hold0 ) * img_video_speed( s ), src = img_video_src_len( s );
+
+		if( s->video_reverse )
+		{
+			/* backwards: the first part is the end of the file's part */
+			n->video_start = s->video_start;
+			s->video_start = s->video_start + MAX( 0, src - off );
+		}
+		else
+			n->video_start = s->video_start + off;
+	}
+	n->video_speed = s->video_speed;
+	n->video_raw_pitch = s->video_raw_pitch;
+	n->video_reverse = s->video_reverse;
+	n->video_hold1 = s->video_hold1;     /* the frozen end goes with the second part */
+	s->video_hold1 = 0;
 	n->video_len = s->video_len;
 	n->video_w = s->video_w;
 	n->video_h = s->video_h;
@@ -1171,8 +1748,8 @@ img_video_split_at( img_window_struct *img, slide_struct *s, gdouble t )
 	n->video_lower1 = NULL;
 	n->video_lower2 = NULL;
 	n->video_mark = NULL;
-	n->duration = floor( ( s->duration - t ) * 10 + 0.5 ) / 10;
-	poster = ensure_poster( n->video_path, n->video_start, n->video_model );
+	n->duration = floor( ( s->duration - t ) * 100 + 0.5 ) / 100;
+	poster = ensure_poster( n->video_path, n->video_reverse ? n->video_start + img_video_src_len( n ) - 0.05 : n->video_start, n->video_model );
 	if( ! poster || ! gdk_pixbuf_get_file_info( poster, NULL, NULL ) )
 	{
 		g_free( poster );
@@ -1189,7 +1766,11 @@ img_video_split_at( img_window_struct *img, slide_struct *s, gdouble t )
 		g_slice_free( slide_struct, n );
 		return( FALSE );
 	}
-	s->duration = floor( t * 10 + 0.5 ) / 10;
+	s->duration = floor( t * 100 + 0.5 ) / 100;
+	if( s->video_reverse )
+		vp_set_poster( img, s );
+	img_video_rev_request( img, s );
+	img_video_rev_request( img, n );
 
 	{
 		GtkTreePath *tp = gtk_tree_model_get_path( GTK_TREE_MODEL( img->thumbnail_model ), &it );
@@ -1221,11 +1802,15 @@ img_video_set_trim( img_window_struct *img, slide_struct *s, gdouble start, gdou
 	if( ! s || ! s->video_path )
 		return;
 	start = CLAMP( start, 0, MAX( 0, s->video_len - MIN_CLIP ) );
-	dur = CLAMP( dur, MIN_CLIP, MAX( MIN_CLIP, s->video_len - start ) );
+	/* @dur is the length on the timeline: the part of the file follows it */
+	dur = CLAMP( dur, MIN( MIN_CLIP, img_video_out_len( s, MIN_CLIP ) ), MAX( MIN_CLIP, img_video_max_out( s, start ) ) );
 	s->video_start = start;
 	s->duration = floor( dur * 100 + 0.5 ) / 100;
 	if( poster )
+	{
 		vp_set_poster( img, s );
+		img_video_rev_request( img, s );
+	}
 	if( s == img->current_slide && vp_start )
 	{
 		vp_updating = TRUE;
@@ -1235,6 +1820,55 @@ img_video_set_trim( img_window_struct *img, slide_struct *s, gdouble start, gdou
 	if( ! img->total_dur_id )
 		img->total_dur_id = g_idle_add( (GSourceFunc)img_set_total_slideshow_duration, img );
 	img_taint_project( img );
+}
+
+/* Speed, freeze, repeat, reverse, boomerang: the part of the file stays the
+ * same and the slide gets longer or shorter on the timeline */
+static void
+vp_fx_changed( GtkWidget *w, img_window_struct *img )
+{
+	slide_struct *s = img->current_slide;
+	gdouble       src;
+	gboolean      rev0, boom0;
+
+	(void)w;
+	if( vp_updating || ! s || ! s->video_path )
+		return;
+	src = img_video_src_len( s );
+	rev0 = s->video_reverse;
+	boom0 = s->video_boom;
+	s->video_speed = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_speed ) ) / 100.0;
+	if( fabs( s->video_speed - 1.0 ) < 0.001 )
+		s->video_speed = 0;               /* normal: nothing saved */
+	s->video_raw_pitch = ! gtk_check_button_get_active( GTK_CHECK_BUTTON( vp_pitch ) );
+	s->video_hold0 = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_hold0 ) );
+	s->video_hold1 = gtk_spin_button_get_value( GTK_SPIN_BUTTON( vp_hold1 ) );
+	s->video_loops = gtk_spin_button_get_value_as_int( GTK_SPIN_BUTTON( vp_loops ) );
+	if( s->video_loops <= 1 )
+		s->video_loops = 0;
+	s->video_reverse = gtk_check_button_get_active( GTK_CHECK_BUTTON( vp_rev ) );
+	s->video_boom = gtk_check_button_get_active( GTK_CHECK_BUTTON( vp_boom ) );
+	s->duration = MAX( MIN_CLIP, floor( img_video_out_len( s, src ) * 100 + 0.5 ) / 100 );
+	gtk_widget_set_sensitive( vp_pitch, s->video_has_audio && fabs( img_video_speed( s ) - 1.0 ) > 0.001 );
+	if( rev0 != s->video_reverse )
+		vp_set_poster( img, s );          /* the first frame changes */
+	if( s->video_reverse != rev0 || s->video_boom != boom0 )
+		img_video_rev_request( img, s );
+	img_video_close();                    /* the next frame comes from the new graph */
+	vp_updating = TRUE;
+	vp_ranges( s );
+	vp_updating = FALSE;
+	vp_apply_duration( img, s );
+	img_taint_project( img );
+	vp_redraw( img );
+}
+
+static void
+vp_speed_preset( GtkButton *b, img_window_struct *img )
+{
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_speed ),
+							   GPOINTER_TO_INT( g_object_get_data( G_OBJECT( b ), "pct" ) ) );
+	(void)img;
 }
 
 static void
@@ -1259,7 +1893,7 @@ vp_row( GtkWidget *box, const gchar *label, GtkWidget *w )
 	GtkWidget *l = gtk_label_new( label );
 
 	gtk_label_set_xalign( GTK_LABEL( l ), 0 );
-	gtk_widget_set_size_request( l, 78, -1 );
+	gtk_widget_set_size_request( l, 150, -1 );
 	gtk_box_pack_start( GTK_BOX( row ), l, FALSE, FALSE, 0 );
 	gtk_widget_set_hexpand( w, TRUE );
 	gtk_box_pack_start( GTK_BOX( row ), w, TRUE, TRUE, 0 );
@@ -1312,10 +1946,76 @@ img_video_panel_new( img_window_struct *img )
 		gtk_box_pack_start( GTK_BOX( row ), vp_split_btn, FALSE, FALSE, 0 );
 	}
 
+	/* ---- speed and effects ---- */
+	{
+		GtkWidget *hdr = gtk_label_new( NULL ), *row, *presets;
+		const gint pct[] = { 25, 50, 100, 200, 400 };
+		const gchar *names[] = { "¼×", "½×", "1×", "2×", "4×" };
+		gint k;
+
+		gtk_label_set_markup( GTK_LABEL( hdr ), _("<b>Speed and effects</b>") );
+		gtk_label_set_xalign( GTK_LABEL( hdr ), 0 );
+		gtk_widget_set_margin_top( hdr, 6 );
+		gtk_box_pack_start( GTK_BOX( box ), hdr, FALSE, FALSE, 0 );
+
+		vp_speed = gtk_spin_button_new_with_range( 10, 400, 5 );
+		gtk_spin_button_set_digits( GTK_SPIN_BUTTON( vp_speed ), 0 );
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_speed ), 100 );
+		gtk_widget_set_tooltip_text( vp_speed, _("100 = as recorded, 50 = slow motion (half speed), 200 = twice as fast. The clip gets longer or shorter on the timeline.") );
+		g_signal_connect( vp_speed, "value-changed", G_CALLBACK( vp_fx_changed ), img );
+		vp_row( box, _("Speed (%):"), vp_speed );
+
+		presets = gtk_box_new( GTK_ORIENTATION_HORIZONTAL, 2 );
+		gtk_widget_add_css_class( presets, "linked" );
+		for( k = 0; k < 5; k++ )
+		{
+			GtkWidget *pb = gtk_button_new_with_label( names[k] );
+			g_object_set_data( G_OBJECT( pb ), "pct", GINT_TO_POINTER( pct[k] ) );
+			gtk_widget_set_hexpand( pb, TRUE );
+			g_signal_connect( pb, "clicked", G_CALLBACK( vp_speed_preset ), img );
+			gtk_box_pack_start( GTK_BOX( presets ), pb, TRUE, TRUE, 0 );
+		}
+		row = vp_row( box, "", presets );
+		(void)row;
+
+		vp_pitch = gtk_check_button_new_with_label( _("Keep the pitch of voices") );
+		gtk_check_button_set_active( GTK_CHECK_BUTTON( vp_pitch ), TRUE );
+		gtk_widget_set_tooltip_text( vp_pitch, _("On: voices keep their tone when the speed changes. Off: slower sounds deeper and faster sounds higher, like an old tape.") );
+		g_signal_connect( vp_pitch, "toggled", G_CALLBACK( vp_fx_changed ), img );
+		gtk_box_pack_start( GTK_BOX( box ), vp_pitch, FALSE, FALSE, 0 );
+
+		vp_hold0 = gtk_spin_button_new_with_range( 0, 30, 0.1 );
+		gtk_spin_button_set_digits( GTK_SPIN_BUTTON( vp_hold0 ), 1 );
+		gtk_widget_set_tooltip_text( vp_hold0, _("Holds the first frame still for these seconds before the clip moves") );
+		g_signal_connect( vp_hold0, "value-changed", G_CALLBACK( vp_fx_changed ), img );
+		vp_row( box, _("Freeze at start (s):"), vp_hold0 );
+
+		vp_hold1 = gtk_spin_button_new_with_range( 0, 30, 0.1 );
+		gtk_spin_button_set_digits( GTK_SPIN_BUTTON( vp_hold1 ), 1 );
+		gtk_widget_set_tooltip_text( vp_hold1, _("Holds the last frame still for these seconds. To freeze in the middle, split the clip there first.") );
+		g_signal_connect( vp_hold1, "value-changed", G_CALLBACK( vp_fx_changed ), img );
+		vp_row( box, _("Freeze at end (s):"), vp_hold1 );
+
+		vp_loops = gtk_spin_button_new_with_range( 1, 20, 1 );
+		gtk_widget_set_tooltip_text( vp_loops, _("Plays the part of the clip again and again, one right after the other") );
+		g_signal_connect( vp_loops, "value-changed", G_CALLBACK( vp_fx_changed ), img );
+		vp_row( box, _("Play (times):"), vp_loops );
+
+		vp_rev = gtk_check_button_new_with_label( _("Play backwards") );
+		gtk_widget_set_tooltip_text( vp_rev, _("Photeko prepares a reversed copy in the background; until it is ready the preview plays forward") );
+		g_signal_connect( vp_rev, "toggled", G_CALLBACK( vp_fx_changed ), img );
+		gtk_box_pack_start( GTK_BOX( box ), vp_rev, FALSE, FALSE, 0 );
+
+		vp_boom = gtk_check_button_new_with_label( _("Boomerang (forward, then back)") );
+		gtk_widget_set_tooltip_text( vp_boom, _("Plays the part forward and then backwards, like the boomerang of phone cameras. Combine it with Play (times) to repeat.") );
+		g_signal_connect( vp_boom, "toggled", G_CALLBACK( vp_fx_changed ), img );
+		gtk_box_pack_start( GTK_BOX( box ), vp_boom, FALSE, FALSE, 0 );
+	}
+
 	vp_keep = gtk_check_button_new_with_label( _("Use the clip's own sound") );
 	g_signal_connect( vp_keep, "toggled", G_CALLBACK( vp_keep_toggled ), img );
 	gtk_box_pack_start( GTK_BOX( box ), vp_keep, FALSE, FALSE, 0 );
-	gtk_widget_set_tooltip_text( vp_keep, _("The music gets quieter while the clip plays. Heard in the exported video, not in the preview.") );
+	gtk_widget_set_tooltip_text( vp_keep, _("Plays the sound recorded with the clip, in the preview and in the exported video") );
 
 	vp_vol = gtk_scale_new_with_range( GTK_ORIENTATION_HORIZONTAL, 0, 200, 5 );
 	gtk_scale_set_digits( GTK_SCALE( vp_vol ), 0 );
@@ -1381,6 +2081,14 @@ img_video_ui_update( img_window_struct *img )
 	gtk_range_set_value( GTK_RANGE( vp_music ), s->video_music * 100 );
 	gtk_widget_set_sensitive( vp_music, s->video_has_audio && s->video_keep_audio );
 	vp_ranges( s );
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_speed ), floor( img_video_speed( s ) * 100 + 0.5 ) );
+	gtk_check_button_set_active( GTK_CHECK_BUTTON( vp_pitch ), ! s->video_raw_pitch );
+	gtk_widget_set_sensitive( vp_pitch, s->video_has_audio && fabs( img_video_speed( s ) - 1.0 ) > 0.001 );
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_hold0 ), s->video_hold0 );
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_hold1 ), s->video_hold1 );
+	gtk_spin_button_set_value( GTK_SPIN_BUTTON( vp_loops ), MAX( 1, s->video_loops ) );
+	gtk_check_button_set_active( GTK_CHECK_BUTTON( vp_rev ), s->video_reverse );
+	gtk_check_button_set_active( GTK_CHECK_BUTTON( vp_boom ), s->video_boom );
 	gtk_editable_set_text( GTK_EDITABLE( vp_l1 ), s->video_lower1 ? s->video_lower1 : "" );
 	gtk_editable_set_text( GTK_EDITABLE( vp_l2 ), s->video_lower2 ? s->video_lower2 : "" );
 	gtk_editable_set_text( GTK_EDITABLE( vp_mark ), s->video_mark ? s->video_mark : "" );

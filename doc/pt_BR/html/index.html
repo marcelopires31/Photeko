@@ -52,6 +52,7 @@ footer{color:var(--soft);font-size:13.5px;text-align:center;padding:24px}
 <li><a href="#3-slides-fotos-e-clipes">3. Slides, fotos e clipes</a><ul>
 <li><a href="#midia-do-projeto">Mídia do projeto</a></li>
 <li><a href="#clipes-de-video">Clipes de vídeo</a></li>
+<li><a href="#velocidade-e-efeitos-do-clipe">Velocidade e efeitos do clipe</a></li>
 </ul>
 </li>
 <li><a href="#4-aba-transicao">4. Aba Transição</a><ul>
@@ -183,6 +184,28 @@ templates. Na seção <em>Clipe de vídeo</em> (aba Texto):
 - <strong>Início / Fim:</strong> cortam o clipe. <strong>Dividir em (s)</strong> + <strong>Dividir</strong> parte o clipe em dois slides, e você pode colocar fotos no meio.
 - <strong>Usar o som do próprio clipe</strong>, com <strong>Volume do clipe</strong> e <strong>Música (%)</strong>, que é o volume da música de fundo enquanto o clipe toca
   (0 = música muda, 100 = sem abaixar). O som dos clipes toca na prévia e no vídeo exportado.</p>
+<h3 id="velocidade-e-efeitos-do-clipe">Velocidade e efeitos do clipe</h3>
+<p>Na mesma seção, <strong>Velocidade e efeitos</strong> muda o ritmo do clipe. O trecho do arquivo (Início e Fim) continua o mesmo: o
+clipe fica mais longo ou mais curto na linha do tempo, e o que vem depois se ajusta sozinho.</p>
+<ul>
+<li><strong>Velocidade (%):</strong> 100 = como foi gravado, 50 = câmera lenta, 200 = duas vezes mais rápido (de 10 a 400). Os botões
+  <strong>¼× ½× 1× 2× 4×</strong> escolhem as velocidades mais usadas.</li>
+<li><strong>Manter o tom das vozes</strong> (ligado): as vozes continuam com o tom normal em qualquer velocidade. Desligado, o som acompanha
+  a velocidade, como uma fita: mais lento fica mais grave e mais rápido, mais agudo.</li>
+<li><strong>Congelar no início (s)</strong> e <strong>Congelar no fim (s):</strong> o primeiro ou o último quadro fica parado por esse tempo, em silêncio.
+  Para congelar no meio do clipe, divida-o nesse ponto e congele o fim da primeira parte.</li>
+<li><strong>Tocar (vezes):</strong> repete o trecho, uma vez seguida da outra (até 20).</li>
+<li><strong>De trás para frente:</strong> o clipe toca ao contrário, com o som também invertido. O Photeko prepara uma cópia invertida em
+  segundo plano (em <code>~/.cache/photeko/reversed</code>); até ela ficar pronta, a prévia toca para frente. A exportação espera a
+  cópia ficar pronta.</li>
+<li><strong>Bumerangue (vai e volta):</strong> toca o trecho para frente e depois de trás para frente, como o bumerangue das câmeras de
+  celular. Junte com <em>Tocar (vezes)</em> para repetir o vai e volta.</li>
+<li>Na linha do tempo, o clipe mostra uma etiqueta com o efeito (por exemplo <em>50%</em>, <em>2×</em>, <em>Invertido</em>, <em>Bumerangue · 2×</em>,
+  <em>Congelado</em>).</li>
+<li><strong>Dividir</strong> funciona em clipes acelerados, lentos ou invertidos. Clipes que se repetem ou em bumerangue não podem ser
+  divididos: ponha <em>Tocar</em> em 1 vez e desligue o <em>Bumerangue</em> antes.</li>
+<li>Tudo vale para a prévia e para o vídeo exportado, é salvo no projeto e pode ser desfeito com Ctrl+Z.</li>
+</ul>
 <h2 id="4-aba-transicao">4. Aba Transição</h2>
 <figure>
 <img src="images/transitions.png" alt="O seletor de transições, com as famílias Modern e Cinematic no topo." loading="lazy">

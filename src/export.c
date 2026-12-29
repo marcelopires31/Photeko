@@ -31,6 +31,11 @@
 #include "festive.h"
 #include "video.h"
 #include "brand.h"
+#include <sys/wait.h>
+#include <signal.h>
+
+/* TRUE while a finished export closes: the encoder may end on its own */
+static gboolean export_finished = FALSE;
 
 /* Slide shown before the one being exported (for template cross-fades) */
 static slide_struct *export_prev_slide = NULL;
@@ -343,6 +348,9 @@ img_prepare_audio( img_window_struct *img )
 		}
 		while( gtk_tree_model_iter_next( model, &iter ) );
 	}
+
+	/* Clips that play backwards need their reversed copy before anything else */
+	img_video_rev_prepare_all( img );
 
 	/* Sound of the video clips, as one wav placed on the timeline */
 	clips_wav = img_video_build_audio( img, &duck );
@@ -733,7 +741,8 @@ void img_post_export(img_window_struct *img)
 {
 	gchar *dummy;
 
-	/* Free all the allocated resources */
+	/* Free all the allocated resources (the encoder finishes its frames) */
+	export_finished = TRUE;
 	img_stop_export(img);
 	
 	gtk_widget_hide(img->export_pause_button);
@@ -788,10 +797,36 @@ img_stop_export( img_window_struct *img )
 	/* Do any additional tasks */
 	if( img->export_is_running > 3 )
 	{
-		kill( img->encoder_pid, SIGINT );
-		g_source_remove( img->source_id );
+		gint64 until;
 
-		close(img->file_desc);
+		g_source_remove( img->source_id );
+		if( export_finished )
+		{
+			/* Normal end: closing the pipe tells ffmpeg the video is over, and
+			 * it still has to encode the frames it holds (x264 looks ahead
+			 * dozens of frames). Interrupting it here cut the end of videos. */
+			close( img->file_desc );
+			until = g_get_monotonic_time() + 600 * G_USEC_PER_SEC;
+		}
+		else
+		{
+			kill( img->encoder_pid, SIGINT );
+			close( img->file_desc );
+			until = g_get_monotonic_time() + 10 * G_USEC_PER_SEC;
+		}
+		while( waitpid( img->encoder_pid, NULL, WNOHANG ) == 0 )
+		{
+			if( g_get_monotonic_time() > until )
+			{
+				kill( img->encoder_pid, SIGKILL );
+				waitpid( img->encoder_pid, NULL, 0 );
+				break;
+			}
+			while( g_main_context_iteration( NULL, FALSE ) )
+				;
+			g_usleep( 20000 );
+		}
+		export_finished = FALSE;
 		g_spawn_close_pid( img->encoder_pid );
 
 		/* Free ffmpeg cmd line */
@@ -1140,8 +1175,10 @@ img_run_encoder( img_window_struct *img )
 	}
 	img_message(img, FALSE, "Running %s\n", img->export_cmd_line);
 
+	/* Not reaped automatically: at the end Photeko waits for the encoder to
+	 * write its last frames (see img_stop_export) */
 	ret = g_spawn_async_with_pipes( NULL, argv, NULL,
-									G_SPAWN_SEARCH_PATH,
+									G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD,
 									NULL, NULL, &img->encoder_pid,
 									&img->file_desc,
                                     NULL,               /* print to standard_output */

@@ -197,6 +197,14 @@ img_save_slideshow( img_window_struct *img,
 			g_key_file_set_string( img_key_file, conf, "video name", entry->video_lower1 ? entry->video_lower1 : "" );
 			g_key_file_set_string( img_key_file, conf, "video subtitle", entry->video_lower2 ? entry->video_lower2 : "" );
 			g_key_file_set_string( img_key_file, conf, "video mark", entry->video_mark ? entry->video_mark : "" );
+			/* clip effects: only what is not the default */
+			if( fabs( img_video_speed( entry ) - 1.0 ) > 0.001 ) g_key_file_set_double( img_key_file, conf, "video speed", entry->video_speed );
+			if( entry->video_raw_pitch ) g_key_file_set_boolean( img_key_file, conf, "video raw pitch", TRUE );
+			if( entry->video_hold0 > 0.001 ) g_key_file_set_double( img_key_file, conf, "video freeze start", entry->video_hold0 );
+			if( entry->video_hold1 > 0.001 ) g_key_file_set_double( img_key_file, conf, "video freeze end", entry->video_hold1 );
+			if( entry->video_loops > 1 ) g_key_file_set_integer( img_key_file, conf, "video loops", entry->video_loops );
+			if( entry->video_reverse ) g_key_file_set_boolean( img_key_file, conf, "video reverse", TRUE );
+			if( entry->video_boom ) g_key_file_set_boolean( img_key_file, conf, "video boomerang", TRUE );
 		}
 
 		/* Festive effect */
@@ -804,6 +812,14 @@ img_append_slides_from( img_window_struct *img, const gchar *input )
 						slide_info->video_lower1 = g_key_file_get_string( img_key_file, conf, "video name", NULL );
 						slide_info->video_lower2 = g_key_file_get_string( img_key_file, conf, "video subtitle", NULL );
 						slide_info->video_mark = g_key_file_get_string( img_key_file, conf, "video mark", NULL );
+						slide_info->video_speed = g_key_file_get_double( img_key_file, conf, "video speed", NULL );
+						slide_info->video_raw_pitch = g_key_file_get_boolean( img_key_file, conf, "video raw pitch", NULL );
+						slide_info->video_hold0 = g_key_file_get_double( img_key_file, conf, "video freeze start", NULL );
+						slide_info->video_hold1 = g_key_file_get_double( img_key_file, conf, "video freeze end", NULL );
+						slide_info->video_loops = g_key_file_get_integer( img_key_file, conf, "video loops", NULL );
+						slide_info->video_reverse = g_key_file_get_boolean( img_key_file, conf, "video reverse", NULL );
+						slide_info->video_boom = g_key_file_get_boolean( img_key_file, conf, "video boomerang", NULL );
+
 						if( slide_info->o_filename )
 							gdk_pixbuf_get_file_info( slide_info->o_filename, &vw, &vh );
 						slide_info->video_w = vw;
@@ -860,6 +876,18 @@ img_append_slides_from( img_window_struct *img, const gchar *input )
 
 					/* Set duration */
 					img_set_slide_still_info( slide_info, duration, img );
+					if( slide_info->video_path && slide_info->video_reverse )
+					{
+						/* backwards: the first frame on screen is the end of the part */
+						gchar *pf = img_video_poster_for_slide( slide_info );
+						if( pf )
+						{
+							g_free( slide_info->o_filename ); g_free( slide_info->p_filename );
+							slide_info->o_filename = g_strdup( pf );
+							slide_info->p_filename = pf;
+						}
+					}
+					img_video_rev_request( img, slide_info );
 
 					/* Set transition */
 					img_set_slide_transition_info( slide_info,

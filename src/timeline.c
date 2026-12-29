@@ -898,16 +898,17 @@ draw_body( cairo_t *cr, gint w, gint h, gboolean with_playhead )
 			if( ws > 60 )
 			{
 				gdouble cy = y_slide + SLIDE_H - 17;
-				const gchar *names[4] = { NULL, NULL, NULL, NULL };
+				const gchar *names[5] = { NULL, NULL, NULL, NULL, NULL };
 				gint nn = 0, k;
-				gchar *dur;
+				gchar *dur, *fxl = img_video_fx_label( b->s );
 
 				if( b->s->no_points > 0 ) names[nn++] = _("Motion");
 				if( b->s->video_path ) names[nn++] = _("Clip");
+				if( fxl ) names[nn++] = fxl;
 				if( b->s->blur_level > 0 ) names[nn++] = _("Blur");
 				for( k = 0; k < nn; k++ )
 				{
-					gdouble cw = strlen( names[k] ) * 6 + 10;
+					gdouble cw = g_utf8_strlen( names[k], -1 ) * 6 + 10;
 					if( cx + cw > xs + ws - 4 )
 						break;
 					cairo_set_source_rgba( cr, 0.80, 0.30, 0.90, 0.92 );
@@ -919,6 +920,7 @@ draw_body( cairo_t *cr, gint w, gint h, gboolean with_playhead )
 				dur = g_strdup_printf( "%.1fs", b->d_still );
 				text_at( cr, dur, xs + ws - 44, y_slide + 3, 11, 40, 1, 1, 1, 0.95, FALSE );
 				g_free( dur );
+				g_free( fxl );
 			}
 		}
 
@@ -2026,7 +2028,7 @@ extract_range( gdouble a, gdouble b )
 					}
 				}
 				else if( oa <= s0 + 0.05 )
-					img_video_set_trim( G, bk->s, bk->s->video_start + ov, bk->d_still - ov, TRUE );
+					img_video_set_trim( G, bk->s, img_video_front_start( bk->s, bk->s->video_start, ov ), bk->d_still - ov, TRUE );
 				else
 					img_video_set_trim( G, bk->s, bk->s->video_start, bk->d_still - ov, FALSE );
 			}
@@ -2735,7 +2737,7 @@ tool_drag_begin( GtkGesture *g, gdouble x, gdouble y )
 		{
 			drag_kind = D_SLIP_CLIP;
 			drag_start_val = b->s->video_start;
-			if( b->s->video_len - b->s->duration < 0.05 )
+			if( b->s->video_len - img_video_src_len( b->s ) < 0.05 )
 				tl_message( _("The whole clip is used: trim it first (Start/End or drag its edge) to have something to slip.") );
 		}
 		else
@@ -2819,7 +2821,8 @@ tool_drag_update( gdouble dx )
 
 			if( s && s->video_path )
 			{
-				gdouble ns = r100( CLAMP( drag_start_val - dt, 0, MAX( 0, s->video_len - s->duration ) ) );
+				/* dragging moves the picture: seconds of the file at the clip's speed */
+				gdouble ns = r100( CLAMP( drag_start_val - dt * img_video_speed( s ), 0, MAX( 0, s->video_len - img_video_src_len( s ) ) ) );
 
 				img_video_set_trim( G, s, ns, s->duration, FALSE );
 				tool_shift = ns - drag_start_val;
@@ -2866,7 +2869,7 @@ tool_drag_update( gdouble dx )
 			if( snap_line >= 0 && s->no_points == 0 && fabs( e - drag_w0 - s->duration ) > 0.001 )
 				nd = MAX( MIN_STILL, r100( e - drag_w0 ) );
 			if( s->video_path )
-				img_video_set_trim( G, s, roll_vs0, MIN( nd, MAX( MIN_STILL, s->video_len - roll_vs0 ) ), FALSE );
+				img_video_set_trim( G, s, roll_vs0, MIN( nd, MAX( MIN_STILL, img_video_max_out( s, roll_vs0 ) ) ), FALSE );
 			else
 				img_slide_apply_duration( G, s, nd );
 			sync_duration_spin();
@@ -2904,9 +2907,9 @@ tool_drag_update( gdouble dx )
 			lo = MIN_STILL - roll_d0;
 			hi = roll_d1 - MIN_STILL;
 			if( a->video_path )
-				hi = MIN( hi, a->video_len - roll_vs0 - roll_d0 );
-			if( b->video_path )
-				lo = MAX( lo, -roll_vs1 );
+				hi = MIN( hi, img_video_max_out( a, roll_vs0 ) - roll_d0 );
+			if( b->video_path && ! b->video_reverse && img_video_passes( b ) == 1 )
+				lo = MAX( lo, -roll_vs1 / img_video_speed( b ) );
 			if( hi < lo )
 				break;
 			dt = CLAMP( dt, lo, hi );
@@ -2915,7 +2918,7 @@ tool_drag_update( gdouble dx )
 			else
 				img_slide_apply_duration( G, a, roll_d0 + dt );
 			if( b->video_path )
-				img_video_set_trim( G, b, roll_vs1 + dt, roll_d1 - dt, FALSE );
+				img_video_set_trim( G, b, img_video_front_start( b, roll_vs1, dt ), roll_d1 - dt, FALSE );
 			else
 				img_slide_apply_duration( G, b, roll_d1 - dt );
 			sync_duration_spin();
@@ -3355,7 +3358,7 @@ drag_update_cb( GtkGestureDrag *g, gdouble dx, gdouble dy, gpointer d )
 			nd = MAX( MIN_STILL, r100( e - bk->t_still ) );
 
 		if( s->video_path )
-			nd = MIN( nd, MAX( MIN_STILL, s->video_len - s->video_start ) );
+			nd = MIN( nd, MAX( MIN_STILL, img_video_max_out( s, s->video_start ) ) );
 		if( fabs( nd - s->duration ) > 0.001 )
 			gtk_spin_button_set_value( GTK_SPIN_BUTTON( G->duration ), nd );
 		set_cursor( "ew-resize" );

@@ -234,6 +234,16 @@ struct _slide_struct
 	gchar                *video_lower1;    /* lower third: name */
 	gchar                *video_lower2;    /* lower third: subtitle */
 	gchar                *video_mark;      /* corner mark; ';' starts a new line */
+	/* Clip effects (video.c). All zero means "as recorded".
+	 * The slide's duration is the length on the timeline; the part of the
+	 * file that plays is derived from it, see img_video_src_len(). */
+	gdouble               video_speed;     /* 0 or 1 = normal, 0.5 = half speed, 2 = twice */
+	gboolean              video_raw_pitch; /* TRUE: the sound's pitch follows the speed */
+	gdouble               video_hold0;     /* freeze the first frame, seconds */
+	gdouble               video_hold1;     /* freeze the last frame, seconds */
+	gint                  video_loops;     /* times the part plays; 0 or 1 = once */
+	gboolean              video_reverse;   /* plays backwards */
+	gboolean              video_boom;      /* boomerang: forward, then backwards */
 };
 
 typedef struct _img_window_struct img_window_struct;
