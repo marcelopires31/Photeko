@@ -66,4 +66,7 @@ gdouble  img_slide_start_time( img_window_struct *img, slide_struct *s );     /*
 /* normalised peaks, 10 per second; NULL while still being computed */
 const gfloat *img_music_peaks( const gchar *path, gint *n );
 
+/* Same length for every photo so the video ends with the music (menu and Audio tab) */
+void img_fit_photos_to_music( GtkWidget *w, img_window_struct *img );
+
 #endif

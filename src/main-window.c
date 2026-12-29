@@ -27,6 +27,7 @@
 #include "media.h"
 #include "effectpacks.h"
 #include "canvas.h"
+#include "musicmix.h"
 #include "logos.h"
 #include "transition-picker.h"
 #include "callbacks.h"
@@ -115,6 +116,7 @@ static void img_goto_line_entry_activate(GtkWidget *, img_window_struct *);
 static gint img_sort_none_before_other(GtkTreeModel *, GtkTreeIter *, GtkTreeIter *, gpointer);
 static void img_check_numeric_entry (GtkEditable *entry, gchar *text, gint lenght, gint *position, gpointer data);
 static void img_show_uri(GtkMenuItem *, img_window_struct *);
+static void img_show_shortcuts( GtkWidget *item, img_window_struct *img );
 static void img_select_slide_from_slide_report_dialog(GtkButton *, img_window_struct *);
 static void img_show_slides_report_dialog(GtkMenuItem *, img_window_struct *);
 
@@ -580,8 +582,21 @@ img_window_struct *img_create_window (void)
 
 	export_menu = gtk_menu_item_new_with_mnemonic (_("Ex_port"));
 	gtk_container_add (GTK_CONTAINER (menu1), export_menu);
-	gtk_widget_add_accelerator (export_menu, "activate",img_struct->accel_group,GDK_KEY_p,GDK_CONTROL_MASK,GTK_ACCEL_VISIBLE);
+	gtk_widget_add_accelerator (export_menu, "activate",img_struct->accel_group,GDK_KEY_Return,GDK_CONTROL_MASK,GTK_ACCEL_VISIBLE);
 	g_signal_connect (G_OBJECT (export_menu),"activate",G_CALLBACK (img_exporter),img_struct);
+
+	{
+		GtkWidget *gif_menu = gtk_menu_item_new_with_mnemonic (_("Export animated _GIF..."));
+		gtk_container_add (GTK_CONTAINER (menu1), gif_menu);
+		gtk_widget_set_tooltip_text (gif_menu, _("A short animated picture, without sound, for chats and web pages"));
+		g_signal_connect (G_OBJECT (gif_menu),"activate",G_CALLBACK (img_export_gif),img_struct);
+	}
+	{
+		GtkWidget *cover_menu = gtk_menu_item_new_with_mnemonic (_("Save the _cover (marked frame)..."));
+		gtk_container_add (GTK_CONTAINER (menu1), cover_menu);
+		gtk_widget_set_tooltip_text (cover_menu, _("Saves the frame at the time marked on the timeline, with titles and logos, as the video's cover or thumbnail"));
+		g_signal_connect (G_OBJECT (cover_menu),"activate",G_CALLBACK (img_save_cover),img_struct);
+	}
 
 	{
 		GtkWidget *srt_menu = gtk_menu_item_new_with_mnemonic (_("Export _subtitles (.srt)..."));
@@ -683,6 +698,12 @@ img_window_struct *img_create_window (void)
 		gtk_widget_set_tooltip_text (sort_menu, _("Puts the slides in the order the photos were taken (camera date; file date when there is none)"));
 		g_signal_connect (G_OBJECT (sort_menu), "activate", G_CALLBACK (img_sort_slides_by_date), img_struct);
 	}
+	{
+		GtkWidget *fit_menu = gtk_menu_item_new_with_mnemonic (_("_Fit the photos to the music"));
+		gtk_container_add (GTK_CONTAINER (slide_menu), fit_menu);
+		gtk_widget_set_tooltip_text (fit_menu, _("Gives every photo the same length so the video ends together with the music"));
+		g_signal_connect (G_OBJECT (fit_menu), "activate", G_CALLBACK (img_fit_photos_to_music), img_struct);
+	}
 
 	img_struct->select_all_menu = gtk_menu_item_new_with_mnemonic(_("Select All"));
 	gtk_container_add (GTK_CONTAINER (slide_menu),img_struct->select_all_menu);
@@ -762,6 +783,14 @@ img_window_struct *img_create_window (void)
 	gtk_container_add (GTK_CONTAINER (menu3),contents);
 	gtk_widget_add_accelerator (contents,"activate",img_struct->accel_group,GDK_KEY_F1,0,GTK_ACCEL_VISIBLE);
 	g_signal_connect (G_OBJECT (contents),"activate",G_CALLBACK (img_show_uri),img_struct);
+
+	{
+		GtkWidget *keys = gtk_menu_item_new_with_mnemonic (_("_Keyboard shortcuts"));
+		gtk_container_add (GTK_CONTAINER (menu3), keys);
+		gtk_widget_add_accelerator (keys, "activate", img_struct->accel_group, GDK_KEY_question, GDK_CONTROL_MASK | GDK_SHIFT_MASK, GTK_ACCEL_VISIBLE);
+		gtk_widget_add_accelerator (keys, "activate", img_struct->accel_group, GDK_KEY_slash, GDK_CONTROL_MASK, 0);
+		g_signal_connect (G_OBJECT (keys), "activate", G_CALLBACK (img_show_shortcuts), img_struct);
+	}
 
 	about = gtk_menu_item_new_with_mnemonic (_("About"));
 	gtk_container_add (GTK_CONTAINER (menu3), about);
@@ -1841,6 +1870,15 @@ img_window_struct *img_create_window (void)
 	img_struct->fadeout_duration = gtk_spin_button_new (adj2, 1.0, 0);
 	g_signal_connect (G_OBJECT (img_struct->fadeout_duration),"value-changed",G_CALLBACK (img_fadeout_duration_changed),img_struct);
 	gtk_box_pack_start(GTK_BOX(hbox_fadeout), img_struct->fadeout_duration, TRUE, TRUE, 0);
+
+	{
+		/* the photos share the length of the music */
+		GtkWidget *fit = gtk_button_new_with_label( _("Fit the photos to the music") );
+		gtk_widget_set_tooltip_text( fit, _("Gives every photo the same length so the video ends together with the music. Clips and transitions keep their length.") );
+		g_signal_connect( fit, "clicked", G_CALLBACK( img_fit_photos_to_music ), img_struct );
+		gtk_widget_set_margin_top( fit, 4 );
+		gtk_box_pack_start( GTK_BOX( vbox2 ), fit, FALSE, FALSE, 0 );
+	}
 
 	hbox_buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
 	gtk_box_set_homogeneous(GTK_BOX(hbox_buttons), TRUE);
@@ -3014,6 +3052,144 @@ img_scroll_thumb( GtkEventControllerScroll *controller,
 
 	gtk_adjustment_set_value( adj, CLAMP( value + offset, 0, upper - page ) );
 	return( TRUE );
+}
+
+/* ---- Help > Keyboard shortcuts (Ctrl+?) ---- */
+
+typedef struct { const gchar *keys, *what; } KeyRow;
+
+static void
+shortcuts_section( GtkWidget *grid, gint *row, const gchar *title, const KeyRow *r, gint n )
+{
+	GtkWidget *h = gtk_label_new( NULL );
+	gchar     *m = g_markup_printf_escaped( "<b>%s</b>", title );
+	gint       i;
+
+	gtk_label_set_markup( GTK_LABEL( h ), m );
+	g_free( m );
+	gtk_label_set_xalign( GTK_LABEL( h ), 0 );
+	gtk_widget_set_margin_top( h, *row ? 14 : 0 );
+	gtk_widget_set_margin_bottom( h, 4 );
+	gtk_grid_attach( GTK_GRID( grid ), h, 0, (*row)++, 2, 1 );
+	for( i = 0; i < n; i++ )
+	{
+		GtkWidget *k = gtk_label_new( _( r[i].keys ) ), *w = gtk_label_new( _( r[i].what ) );
+
+		gtk_widget_add_css_class( k, "keycap" );
+		gtk_label_set_xalign( GTK_LABEL( k ), 0 );
+		gtk_widget_set_halign( k, GTK_ALIGN_START );
+		gtk_widget_set_valign( k, GTK_ALIGN_START );
+		gtk_label_set_xalign( GTK_LABEL( w ), 0 );
+		gtk_label_set_wrap( GTK_LABEL( w ), TRUE );
+		gtk_widget_set_hexpand( w, TRUE );
+		gtk_grid_attach( GTK_GRID( grid ), k, 0, *row, 1, 1 );
+		gtk_grid_attach( GTK_GRID( grid ), w, 1, (*row)++, 1, 1 );
+	}
+}
+
+static gboolean
+shortcuts_key( GtkEventControllerKey *c, guint keyval, guint code, GdkModifierType st, GtkWidget *win )
+{
+	(void)c; (void)code; (void)st;
+	if( keyval == GDK_KEY_Escape )
+	{
+		gtk_window_close( GTK_WINDOW( win ) );
+		return( TRUE );
+	}
+	return( FALSE );
+}
+
+static void
+img_show_shortcuts( GtkWidget *item, img_window_struct *img )
+{
+	static GtkWidget *win = NULL;
+	static const KeyRow general[] = {
+		{ N_("Ctrl+N"), N_("New project") }, { N_("Ctrl+O"), N_("Open a project") },
+		{ N_("Ctrl+S"), N_("Save the project") }, { N_("Ctrl+W"), N_("Close the slideshow") },
+		{ N_("Ctrl+Enter"), N_("Export the video") }, { N_("Ctrl+P"), N_("Video properties") }, { N_("Ctrl+Z"), N_("Undo") },
+		{ N_("Ctrl+Y or Ctrl+Shift+Z"), N_("Redo") }, { N_("F1"), N_("Help") },
+		{ N_("Ctrl+?"), N_("This list of shortcuts") }, { N_("F11"), N_("Full screen") } };
+	static const KeyRow preview[] = {
+		{ N_("Space"), N_("Play or pause the preview, with music (anywhere in the window)") },
+		{ N_("J / K / L"), N_("Back 5 s / pause / play") },
+		{ N_("Ctrl+Shift+P"), N_("Preview in full screen, in a loop") } };
+	static const KeyRow slides[] = {
+		{ N_("Del"), N_("Delete the selected slides") },
+		{ N_("Ctrl+A / Ctrl+Shift+A"), N_("Select all / none") },
+		{ N_("Ctrl+X, Ctrl+C, Ctrl+V"), N_("Cut, copy and paste slides") },
+		{ N_("Ctrl+F"), N_("Flip") }, { N_("Ctrl+U / Ctrl+R"), N_("Rotate left / right") } };
+	static const KeyRow canvas[] = {
+		{ N_("Drag"), N_("Move a title, the slide text or a logo (it snaps to margins and centre)") },
+		{ N_("Shift + drag"), N_("Move without snapping") },
+		{ N_("Drag a corner"), N_("Change the size of a title or a logo") },
+		{ N_("Arrows / Shift+arrows"), N_("Nudge 1 px / 10 px") },
+		{ N_("Esc"), N_("Clear the selection") }, { N_("Del"), N_("Remove the selected logo") } };
+	static const KeyRow timeline[] = {
+		{ N_("X"), N_("Razor tool") }, { N_("M"), N_("Spacer tool") }, { N_("Esc"), N_("Selection tool; clear the selection") },
+		{ N_("S or Shift+R"), N_("Split at the marked time") }, { N_("Del"), N_("Delete the selected part") },
+		{ N_("Shift+Del"), N_("Delete and close the gap") }, { N_("G"), N_("Add or remove a marker") },
+		{ N_("I / O"), N_("Start / end of the zone") }, { N_("Z"), N_("Lift the zone (leaves the gap)") },
+		{ N_("Shift+X"), N_("Extract the zone (closes the gap)") },
+		{ N_("Ctrl+← / Ctrl+→"), N_("Previous / next marker") },
+		{ N_("Alt+← / Alt+→ or ↑ / ↓"), N_("Previous / next edit point") },
+		{ N_("Home / End"), N_("Start / end") }, { N_("← / →"), N_("One frame") },
+		{ N_("Shift+← / Shift+→"), N_("One second") }, { N_("+ / − or Ctrl + wheel"), N_("Zoom") } };
+	GtkWidget *sc, *grid, *outer, *hint;
+	gint       row = 0;
+	(void)item;
+
+	if( win )
+	{
+		gtk_window_present( GTK_WINDOW( win ) );
+		return;
+	}
+	{
+		static gboolean css = FALSE;
+		if( ! css )
+		{
+			GtkCssProvider *p = gtk_css_provider_new();
+			gtk_css_provider_load_from_data( p, ".keycap { font-family: monospace; font-weight: 700; padding: 2px 8px;"
+											 " border-radius: 6px; background: alpha(currentColor, 0.09);"
+											 " border: 1px solid alpha(currentColor, 0.18); }", -1 );
+			gtk_style_context_add_provider_for_display( gdk_display_get_default(), GTK_STYLE_PROVIDER( p ),
+														GTK_STYLE_PROVIDER_PRIORITY_APPLICATION );
+			g_object_unref( p );
+			css = TRUE;
+		}
+	}
+	win = gtk_window_new();
+	gtk_window_set_title( GTK_WINDOW( win ), _("Keyboard shortcuts") );
+	gtk_window_set_transient_for( GTK_WINDOW( win ), GTK_WINDOW( img->photeko_window ) );
+	gtk_window_set_default_size( GTK_WINDOW( win ), 620, 640 );
+	g_object_add_weak_pointer( G_OBJECT( win ), (gpointer *)&win );
+
+	outer = gtk_box_new( GTK_ORIENTATION_VERTICAL, 0 );
+	sc = gtk_scrolled_window_new();
+	gtk_widget_set_vexpand( sc, TRUE );
+	grid = gtk_grid_new();
+	gtk_grid_set_column_spacing( GTK_GRID( grid ), 16 );
+	gtk_grid_set_row_spacing( GTK_GRID( grid ), 6 );
+	gtk_widget_set_margin_top( grid, 18 ); gtk_widget_set_margin_bottom( grid, 18 );
+	gtk_widget_set_margin_start( grid, 22 ); gtk_widget_set_margin_end( grid, 22 );
+	shortcuts_section( grid, &row, _("General"), general, G_N_ELEMENTS( general ) );
+	shortcuts_section( grid, &row, _("Preview"), preview, G_N_ELEMENTS( preview ) );
+	shortcuts_section( grid, &row, _("Slides"), slides, G_N_ELEMENTS( slides ) );
+	shortcuts_section( grid, &row, _("Titles and logos in the preview"), canvas, G_N_ELEMENTS( canvas ) );
+	shortcuts_section( grid, &row, _("Timeline (click it first)"), timeline, G_N_ELEMENTS( timeline ) );
+	gtk_scrolled_window_set_child( GTK_SCROLLED_WINDOW( sc ), grid );
+	gtk_box_append( GTK_BOX( outer ), sc );
+	hint = gtk_label_new( _("The menu ☰ shows these and every other command.") );
+	gtk_widget_set_opacity( hint, 0.65 );
+	gtk_widget_set_margin_top( hint, 6 ); gtk_widget_set_margin_bottom( hint, 10 );
+	gtk_box_append( GTK_BOX( outer ), hint );
+	gtk_window_set_child( GTK_WINDOW( win ), outer );
+	{
+		/* Esc closes it */
+		GtkEventController *kc = gtk_event_controller_key_new();
+		g_signal_connect( kc, "key-pressed", G_CALLBACK( shortcuts_key ), win );
+		gtk_widget_add_controller( win, kc );
+	}
+	gtk_window_present( GTK_WINDOW( win ) );
 }
 
 static void img_show_uri(GtkMenuItem * UNUSED(menuitem), img_window_struct *img)

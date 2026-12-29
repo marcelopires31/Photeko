@@ -4760,3 +4760,14 @@ img_timeline_set_fullscreen( gboolean fs )
 	if( ! fs )
 		show_timeline( gtk_toggle_button_get_active( (GtkToggleButton *)tl_toggle_tl ) );
 }
+
+/* The marked zone (I/O keys or a stretch dragged on the ruler) */
+gboolean
+img_timeline_zone( gdouble *a, gdouble *b )
+{
+	if( rng_a < 0 || rng_b < rng_a + 0.1 )
+		return( FALSE );
+	*a = rng_a;
+	*b = rng_b;
+	return( TRUE );
+}

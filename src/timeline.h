@@ -43,4 +43,7 @@ void img_timeline_set_divider( GtkWidget *paned );   /* preview / timeline divid
 void img_timeline_save( img_window_struct *img, GKeyFile *kf );
 void img_timeline_load( img_window_struct *img, GKeyFile *kf );
 
+/* Marked zone (I/O or a stretch dragged on the ruler); FALSE when there is none */
+gboolean img_timeline_zone( gdouble *a, gdouble *b );
+
 #endif

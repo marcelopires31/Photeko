@@ -213,6 +213,11 @@ na identidade visual devolve o logotipo ao canto escolhido.
   arraste as bolinhas brancas dos cantos para fazer *fade in* e *fade out* de cada música, e dê duplo clique para voltar ao automático.
   A forma de onda é a real. Valem na prévia, na exportação e ficam salvos no projeto.
 - A música que passa do fim do vídeo é cortada (a parte escurecida na linha do tempo).
+- **Ajustar as fotos à música** (botão na aba *Áudio*, ou menu ☰ → *Slide*): dá a mesma duração a todas as fotos para o vídeo
+  terminar junto com a última música. Clipes e transições mantêm a duração, e os títulos continuam no mesmo ponto do slide
+  em que estavam. Fotos com movimento usam segundos inteiros. Se a música for curta demais, o Photeko avisa. Ctrl+Z desfaz.
+- Onde uma música é cortada ou dividida sem fade, o Photeko põe um fade curtinho (12 milésimos de segundo) para o corte não
+  dar estalo. O mesmo vale para o som dos clipes cortados.
 - Músicas também podem ser arrastadas da aba **Mídia** direto para a trilha e o tempo desejados.
 
 ## 10. Linha do tempo
@@ -278,6 +283,14 @@ Ao terminar, **Mostrar na pasta** abre o local do arquivo. Vídeos 4K e transiç
 - **Exportar legendas (.srt)** (menu ☰): o texto de cada slide vira uma legenda com o tempo certo, para YouTube, Moodle e acessibilidade.
 - **Salvar imagem:** salva os slides selecionados (ou todos) como PNG ou JPEG, no tamanho do projeto ou em dobro (2×), já com template,
   texto e logotipo. Ótimo para posts, capas e miniaturas.
+- **Só a zona marcada (I/O):** quando há uma zona marcada na linha do tempo (teclas **I** e **O**, ou arrastando na régua), a janela
+  de exportação oferece exportar só esse trecho, com o som certo. Bom para mandar um pedaço, um teaser ou um corte para revisão.
+- **Exportar GIF animado...** (menu ☰ → *Apresentação de slides*): faz um GIF sem som a partir do projeto, com largura de 320 a
+  800 pixels e de 10 a 20 quadros por segundo, com paleta de cores otimizada. GIFs ficam grandes depressa: marque poucos
+  segundos com I e O (a opção da zona já vem ligada para GIFs).
+- **Salvar a capa (quadro marcado)...** (menu ☰ → *Apresentação de slides*): salva o quadro do tempo marcado na régua, exatamente
+  como sai no vídeo (o quadro certo do clipe, títulos e logos daquele instante), em JPEG ou PNG, no tamanho do projeto, com
+  1280 de largura (miniatura do YouTube) ou em dobro.
 
 ## 13. Atalhos úteis
 
@@ -285,6 +298,9 @@ Ao terminar, **Mostrar na pasta** abre o local do arquivo. Vídeos 4K e transiç
 |---|---|
 | Ctrl+N / Ctrl+O / Ctrl+S | Novo / Abrir / Salvar |
 | Ctrl+W | Fechar a apresentação |
+| Ctrl+Enter | Exportar o vídeo |
+| Ctrl+P | Propriedades do vídeo |
+| Ctrl+? | Lista de atalhos (menu ☰ → *Ajuda* → *Atalhos do teclado*) |
 | Espaço | Tocar / pausar a prévia com música (continua de onde parou) |
 | J / K / L | Voltar 5 s / pausar / tocar |
 | Delete | Excluir os slides selecionados |

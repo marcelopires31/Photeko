@@ -233,6 +233,11 @@ in the brand kit puts the logo back in the chosen corner.
   white dots at the corners to fade each song *in* and *out*, and double-click to go back to automatic.
   The waveform is the real one. All of this applies to the preview and the export, and is saved in the project.
 - Music that runs past the end of the video is cut (the darkened part on the timeline).
+- **Fit the photos to the music** (button in the *Audio* tab, or ☰ menu → *Slide*): gives every photo the same length so the
+  video ends together with the last song. Clips and transitions keep their length, and titles stay at the same point of the
+  slide they were on. Photos with motion use whole seconds. If the music is too short, Photeko says so. Ctrl+Z undoes it.
+- Where a song is cut or split without a fade, Photeko adds a tiny fade (12 thousandths of a second) so the cut does not
+  click. The same goes for the sound of trimmed clips.
 - Songs can also be dragged from the **Media** tab straight onto the track and time you want.
 
 ## 10. Timeline
@@ -326,6 +331,14 @@ When it finishes, **Show in folder** opens the file's location. 4K videos and sl
 - **Export subtitles (.srt)** (☰ menu): the text of each slide becomes a subtitle with the right timing, for YouTube, Moodle and accessibility.
 - **Save image:** saves the selected slides (or all of them) as PNG or JPEG, at the project size or double (2×), with the template,
   text and logo. Great for posts, covers and thumbnails.
+- **Only the marked zone (I/O):** when a zone is marked on the timeline (**I** and **O** keys, or dragging on the ruler), the
+  export window offers to export just that stretch, with the right sound. Good for sending a piece, a teaser or a cut to review.
+- **Export animated GIF...** (☰ menu → *Slideshow*): makes a GIF without sound from the project, 320 to 800 pixels wide and
+  10 to 20 frames per second, with an optimised colour palette. GIFs get big quickly: mark a few seconds with I and O
+  (the zone option is on by default for GIFs).
+- **Save the cover (marked frame)...** (☰ menu → *Slideshow*): saves the frame at the time marked on the ruler, exactly as it
+  comes out in the video (the right frame of a clip, the titles and logos of that moment), as JPEG or PNG, at the project
+  size, 1280 wide (YouTube thumbnail) or double.
 
 ## 13. Useful shortcuts
 
@@ -333,6 +346,9 @@ When it finishes, **Show in folder** opens the file's location. 4K videos and sl
 |---|---|
 | Ctrl+N / Ctrl+O / Ctrl+S | New / Open / Save |
 | Ctrl+W | Close the slideshow |
+| Ctrl+Enter | Export the video |
+| Ctrl+P | Video properties |
+| Ctrl+? | List of shortcuts (☰ menu → *Help* → *Keyboard shortcuts*) |
 | Space | Play / pause the preview with music (continues where it stopped) |
 | J / K / L | Back 5 s / pause / play |
 | Delete | Delete the selected slides |

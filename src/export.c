@@ -31,11 +31,49 @@
 #include "festive.h"
 #include "video.h"
 #include "brand.h"
+#include "timeline.h"
 #include <sys/wait.h>
 #include <signal.h>
 
 /* TRUE while a finished export closes: the encoder may end on its own */
 static gboolean export_finished = FALSE;
+
+/* Only the marked zone (I/O) of the timeline */
+static gboolean   zone_on = FALSE, zone_done = FALSE;
+static gdouble    zone_a = 0, zone_b = 0;
+static GtkWidget *zone_check = NULL;
+
+/* Animated GIF instead of a video */
+static gboolean   gif_mode = FALSE;
+static GtkWidget *gif_w_combo = NULL, *gif_fps_combo = NULL;
+static const gint gif_widths[] = { 320, 480, 640, 800 };
+static const gint gif_rates[]  = { 10, 12, 15, 20 };
+
+static gboolean img_zone_finish( img_window_struct *img );
+
+/* Is the frame being rendered part of the file? Outside the zone it is not;
+ * past its end the export is over. */
+static gboolean
+export_frame_wanted( img_window_struct *img )
+{
+	gdouble t;
+
+	if( ! zone_on )
+		return( TRUE );
+	t = img->displayed_frame / (gdouble)img->export_fps;
+	if( t + 1e-6 < zone_a )
+		return( FALSE );
+	if( t + 1e-6 >= zone_b )
+	{
+		if( ! zone_done )
+		{
+			zone_done = TRUE;
+			g_idle_add( (GSourceFunc)img_zone_finish, img );
+		}
+		return( FALSE );
+	}
+	return( TRUE );
+}
 
 /* Slide shown before the one being exported (for template cross-fades) */
 static slide_struct *export_prev_slide = NULL;
@@ -210,13 +248,16 @@ img_create_export_dialog( img_window_struct  *img,
 	gtk_box_pack_start( GTK_BOX( vbox ), vbox1, TRUE, TRUE, 0 );
 
 	/* Heading and a one line summary of what will be produced */
-	label1 = gtk_label_new( _("Export your video") );
+	label1 = gtk_label_new( gif_mode ? _("Export an animated GIF") : _("Export your video") );
 	gtk_widget_add_css_class( label1, "export-title" );
 	gtk_label_set_xalign( GTK_LABEL( label1 ), 0 );
 	gtk_box_pack_start( GTK_BOX( vbox1 ), label1, FALSE, FALSE, 0 );
 	{
 		gchar *dur = img_convert_seconds_to_time( (gint)img->total_secs );
-		gchar *sum = g_strdup_printf( "%s  \xc2\xb7  %d \xc3\x97 %d  \xc2\xb7  %s fps  \xc2\xb7  %s",
+		gchar *sum = gif_mode ?
+			g_strdup_printf( _("GIF made from the project (%d × %d)  ·  no sound  ·  %s"),
+							 img->video_size[0], img->video_size[1], dur ) :
+			g_strdup_printf( "%s  \xc2\xb7  %d \xc3\x97 %d  \xc2\xb7  %s fps  \xc2\xb7  %s",
 			gettext( video_format_list[img->video_format_index].name ),
 			img->video_size[0], img->video_size[1],
 			video_format_list[img->video_format_index].fps_list[img->fps_index].name, dur );
@@ -249,9 +290,9 @@ img_create_export_dialog( img_window_struct  *img,
 	/* Suggest a file name: project name (or "photeko-video") in the videos folder */
 	{
 		const gchar *videos = g_get_user_special_dir( G_USER_DIRECTORY_VIDEOS );
-		const gchar *ext = ( video_format_list[img->video_format_index].file_extensions &&
+		const gchar *ext = gif_mode ? "gif" : ( ( video_format_list[img->video_format_index].file_extensions &&
 							 video_format_list[img->video_format_index].file_extensions[0] ) ?
-							 video_format_list[img->video_format_index].file_extensions[0] : "mp4";
+							 video_format_list[img->video_format_index].file_extensions[0] : "mp4" );
 		gchar *base = NULL, *dir, *path;
 
 		if( img->project_filename )
@@ -276,6 +317,74 @@ img_create_export_dialog( img_window_struct  *img,
 	gtk_label_set_xalign( GTK_LABEL( label ), 0 );
 	gtk_box_pack_start( GTK_BOX( vbox_frame1 ), label, FALSE, FALSE, 0 );
 
+	/* GIF: width and frames per second */
+	gif_w_combo = gif_fps_combo = NULL;
+	if( gif_mode )
+	{
+		GtkWidget *row = gtk_box_new( GTK_ORIENTATION_HORIZONTAL, 8 );
+		GtkWidget *l;
+		gint k;
+
+		gtk_widget_set_margin_top( row, 4 );
+		l = gtk_label_new( _("Width:") );
+		gtk_box_pack_start( GTK_BOX( row ), l, FALSE, FALSE, 0 );
+		gif_w_combo = _gtk_combo_box_new_text( FALSE );
+		for( k = 0; k < (gint)G_N_ELEMENTS( gif_widths ); k++ )
+		{
+			gchar *t = g_strdup_printf( _("%d pixels"), gif_widths[k] );
+			GtkTreeIter ti;
+			GtkListStore *ls = GTK_LIST_STORE( gtk_combo_box_get_model( GTK_COMBO_BOX( gif_w_combo ) ) );
+			gtk_list_store_append( ls, &ti );
+			gtk_list_store_set( ls, &ti, 0, t, -1 );
+			g_free( t );
+		}
+		gtk_combo_box_set_active( GTK_COMBO_BOX( gif_w_combo ), 1 );
+		gtk_box_pack_start( GTK_BOX( row ), gif_w_combo, FALSE, FALSE, 0 );
+		l = gtk_label_new( _("Frames per second:") );
+		gtk_widget_set_margin_start( l, 10 );
+		gtk_box_pack_start( GTK_BOX( row ), l, FALSE, FALSE, 0 );
+		gif_fps_combo = _gtk_combo_box_new_text( FALSE );
+		for( k = 0; k < (gint)G_N_ELEMENTS( gif_rates ); k++ )
+		{
+			gchar *t = g_strdup_printf( "%d", gif_rates[k] );
+			GtkTreeIter ti;
+			GtkListStore *ls = GTK_LIST_STORE( gtk_combo_box_get_model( GTK_COMBO_BOX( gif_fps_combo ) ) );
+			gtk_list_store_append( ls, &ti );
+			gtk_list_store_set( ls, &ti, 0, t, -1 );
+			g_free( t );
+		}
+		gtk_combo_box_set_active( GTK_COMBO_BOX( gif_fps_combo ), 1 );
+		gtk_box_pack_start( GTK_BOX( row ), gif_fps_combo, FALSE, FALSE, 0 );
+		gtk_box_pack_start( GTK_BOX( vbox_frame1 ), row, FALSE, FALSE, 0 );
+
+		l = gtk_label_new( _("GIFs get big quickly: a few seconds work best (mark them with I and O on the timeline).") );
+		gtk_widget_add_css_class( l, "export-sub" );
+		gtk_label_set_xalign( GTK_LABEL( l ), 0 );
+		gtk_label_set_wrap( GTK_LABEL( l ), TRUE );
+		gtk_box_pack_start( GTK_BOX( vbox_frame1 ), l, FALSE, FALSE, 0 );
+	}
+
+	/* Only the marked zone */
+	zone_check = NULL;
+	{
+		gdouble a, b;
+
+		if( img_timeline_zone( &a, &b ) && b > a + 0.2 && a < img->total_secs )
+		{
+			gchar *ta = g_strdup_printf( "%d:%04.1f", (gint)( a / 60 ), fmod( a, 60 ) );
+			gchar *tb = g_strdup_printf( "%d:%04.1f", (gint)( MIN( b, img->total_secs ) / 60 ), fmod( MIN( b, img->total_secs ), 60 ) );
+			gchar *t = g_strdup_printf( _("Only the marked zone (I/O): %s to %s"), ta, tb );
+
+			zone_check = gtk_check_button_new_with_label( t );
+			gtk_widget_set_tooltip_text( zone_check, _("Exports just this stretch of the timeline, with its sound") );
+			gtk_check_button_set_active( GTK_CHECK_BUTTON( zone_check ), gif_mode );
+			gtk_box_pack_start( GTK_BOX( vbox_frame1 ), zone_check, FALSE, FALSE, 0 );
+			g_object_set_data_full( G_OBJECT( zone_check ), "a", g_memdup2( &a, sizeof a ), g_free );
+			g_object_set_data_full( G_OBJECT( zone_check ), "b", g_memdup2( &b, sizeof b ), g_free );
+			g_free( ta ); g_free( tb ); g_free( t );
+		}
+	}
+
 	/* What will be applied, as small chips */
 	{
 		GtkWidget    *chips = gtk_box_new( GTK_ORIENTATION_HORIZONTAL, 6 );
@@ -285,7 +394,7 @@ img_create_export_dialog( img_window_struct  *img,
 		const gchar  *names[3];
 		gint          n = 0, k;
 
-		names[n++] = music ? _("With music") : _("No music");
+		names[n++] = gif_mode ? _("No sound") : music ? _("With music") : _("No music");
 		if( music && img->normalize_audio )
 			names[n++] = _("Loudness normalized");
 		if( img->blur_background )
@@ -1160,6 +1269,33 @@ img_run_encoder( img_window_struct *img )
 	gint		argc;
 	gboolean    ret;
 
+	if( zone_on )
+	{
+		/* The sound starts where the zone starts */
+		gchar   a[32], l[32], *ins;
+		GString *g = g_string_new( img->export_cmd_line );
+		const gchar *pats[] = { " -i \"", "-f flac -i " };
+		gint k;
+
+		g_ascii_formatd( a, sizeof a, "%.3f", zone_a );
+		g_ascii_formatd( l, sizeof l, "%.3f", zone_b - zone_a );
+		ins = g_strdup_printf( "-ss %s -t %s ", a, l );
+		for( k = 0; k < 2; k++ )
+		{
+			gssize from = 0;
+			gchar *hit;
+
+			while( ( hit = strstr( g->str + from, pats[k] ) ) )
+			{
+				gssize pos = hit - g->str + ( k == 0 ? 1 : 0 );
+				g_string_insert( g, pos, ins );
+				from = pos + strlen( ins ) + strlen( pats[k] );
+			}
+		}
+		g_free( ins );
+		g_free( img->export_cmd_line );
+		img->export_cmd_line = g_string_free( g, FALSE );
+	}
 	if( ! g_shell_parse_argv( img->export_cmd_line, &argc, &argv, &error ) )
 	{
 		message = gtk_message_dialog_new( GTK_WINDOW( img->photeko_window ),
@@ -1506,7 +1642,7 @@ img_render_transition_frame( img_window_struct *img )
 	img_logos_draw( cr, img_frame_w(img), img_frame_h(img), img_frame_time( img ) );
 	
 	/* Export frame */
-	if (img->export_is_running) {
+	if (img->export_is_running && export_frame_wanted( img )) {
 		gboolean ok = img_export_frame_to_ppm( img->exported_image, img->file_desc );
 		if (!ok) {
 		    img_fail_export(img, "Error while exporting frame to ppm: errno=%d", errno);
@@ -1641,7 +1777,7 @@ img_render_still_frame( img_window_struct *img,
 	}
 
 	/* Export frame */
-	if (img->export_is_running) {
+	if (img->export_is_running && export_frame_wanted( img )) {
 		gboolean ok = img_export_frame_to_ppm( img->exported_image, img->file_desc );
 		if (!ok) {
 		    img_fail_export(img, "Error while exporting frame to ppm: errno=%d", errno);
@@ -1784,7 +1920,32 @@ img_export_frame_to_ppm( cairo_surface_t *surface,
  * path to newly produced audio file (at this stage, we don't have any).
  * ************************************************************************* */
 
+/* The zone ended: the rest of the timeline is not needed */
+static gboolean
+img_zone_finish( img_window_struct *img )
+{
+	if( img->export_is_running > 3 )
+		img_post_export( img );
+	return( FALSE );
+}
+
+static void img_exporter_run( img_window_struct *img );
+
 void img_exporter (GtkWidget * UNUSED(button), img_window_struct *img )
+{
+	gif_mode = FALSE;
+	img_exporter_run( img );
+}
+
+/* Menu: Export an animated GIF */
+void img_export_gif( GtkWidget * UNUSED(item), img_window_struct *img )
+{
+	gif_mode = TRUE;
+	img_exporter_run( img );
+	gif_mode = FALSE;
+}
+
+static void img_exporter_run( img_window_struct *img )
 {
 	gchar          *cmd_line, *bitrate_cmd, *aspect_ratio_cmd, *audio_filter;
 	const gchar    *filename;
@@ -1823,6 +1984,16 @@ void img_exporter (GtkWidget * UNUSED(button), img_window_struct *img )
 	g_free( export_out_path );
 	export_out_path = g_strdup( filename );
 
+	/* Only the marked zone? */
+	zone_on = FALSE;
+	zone_done = FALSE;
+	if( zone_check && gtk_check_button_get_active( GTK_CHECK_BUTTON( zone_check ) ) )
+	{
+		zone_a = *(gdouble *)g_object_get_data( G_OBJECT( zone_check ), "a" );
+		zone_b = MIN( *(gdouble *)g_object_get_data( G_OBJECT( zone_check ), "b" ), img->total_secs );
+		zone_on = zone_b > zone_a + 0.1;
+	}
+
 	/* User is serious, so we better prepare ffmepg command line;) */
 	img->export_is_running = 1;
 
@@ -1853,6 +2024,23 @@ void img_exporter (GtkWidget * UNUSED(button), img_window_struct *img )
 	audio_filter = g_strdup( img->normalize_audio ?
 				"-af loudnorm=I=-16:TP=-1.5:LRA=11 " : "" );
 
+	if( gif_mode )
+	{
+		/* One pass: the palette is made from the whole GIF, then used */
+		gint gw = gif_widths[MAX( 0, gtk_combo_box_get_active( GTK_COMBO_BOX( gif_w_combo ) ) )];
+		gint gf = gif_rates[MAX( 0, gtk_combo_box_get_active( GTK_COMBO_BOX( gif_fps_combo ) ) )];
+
+		gw = MIN( gw, img->video_size[0] );
+		cmd_line = g_strdup_printf( "%s -f image2pipe -c:v ppm -framerate %d/%d -i pipe: <#AUDIO#> -y -an "
+					"-vf \"fps=%d,scale=%d:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];"
+					"[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle\" "
+					"-loop 0 -f gif \"%s\"",
+					img->encoder_name,
+					video_format_list[img->video_format_index].fps_list[img->fps_index].numerator,
+					video_format_list[img->video_format_index].fps_list[img->fps_index].denominator,
+					gf, gw, filename );
+	}
+	else
 	cmd_line = g_strdup_printf("%s -f image2pipe -c:v ppm "
 				"-framerate %d/%d "
 				"-i pipe: <#AUDIO#> "

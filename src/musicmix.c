@@ -9,6 +9,7 @@
 #include "support.h"
 #include "timeline.h"
 #include "callbacks.h"
+#include "template.h"
 
 /* Timeline row (A2, A3, A4) of each track. A track placed on a row by the
  * timeline keeps it; the others take the first row that is free at their
@@ -199,6 +200,9 @@ img_music_set_track( img_window_struct *img, gint index, gboolean manual,
 	}
 }
 
+/* Seconds of the fade put on a cut that has no fade of its own */
+#define CUT_FADE 0.012
+
 /* Mixes all the tracks, with their offsets and fades, into one wav. */
 gchar *
 img_music_build_mix( img_window_struct *img, gdouble total )
@@ -259,10 +263,17 @@ img_music_build_mix( img_window_struct *img, gdouble total )
 		}
 		if( t->fin > 0.01 )
 			g_string_append_printf( fc, ",afade=t=in:st=0:d=%s", g_ascii_dtostr( b1, sizeof b1, t->fin ) );
+		else if( t->in > 0.05 )
+			/* a part cut inside the song: a tiny fade so the cut does not click */
+			g_string_append_printf( fc, ",afade=t=in:st=0:d=%s", g_ascii_dtostr( b1, sizeof b1, CUT_FADE ) );
 		if( t->fout > 0.01 )
 			g_string_append_printf( fc, ",afade=t=out:st=%s:d=%s",
 									g_ascii_dtostr( b2, sizeof b2, MAX( 0, t->dur - t->fout ) ),
 									g_ascii_dtostr( b3, sizeof b3, t->fout ) );
+		else if( t->in + t->dur < t->secs - 0.05 )
+			g_string_append_printf( fc, ",afade=t=out:st=%s:d=%s",
+									g_ascii_dtostr( b2, sizeof b2, MAX( 0, t->dur - CUT_FADE ) ),
+									g_ascii_dtostr( b3, sizeof b3, CUT_FADE ) );
 		g_string_append_printf( fc, ",adelay=%d|%d[a%u];", ms, ms, i );
 	}
 	for( i = 0; i < a->len; i++ )
@@ -548,4 +559,170 @@ img_audio_fx_filters( GString *fc, gint fx, gboolean norm )
 		g_string_append( fc, ",aecho=0.8:0.88:60:0.4" );
 	if( norm )
 		g_string_append( fc, ",loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000,aformat=channel_layouts=stereo" );
+}
+
+/* ---- fit the photos to the music ------------------------------------------ */
+
+/* Gives every photo (not the clips) the same length so the video ends with the
+ * last song. Titles keep their place relative to the slide they are on. */
+void
+img_fit_photos_to_music( GtkWidget *w, img_window_struct *img )
+{
+	GtkTreeModel *model = GTK_TREE_MODEL( img->thumbnail_model );
+	GtkTreeIter   it;
+	GArray       *slides = g_array_new( FALSE, FALSE, sizeof( slide_struct * ) );
+	gdouble       music = img_music_end( img ), fixed = 0, d, *a0, *b0, *a1, *b1;
+	gint          photos = 0, motion = 0;
+	guint         i;
+	gchar        *msg;
+
+	(void)w;
+	if( music < 0.5 )
+	{
+		img_message( img, TRUE, _("There is no music yet: add a song first (Add music).\n") );
+		img_set_statusbar_message( img, 0 );
+		g_array_free( slides, TRUE );
+		return;
+	}
+	if( gtk_tree_model_get_iter_first( model, &it ) )
+		do
+		{
+			slide_struct *s;
+
+			gtk_tree_model_get( model, &it, 1, &s, -1 );
+			g_array_append_val( slides, s );
+			if( s->render )
+				fixed += s->speed;
+			if( s->video_path )
+				fixed += s->duration;
+			else
+			{
+				photos++;
+				if( s->no_points > 0 )
+					motion++;
+			}
+		}
+		while( gtk_tree_model_iter_next( model, &it ) );
+	if( img->final_transition.render && img->bye_bye_transition )
+		fixed += img->final_transition.speed;
+
+	if( photos == 0 )
+	{
+		img_message( img, TRUE, _("There are no photos to fit: the video only has clips.\n") );
+		g_array_free( slides, TRUE );
+		return;
+	}
+	d = ( music - fixed ) / photos;
+	if( d < 0.5 )
+	{
+		gchar *len = img_convert_seconds_to_time( (gint)ceil( music ) );
+
+		msg = g_strdup_printf( _("The music (%s) is too short for %d photos with these clips and transitions: "
+								 "shorten the transitions, remove photos or add more music.\n"), len, photos );
+		img_message( img, TRUE, "%s", msg );
+		{
+			GtkWidget *dlg = gtk_message_dialog_new( GTK_WINDOW( img->photeko_window ), GTK_DIALOG_MODAL,
+													 GTK_MESSAGE_INFO, GTK_BUTTONS_OK, "%s", msg );
+			g_signal_connect( dlg, "response", G_CALLBACK( gtk_window_destroy ), NULL );
+			gtk_widget_show( dlg );
+		}
+		g_free( msg );
+		g_free( len );
+		g_array_free( slides, TRUE );
+		return;
+	}
+
+	/* where each slide was and will be, to move the titles with them */
+	a0 = g_new0( gdouble, slides->len ); b0 = g_new0( gdouble, slides->len );
+	a1 = g_new0( gdouble, slides->len ); b1 = g_new0( gdouble, slides->len );
+	{
+		gdouble t = 0;
+
+		for( i = 0; i < slides->len; i++ )
+		{
+			slide_struct *s = g_array_index( slides, slide_struct *, i );
+
+			a0[i] = t;
+			t += ( s->render ? s->speed : 0 ) + s->duration;
+			b0[i] = t;
+		}
+	}
+
+	{
+		gdouble step = floor( d * 100 ) / 100, used = 0, t = 0;
+		slide_struct *last = NULL;
+
+		for( i = 0; i < slides->len; i++ )
+		{
+			slide_struct *s = g_array_index( slides, slide_struct *, i );
+
+			if( s->video_path )
+				continue;
+			img_slide_apply_duration( img, s, step );
+			if( s->no_points == 0 )
+				last = s;
+		}
+		/* what rounding (and photos with motion, in whole seconds) left over */
+		for( i = 0; i < slides->len; i++ )
+		{
+			slide_struct *s = g_array_index( slides, slide_struct *, i );
+			used += s->duration + ( s->render ? s->speed : 0 );
+		}
+		if( img->final_transition.render && img->bye_bye_transition )
+			used += img->final_transition.speed;
+		if( last && fabs( music - used ) > 0.004 && last->duration + music - used >= 0.5 )
+			img_slide_apply_duration( img, last, floor( ( last->duration + music - used ) * 100 + 0.5 ) / 100 );
+
+		for( i = 0; i < slides->len; i++ )
+		{
+			slide_struct *s = g_array_index( slides, slide_struct *, i );
+
+			a1[i] = t;
+			t += ( s->render ? s->speed : 0 ) + s->duration;
+			b1[i] = t;
+		}
+	}
+
+	/* titles: the same place inside their slide */
+	for( i = 0; i < (guint)img_layers_count(); i++ )
+	{
+		ImgLayer *l = img_layer_nth( i );
+		gdouble   e = l->start + l->dur, ns = l->start, ne = e;
+		guint     k;
+
+		for( k = 0; k < slides->len; k++ )
+			if( l->start < b0[k] || k == slides->len - 1 )
+			{
+				gdouble f = b0[k] > a0[k] ? ( l->start - a0[k] ) / ( b0[k] - a0[k] ) : 0;
+				ns = a1[k] + CLAMP( f, 0, 1 ) * ( b1[k] - a1[k] );
+				break;
+			}
+		for( k = 0; k < slides->len; k++ )
+			if( e <= b0[k] || k == slides->len - 1 )
+			{
+				gdouble f = b0[k] > a0[k] ? ( e - a0[k] ) / ( b0[k] - a0[k] ) : 0;
+				ne = a1[k] + CLAMP( f, 0, 1 ) * ( b1[k] - a1[k] );
+				break;
+			}
+		l->start = MAX( 0, floor( ns * 100 + 0.5 ) / 100 );
+		l->dur = MAX( 0.5, floor( ( ne - ns ) * 100 + 0.5 ) / 100 );
+	}
+	g_free( a0 ); g_free( b0 ); g_free( a1 ); g_free( b1 );
+
+	img_set_total_slideshow_duration( img );
+	img_taint_project( img );
+	img_timeline_refresh();
+	if( img->current_slide )
+		gtk_spin_button_set_value( GTK_SPIN_BUTTON( img->duration ), img->current_slide->duration );
+	{
+		gchar *len = img_convert_seconds_to_time( (gint)ceil( music ) );
+
+		msg = motion ? g_strdup_printf( _("%d photos now last about %.1f s each; photos with motion use whole seconds. The video ends with the music (%s)."), photos, d, len )
+					 : g_strdup_printf( _("%d photos now last %.2f s each. The video ends with the music (%s)."), photos, d, len );
+		img_message( img, FALSE, "%s\n", msg );
+		gtk_statusbar_push( GTK_STATUSBAR( img->statusbar ), img->context_id, msg );
+		g_free( msg );
+		g_free( len );
+	}
+	g_array_free( slides, TRUE );
 }

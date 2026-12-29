@@ -59,6 +59,10 @@ img_render_still_frame( img_window_struct *img,
 void
 img_exporter(GtkWidget *button, img_window_struct *img);
 
+/* The same export, as an animated GIF (no sound) */
+void
+img_export_gif( GtkWidget *item, img_window_struct *img );
+
 void
 test_ffmpeg(img_window_struct *img);
 

@@ -3526,3 +3526,387 @@ msgid ""
 "Plays the sound recorded with the clip, in the preview and in the exported "
 "video"
 msgstr "Toca o som gravado com o clipe, na prévia e no vídeo exportado"
+
+#: src/main-window.c
+msgid "Export an animated GIF"
+msgstr "Exportar um GIF animado"
+
+#: src/main-window.c
+msgid "GIF made from the project (%d × %d)  ·  no sound  ·  %s"
+msgstr "GIF feito a partir do projeto (%d × %d)  ·  sem som  ·  %s"
+
+#: src/main-window.c
+msgid "Width:"
+msgstr "Largura:"
+
+#: src/main-window.c
+msgid "%d pixels"
+msgstr "%d pixels"
+
+#: src/main-window.c
+msgid "Frames per second:"
+msgstr "Quadros por segundo:"
+
+#: src/main-window.c
+msgid ""
+"GIFs get big quickly: a few seconds work best (mark them with I and O on the"
+" timeline)."
+msgstr ""
+"GIFs ficam grandes depressa: poucos segundos funcionam melhor (marque-os com"
+" I e O na linha do tempo)."
+
+#: src/main-window.c
+msgid "Only the marked zone (I/O): %s to %s"
+msgstr "Só a zona marcada (I/O): de %s a %s"
+
+#: src/main-window.c
+msgid "Exports just this stretch of the timeline, with its sound"
+msgstr "Exporta só este trecho da linha do tempo, com o som dele"
+
+#: src/main-window.c
+msgid "No sound"
+msgstr "Sem som"
+
+#: src/main-window.c
+msgid "Save the cover"
+msgstr "Salvar a capa"
+
+#: src/main-window.c
+msgid ""
+"The frame at %s, with its titles and logos, for the cover or thumbnail of "
+"the video."
+msgstr ""
+"O quadro em %s, com os títulos e as logos, para a capa ou a miniatura do "
+"vídeo."
+
+#: src/main-window.c
+msgid "To pick another moment, click the timeline ruler there first."
+msgstr ""
+"Para escolher outro momento, clique antes na régua da linha do tempo nesse "
+"ponto."
+
+#: src/main-window.c
+msgid "JPEG (smaller file, quality 92)"
+msgstr "JPEG (arquivo menor, qualidade 92)"
+
+#: src/main-window.c
+msgid "Project size (%d × %d)"
+msgstr "Tamanho do projeto (%d × %d)"
+
+#: src/main-window.c
+msgid "1280 wide (YouTube thumbnail)"
+msgstr "1280 de largura (miniatura do YouTube)"
+
+#: src/main-window.c
+msgid "cover"
+msgstr "capa"
+
+#: src/main-window.c
+msgid "File:"
+msgstr "Arquivo:"
+
+#: src/main-window.c
+msgid "Cover saved: %s\n"
+msgstr "Capa salva: %s\n"
+
+#: src/main-window.c
+msgid "Could not save the cover %s\n"
+msgstr "Não foi possível salvar a capa %s\n"
+
+#: src/main-window.c
+msgid "There is no music yet: add a song first (Add music).\n"
+msgstr "Ainda não há música: adicione uma antes (Música).\n"
+
+#: src/main-window.c
+msgid "There are no photos to fit: the video only has clips.\n"
+msgstr "Não há fotos para ajustar: o vídeo só tem clipes.\n"
+
+#: src/main-window.c
+msgid ""
+"The music (%s) is too short for %d photos with these clips and transitions: "
+"shorten the transitions, remove photos or add more music.\n"
+msgstr ""
+"A música (%s) é curta demais para %d fotos com estes clipes e transições: "
+"encurte as transições, tire fotos ou adicione mais música.\n"
+
+#: src/main-window.c
+msgid ""
+"%d photos now last about %.1f s each; photos with motion use whole seconds. "
+"The video ends with the music (%s)."
+msgstr ""
+"%d fotos agora duram cerca de %.1f s cada; fotos com movimento usam segundos"
+" inteiros. O vídeo termina junto com a música (%s)."
+
+#: src/main-window.c
+msgid "%d photos now last %.2f s each. The video ends with the music (%s)."
+msgstr ""
+"%d fotos agora duram %.2f s cada. O vídeo termina junto com a música (%s)."
+
+#: src/main-window.c
+msgid "Export animated _GIF..."
+msgstr "Exportar _GIF animado..."
+
+#: src/main-window.c
+msgid "A short animated picture, without sound, for chats and web pages"
+msgstr "Uma imagem animada curta, sem som, para conversas e páginas da web"
+
+#: src/main-window.c
+msgid "Save the _cover (marked frame)..."
+msgstr "Salvar a _capa (quadro marcado)..."
+
+#: src/main-window.c
+msgid ""
+"Saves the frame at the time marked on the timeline, with titles and logos, "
+"as the video's cover or thumbnail"
+msgstr ""
+"Salva o quadro do tempo marcado na linha do tempo, com títulos e logos, como"
+" capa ou miniatura do vídeo"
+
+#: src/main-window.c
+msgid "_Fit the photos to the music"
+msgstr "_Ajustar as fotos à música"
+
+#: src/main-window.c
+msgid ""
+"Gives every photo the same length so the video ends together with the music"
+msgstr ""
+"Dá a mesma duração a todas as fotos para o vídeo terminar junto com a música"
+
+#: src/main-window.c
+msgid "_Keyboard shortcuts"
+msgstr "_Atalhos do teclado"
+
+#: src/main-window.c
+msgid "Fit the photos to the music"
+msgstr "Ajustar as fotos à música"
+
+#: src/main-window.c
+msgid ""
+"Gives every photo the same length so the video ends together with the music."
+" Clips and transitions keep their length."
+msgstr ""
+"Dá a mesma duração a todas as fotos para o vídeo terminar junto com a "
+"música. Clipes e transições mantêm a duração."
+
+#: src/main-window.c
+msgid "New project"
+msgstr "Novo projeto"
+
+#: src/main-window.c
+msgid "Open a project"
+msgstr "Abrir um projeto"
+
+#: src/main-window.c
+msgid "Save the project"
+msgstr "Salvar o projeto"
+
+#: src/main-window.c
+msgid "Close the slideshow"
+msgstr "Fechar a apresentação"
+
+#: src/main-window.c
+msgid "Ctrl+Enter"
+msgstr "Ctrl+Enter"
+
+#: src/main-window.c
+msgid "Export the video"
+msgstr "Exportar o vídeo"
+
+#: src/main-window.c
+msgid "Undo"
+msgstr "Desfazer"
+
+#: src/main-window.c
+msgid "Ctrl+Y or Ctrl+Shift+Z"
+msgstr "Ctrl+Y ou Ctrl+Shift+Z"
+
+#: src/main-window.c
+msgid "Redo"
+msgstr "Refazer"
+
+#: src/main-window.c
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/main-window.c
+msgid "This list of shortcuts"
+msgstr "Esta lista de atalhos"
+
+#: src/main-window.c
+msgid "Full screen"
+msgstr "Tela cheia"
+
+#: src/main-window.c
+msgid "Space"
+msgstr "Espaço"
+
+#: src/main-window.c
+msgid "Play or pause the preview, with music (anywhere in the window)"
+msgstr "Tocar ou pausar a prévia, com música (em qualquer lugar da janela)"
+
+#: src/main-window.c
+msgid "Back 5 s / pause / play"
+msgstr "Voltar 5 s / pausar / tocar"
+
+#: src/main-window.c
+msgid "Preview in full screen, in a loop"
+msgstr "Prévia em tela cheia, repetindo"
+
+#: src/main-window.c
+msgid "Select all / none"
+msgstr "Selecionar tudo / nada"
+
+#: src/main-window.c
+msgid "Cut, copy and paste slides"
+msgstr "Recortar, copiar e colar slides"
+
+#: src/main-window.c
+msgid "Flip"
+msgstr "Espelhar"
+
+#: src/main-window.c
+msgid "Rotate left / right"
+msgstr "Girar para a esquerda / direita"
+
+#: src/main-window.c
+msgid "Drag"
+msgstr "Arrastar"
+
+#: src/main-window.c
+msgid ""
+"Move a title, the slide text or a logo (it snaps to margins and centre)"
+msgstr ""
+"Mover um título, o texto do slide ou uma logo (encaixa nas margens e no "
+"centro)"
+
+#: src/main-window.c
+msgid "Shift + drag"
+msgstr "Shift + arrastar"
+
+#: src/main-window.c
+msgid "Move without snapping"
+msgstr "Mover sem encaixar"
+
+#: src/main-window.c
+msgid "Drag a corner"
+msgstr "Arrastar um canto"
+
+#: src/main-window.c
+msgid "Change the size of a title or a logo"
+msgstr "Mudar o tamanho de um título ou de uma logo"
+
+#: src/main-window.c
+msgid "Arrows / Shift+arrows"
+msgstr "Setas / Shift+setas"
+
+#: src/main-window.c
+msgid "Nudge 1 px / 10 px"
+msgstr "Mover 1 px / 10 px"
+
+#: src/main-window.c
+msgid "Clear the selection"
+msgstr "Tirar a seleção"
+
+#: src/main-window.c
+msgid "Remove the selected logo"
+msgstr "Remover a logo selecionada"
+
+#: src/main-window.c
+msgid "Razor tool"
+msgstr "Ferramenta navalha"
+
+#: src/main-window.c
+msgid "Spacer tool"
+msgstr "Ferramenta espaçador"
+
+#: src/main-window.c
+msgid "Selection tool; clear the selection"
+msgstr "Ferramenta seleção; tira a seleção"
+
+#: src/main-window.c
+msgid "S or Shift+R"
+msgstr "S ou Shift+R"
+
+#: src/main-window.c
+msgid "Split at the marked time"
+msgstr "Dividir no tempo marcado"
+
+#: src/main-window.c
+msgid "Delete the selected part"
+msgstr "Apagar a parte selecionada"
+
+#: src/main-window.c
+msgid "Delete and close the gap"
+msgstr "Apagar e fechar o espaço"
+
+#: src/main-window.c
+msgid "Add or remove a marker"
+msgstr "Pôr ou tirar um marcador"
+
+#: src/main-window.c
+msgid "Start / end of the zone"
+msgstr "Início / fim da zona"
+
+#: src/main-window.c
+msgid "Lift the zone (leaves the gap)"
+msgstr "Levantar a zona (deixa o espaço)"
+
+#: src/main-window.c
+msgid "Extract the zone (closes the gap)"
+msgstr "Extrair a zona (fecha o espaço)"
+
+#: src/main-window.c
+msgid "Previous / next marker"
+msgstr "Marcador anterior / seguinte"
+
+#: src/main-window.c
+msgid "Alt+← / Alt+→ or ↑ / ↓"
+msgstr "Alt+← / Alt+→ ou ↑ / ↓"
+
+#: src/main-window.c
+msgid "Previous / next edit point"
+msgstr "Ponto de edição anterior / seguinte"
+
+#: src/main-window.c
+msgid "Start / end"
+msgstr "Início / fim"
+
+#: src/main-window.c
+msgid "One frame"
+msgstr "Um quadro"
+
+#: src/main-window.c
+msgid "One second"
+msgstr "Um segundo"
+
+#: src/main-window.c
+msgid "+ / − or Ctrl + wheel"
+msgstr "+ / − ou Ctrl + roda do mouse"
+
+#: src/main-window.c
+msgid "Zoom"
+msgstr "Zoom"
+
+#: src/main-window.c
+msgid "Keyboard shortcuts"
+msgstr "Atalhos do teclado"
+
+#: src/main-window.c
+msgid "General"
+msgstr "Geral"
+
+#: src/main-window.c
+msgid "Slides"
+msgstr "Slides"
+
+#: src/main-window.c
+msgid "Titles and logos in the preview"
+msgstr "Títulos e logos na prévia"
+
+#: src/main-window.c
+msgid "Timeline (click it first)"
+msgstr "Linha do tempo (clique nela antes)"
+
+#: src/main-window.c
+msgid "The menu ☰ shows these and every other command."
+msgstr "O menu ☰ mostra estes e todos os outros comandos."

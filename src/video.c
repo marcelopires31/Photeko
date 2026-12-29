@@ -261,6 +261,35 @@ img_video_fx_label( const slide_struct *s )
 	return( g_string_free( g, FALSE ) );
 }
 
+/* Second of the file on screen @local seconds into the slide's still part */
+gdouble
+img_video_src_time( const slide_struct *s, gdouble local )
+{
+	gdouble v = img_video_speed( s ), src = img_video_src_len( s ), u, w, off;
+	gint    P = img_video_passes( s ), k;
+	gboolean back;
+
+	u = CLAMP( local - s->video_hold0, 0, MAX( 0, s->duration - s->video_hold0 - s->video_hold1 ) ) * v;
+	k = src > 0 ? (gint)floor( u / src ) : 0;
+	if( k >= P )
+	{
+		k = P - 1;
+		w = src;
+	}
+	else
+		w = u - k * src;
+	back = s->video_reverse ^ ( s->video_boom && ( k & 1 ) );
+	off = back ? src - w : w;
+	return( CLAMP( s->video_start + off, 0, MAX( 0, s->video_len - 0.04 ) ) );
+}
+
+/* Picture of the clip at that moment (a poster in the cache, with the model) */
+gchar *
+img_video_frame_file( const slide_struct *s, gdouble local )
+{
+	return( ensure_poster( s->video_path, img_video_src_time( s, local ), s->video_model ) );
+}
+
 /* --- reversed copies --- */
 
 static gchar *
@@ -1324,6 +1353,15 @@ img_video_build_audio( img_window_struct *img, gchar **duck )
 					}
 					if( s->video_fin > 0.01 )
 						g_string_append_printf( graph, ",afade=t=in:st=0:d=%s", g_ascii_formatd( b, sizeof( b ), "%.3f", s->video_fin ) );
+					else if( s->video_start > 0.05 || s->video_reverse )
+						/* cut inside the file: a tiny fade so it does not click */
+						g_string_append( graph, ",afade=t=in:st=0:d=0.012" );
+					if( s->video_fout <= 0.01 && s->video_start + img_video_src_len( s ) < s->video_len - 0.05 )
+					{
+						gchar o1[32];
+						g_ascii_formatd( o1, sizeof( o1 ), "%.3f", MAX( 0, s->duration - s->video_hold1 - 0.012 ) );
+						g_string_append_printf( graph, ",afade=t=out:st=%s:d=0.012", o1 );
+					}
 					if( s->video_fout > 0.01 )
 					{
 						gchar o1[32];

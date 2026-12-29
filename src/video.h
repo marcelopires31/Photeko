@@ -93,6 +93,11 @@ gdouble  img_video_front_start( const slide_struct *s, gdouble start0, gdouble d
 /* Short label for the timeline ("2×", "50% · reverse"...), NULL when none. Caller frees. */
 gchar   *img_video_fx_label( const slide_struct *s );
 
+/* Second of the file shown @local seconds into the still part, and that
+ * frame as a picture with the clip's model (caller frees) */
+gdouble  img_video_src_time( const slide_struct *s, gdouble local );
+gchar   *img_video_frame_file( const slide_struct *s, gdouble local );
+
 /* Reversed copies of clips (cached, made in the background). Export waits
  * for them; the preview plays forward until the copy is ready. */
 void     img_video_rev_request( img_window_struct *img, slide_struct *s );
