@@ -40,6 +40,16 @@ child_die_with_parent( gpointer d )
 #endif
 }
 
+/* The preview's sound player ended: collect it */
+static void
+player_exited( GPid pid, gint status, img_window_struct *img )
+{
+	(void)status;
+	if( img->play_child_pid == pid )
+		img->play_child_pid = 0;
+	g_spawn_close_pid( pid );
+}
+
 extern gchar *img_get_audio_filetype(gchar *);
 static gboolean img_plugin_is_loaded(img_window_struct *, GModule *);
 
@@ -1741,6 +1751,9 @@ img_audio_jobs_start_player( img_window_struct *img )
 									G_SPAWN_SEARCH_PATH | G_SPAWN_DO_NOT_REAP_CHILD |
 									G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
 									child_die_with_parent, NULL, &img->play_child_pid, NULL, NULL, NULL, NULL );
+	/* collect it when it ends (paused or finished), or it stays as a zombie */
+	if( ret )
+		g_child_watch_add( img->play_child_pid, (GChildWatchFunc)player_exited, img );
 	g_strfreev( aj_player );
 	aj_player = NULL;
 	return( ret );
@@ -1863,6 +1876,9 @@ void img_preview_with_music(img_window_struct *img, gint offset)
 		img->next_audio_iter = iter;
 		img->audio_source_id = g_child_watch_add(img->play_child_pid, (GChildWatchFunc) img_play_next_audio_during_preview, img);
 	}
+	else if( ret )
+		/* nothing plays after it: just collect it when it ends */
+		g_child_watch_add( img->play_child_pid, (GChildWatchFunc)player_exited, img );
 
 }
 
@@ -1903,6 +1919,8 @@ void img_play_next_audio_during_preview (GPid UNUSED(pid), gint UNUSED(status), 
 	if (ret && img->music_preview &&
 			gtk_tree_model_iter_next( model, &img->next_audio_iter ) )
 		img->audio_source_id = g_child_watch_add(img->play_child_pid, (GChildWatchFunc) img_play_next_audio_during_preview, img);
+	else if( ret )
+		g_child_watch_add( img->play_child_pid, (GChildWatchFunc)player_exited, img );
 }
 
 void img_save_relative_filenames(GtkCheckButton *togglebutton, img_window_struct *img)

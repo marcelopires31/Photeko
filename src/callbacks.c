@@ -1092,6 +1092,14 @@ void img_go_fullscreen(GtkMenuItem * UNUSED(item), img_window_struct *img)
 	gtk_widget_queue_draw(img->image_area);
 }
 
+/* Collects a sound player that was stopped */
+static void
+reap_player( GPid pid, gint status, gpointer d )
+{
+	(void)status; (void)d;
+	g_spawn_close_pid( pid );
+}
+
 void img_start_stop_preview(GtkWidget *item, img_window_struct *img)
 {
 	GtkTreeIter iter, prev;
@@ -1130,6 +1138,8 @@ void img_start_stop_preview(GtkWidget *item, img_window_struct *img)
 			{
 				g_source_remove(img->audio_source_id);
 				img->audio_source_id = 0;
+				/* that watch would have collected the player: someone must */
+				g_child_watch_add( img->play_child_pid, reap_player, NULL );
 			}
 			img->play_child_pid = 0;
 		}
@@ -1813,11 +1823,29 @@ static void img_swap_toolbar_images( img_window_struct *img,gboolean flag )
 /* Edits that change the slides' motion or timing are not made while the
  * preview plays: it holds pointers to the stop points and counts frames from
  * the lengths. Pausing keeps the place, so Play goes on from there. */
+static guint resume_id = 0;
+
+/* Plays again (with music, like Space) once the edit is done and drawn */
+static gboolean
+resume_after_edit( img_window_struct *img )
+{
+	resume_id = 0;
+	if( ! img->preview_is_running && ! img->export_is_running && img->slides_nr > 0 )
+		img_start_stop_preview( img->fullscreen_music_preview, img );
+	return( G_SOURCE_REMOVE );
+}
+
 void
 img_preview_pause_for_edit( img_window_struct *img )
 {
-	if( img->preview_is_running )
-		img_start_stop_preview( NULL, img );
+	if( ! img->preview_is_running )
+		return;
+	img_start_stop_preview( img->fullscreen_music_preview, img );
+	/* ... and the preview goes on from the same place, with the change.
+	 * Several edits in a row (a spin button held down) play once. */
+	if( resume_id )
+		g_source_remove( resume_id );
+	resume_id = g_timeout_add_full( G_PRIORITY_LOW, 250, (GSourceFunc)resume_after_edit, img, NULL );
 }
 
 static void img_clean_after_preview(img_window_struct *img)

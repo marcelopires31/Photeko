@@ -47,7 +47,8 @@ img_rotate_slides_right( GtkWidget         *widget,
 						 img_window_struct *img );
 void img_show_about_dialog (GtkMenuItem *,img_window_struct *);
 void img_start_stop_preview(GtkWidget *, img_window_struct *);
-/* Pauses the preview before an edit that changes motion or timing */
+/* Pauses the preview before an edit that changes motion or timing; it plays
+ * again from the same place right after */
 void img_preview_pause_for_edit( img_window_struct *img );
 void img_go_fullscreen(GtkMenuItem *, img_window_struct *);
 void img_goto_first_slide(GtkWidget *, img_window_struct *);
